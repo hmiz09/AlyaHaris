@@ -5,16 +5,16 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --bg: #160f17;
-    --surface-rgb: 35 24 35;
+    --bg: #191619;
+    --surface-rgb: 36 31 36;
     --surface: rgb(var(--surface-rgb));
-    --pl-rgb: 53 34 55;
+    --pl-rgb: 48 40 48;
     --pl: rgb(var(--pl-rgb));
-    --pb-rgb: 84 56 78;
+    --pb-rgb: 82 68 82;
     --pb: rgb(var(--pb-rgb));
-    --pd-rgb: 255 240 247;
+    --pd-rgb: 243 238 240;
     --pd: rgb(var(--pd-rgb));
-    --pm-rgb: 216 169 195;
+    --pm-rgb: 206 182 196;
     --pm: rgb(var(--pm-rgb));
     --pk-rgb: 245 154 197;
     --pk: rgb(var(--pk-rgb));
@@ -34,9 +34,9 @@
     --red: rgb(var(--red-rgb));
     --red-bg-rgb: 67 37 50;
     --red-bg: rgb(var(--red-bg-rgb));
-    --card-shadow: 0 2px 10px rgba(8, 4, 9, 0.28);
-    --bulk-shadow: 0 6px 20px rgba(8, 4, 9, 0.4);
-    --backdrop: rgba(16, 9, 16, 0.8);
+    --card-shadow: 0 2px 10px rgba(5, 4, 5, 0.3);
+    --bulk-shadow: 0 6px 20px rgba(5, 4, 5, 0.42);
+    --backdrop: rgba(13, 11, 13, 0.8);
     --nav-height: 68px;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
@@ -61,9 +61,9 @@
     --orange-bg-rgb: 252 236 214;
     --red-rgb: 178 44 70;
     --red-bg-rgb: 251 226 231;
-    --card-shadow: 0 2px 12px rgba(93, 54, 74, 0.08);
-    --bulk-shadow: 0 6px 20px rgba(93, 54, 74, 0.14);
-    --backdrop: rgba(46, 26, 38, 0.45);
+    --card-shadow: 0 2px 12px rgba(74, 54, 64, 0.08);
+    --bulk-shadow: 0 6px 20px rgba(74, 54, 64, 0.14);
+    --backdrop: rgba(38, 28, 34, 0.45);
   }
 
   html {
@@ -75,6 +75,11 @@
   body {
     @apply text-pd text-sm font-['DM_Sans',sans-serif] antialiased;
     overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  strong {
+    font-weight: 500;
   }
 
   button, a, select {
@@ -125,7 +130,7 @@
 .wedding-title {
   font-family: "Cormorant Garamond", Georgia, serif;
   font-size: clamp(44px, 6vw, 76px);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   text-align: center;
 }
@@ -158,15 +163,15 @@
   justify-content: center;
   gap: 4px;
   min-height: 48px;
-  border-radius: 13px;
+  border-radius: 12px;
   color: var(--pm);
-  font-size: clamp(10px, 2.6vw, 12px);
-  font-weight: 700;
-  transition: background-color .15s ease, color .15s ease;
+  font-size: clamp(11px, 2.6vw, 12px);
+  font-weight: 500;
+  transition: background-color .15s cubic-bezier(0.22, 1, 0.36, 1), color .15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-tab i {
-  font-size: 21px;
+  font-size: 18px;
 }
 
 .nav-tab[aria-current="page"], .nav-tab.more-current {
@@ -236,6 +241,10 @@
   flex-shrink: 0;
 }
 
+.card-title .ti {
+  font-size: 18px;
+}
+
 .tl-dot {
   width: 9px;
   height: 9px;
@@ -263,7 +272,7 @@
   border-radius: 999px;
   color: var(--pd);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .guest-filter[aria-pressed="true"] {
