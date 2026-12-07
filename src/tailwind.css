@@ -5,7 +5,7 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --bg: #191619;
+    --bg: #131013;
     --surface-rgb: 36 31 36;
     --surface: rgb(var(--surface-rgb));
     --pl-rgb: 48 40 48;
@@ -76,6 +76,9 @@
     @apply text-pd text-sm font-['DM_Sans',sans-serif] antialiased;
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
+    /* Mobile safety net (concept-c-001): no horizontal scroll, ever.
+       `clip` (not `hidden`) so the sticky desktop sidebar keeps working. */
+    overflow-x: clip;
   }
 
   strong {
@@ -124,7 +127,60 @@
 #header.wedding-hero {
   padding: clamp(20px, 3vw, 40px) 16px;
   background: var(--surface);
-  border-top: 3px solid var(--pk);
+}
+
+/* Undo toasts (concept-c-001): stacked above the bottom nav, one per delete. */
+#toast-container {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(84px + var(--safe-bottom));
+  z-index: 300;
+  width: min(92vw, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--pb);
+  border-radius: 12px;
+  padding: 6px 8px 6px 14px;
+  box-shadow: var(--bulk-shadow);
+  font-size: 13px;
+  color: var(--pd);
+  animation: slideUp .2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toast button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: var(--pk);
+  font-weight: 500;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.field-error {
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+@media (min-width: 900px) {
+  #toast-container {
+    bottom: 24px;
+  }
 }
 
 .wedding-title {

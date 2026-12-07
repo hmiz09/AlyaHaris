@@ -6,16 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#191619" />
+  <meta name="theme-color" content="#131013" />
   <script>
-    (function () { try { var m = localStorage.getItem("ha_theme_mode"); if (m !== "light" && m !== "dark") { m = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; } document.documentElement.setAttribute("data-theme", m); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", m === "light" ? "#faf6f3" : "#191619"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); } })();
+    (function () { try { var m = localStorage.getItem("ha_theme_mode"); if (m !== "light" && m !== "dark") { m = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; } document.documentElement.setAttribute("data-theme", m); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", m === "light" ? "#faf6f3" : "#131013"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); } })();
   </script>
   <title>Haris &amp; Alya</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/dist/tabler-icons.min.css" />
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-unslop1" />
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-conceptc1" />
   
 </head>
 
@@ -146,12 +146,17 @@
     // Tailwind common class constants to minimize stylesheet blocks and duplication
     const CLS_CARD = "planner-card bg-surface border border-pb rounded-[16px] p-5 md:p-6 mb-5";
     const CLS_CARD_TITLE = "card-title text-[13px] md:text-sm text-pd/85 mb-4 flex items-center gap-2 font-medium";
-    const CLS_INP = "border border-pb rounded-[10px] p-[12px_16px] text-[15px] bg-surface text-pd w-full font-['DM_Sans',sans-serif] transition-colors duration-200 focus:outline-none focus:border-pk focus:bg-surface focus:ring-4 focus:ring-pk/10";
+    const CLS_INP = "border border-pb rounded-[10px] p-[12px_16px] text-[16px] bg-surface text-pd w-full font-['DM_Sans',sans-serif] transition-colors duration-200 focus:outline-none focus:border-pk focus:bg-surface focus:ring-4 focus:ring-pk/10";
     const CLS_INP_SM = "border border-pb rounded-[10px] p-[8px_12px] text-sm bg-surface text-pd w-full font-['DM_Sans',sans-serif] transition-colors duration-200 focus:outline-none focus:border-pk focus:bg-surface focus:ring-4 focus:ring-pk/10";
     const CLS_BTN_PRIMARY = "border-none rounded-[10px] p-[12px_24px] text-sm font-medium cursor-pointer bg-pk text-on-accent flex items-center gap-2 font-['DM_Sans',sans-serif] min-h-[44px] justify-center transition-colors duration-200 appearance-none";
     const CLS_BTN_SECONDARY = "border-none rounded-[10px] p-[12px_24px] text-sm font-medium cursor-pointer bg-pk/8 text-pk font-['DM_Sans',sans-serif] min-h-[44px] justify-center hover:bg-pk/12 transition-colors duration-200 appearance-none";
     const CLS_BTN_GHOST = "border border-pb rounded-[10px] p-[8px_16px] text-[13px] font-medium cursor-pointer bg-surface text-pm flex items-center gap-1.5 font-['DM_Sans',sans-serif] min-h-[44px] hover:border-pm hover:bg-pl/50 hover:text-pk transition-colors duration-200 appearance-none";
     const CLS_ICON_BTN = "inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[10px] border-none bg-transparent cursor-pointer text-pm hover:bg-pl/70 hover:text-pk transition-colors duration-200";
+    // One shared class for every figure in the app (concept-c-001): money,
+    // countdown, statistics. DM Sans tabular at weight 500, never the serif.
+    // Cormorant Garamond remains only for the couple's names, serif titles,
+    // and the wedding-day motif.
+    const CLS_FIG = "font-['DM_Sans',sans-serif] tabular-nums font-medium";
 
     // ── Computed ───────────────────────────────────────────────
     function countdown() {
@@ -160,6 +165,18 @@
       const diff = Math.max(0, dt - new Date());
       const d = Math.floor(diff / 86400000);
       return { days: d, weeks: Math.floor(d / 7), months: Math.floor(d / 30) };
+    }
+    // Hero countdown (concept C): one giant day figure, hours and minutes
+    // as smaller tabular figures beside it. There is no seconds figure.
+    function countdownParts() {
+      const dt = state.data.info.date ? new Date(state.data.info.date + "T00:00:00") : null;
+      if (!dt || isNaN(dt)) return { days: "–", hours: "–", minutes: "–" };
+      const diff = Math.max(0, dt - new Date());
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const minutes = Math.floor((diff % 3600000) / 60000);
+      const pad = n => String(n).padStart(2, "0");
+      return { days, hours: pad(hours), minutes: pad(minutes) };
     }
     function displayDate() {
       if (!state.data.info.date) return "Tanggal belum diatur";
@@ -186,11 +203,88 @@
     }
     function digitsOnly(v) { return String(v || "").replace(/\D/g, ""); }
     function bindThousandsInput(inp, onUpdate) {
+      // Every money input in the app goes through this one helper: live
+      // thousand separators while typing, and select-all on focus so the
+      // figure can be replaced in one gesture.
+      inp.addEventListener("focus", () => { try { inp.select(); } catch (e) { } });
       inp.addEventListener("input", e => {
         const clean = digitsOnly(e.target.value);
         e.target.value = clean ? Number(clean).toLocaleString("id-ID") : "";
         if (onUpdate) onUpdate(Number(clean) || 0);
       });
+    }
+
+    // ── Undo toast + safe delete (concept-c-001) ───────────────
+    // Row deletes used to be instant, permanent, and synced: one mis-tap
+    // deleted the item on both phones. Now a delete removes the row at
+    // once but offers an Undo toast for a few seconds; restoring puts the
+    // item back at its original index and saves again. Styled confirm
+    // dialogs remain only for mass-destructive actions.
+    let toastContainer = null;
+    function showUndoToast(message, onUndo, ms = 6000) {
+      if (!toastContainer || !toastContainer.isConnected) {
+        toastContainer = div("");
+        toastContainer.id = "toast-container";
+        toastContainer.setAttribute("role", "status");
+        toastContainer.setAttribute("aria-live", "polite");
+        document.body.appendChild(toastContainer);
+      }
+      const t = div("toast");
+      const msg = h("span", {}, [message]);
+      const btn = h("button", { type: "button" }, ["Urungkan"]);
+      let done = false;
+      const dismiss = () => { if (done) return; done = true; clearTimeout(timer); t.remove(); };
+      const timer = setTimeout(dismiss, ms);
+      btn.addEventListener("click", () => { dismiss(); if (onUndo) onUndo(); });
+      t.append(msg, btn);
+      toastContainer.appendChild(t);
+      return dismiss;
+    }
+    function deleteWithUndo({ getList, setList, id, label }) {
+      const list = getList() || [];
+      const idx = list.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const item = list[idx];
+      setList(list.filter(x => x.id !== id));
+      scheduleSave();
+      renderContent();
+      showUndoToast(`${label} dihapus`, () => {
+        const cur = (getList() || []).slice();
+        cur.splice(Math.min(idx, cur.length), 0, item);
+        setList(cur);
+        scheduleSave();
+        renderContent();
+      });
+    }
+
+    // ── Inline field validation (concept-c-001) ────────────────
+    // A required field that fails no longer fails silently: red border,
+    // a small error line under the field, and focus moves to the field.
+    function markFieldError(input, message) {
+      input.style.borderColor = "var(--red)";
+      input.setAttribute("aria-invalid", "true");
+      let err = input.parentElement ? input.parentElement.querySelector(":scope > .field-error") : null;
+      if (!err) {
+        err = div("field-error");
+        input.insertAdjacentElement("afterend", err);
+      }
+      err.textContent = message;
+      if (!input.dataset.errBound) {
+        input.dataset.errBound = "1";
+        input.addEventListener("input", () => clearFieldError(input));
+      }
+    }
+    function clearFieldError(input) {
+      input.style.borderColor = "";
+      input.removeAttribute("aria-invalid");
+      const err = input.parentElement ? input.parentElement.querySelector(":scope > .field-error") : null;
+      if (err) err.remove();
+    }
+    function requireField(input, message) {
+      if (String(input.value || "").trim()) { clearFieldError(input); return true; }
+      markFieldError(input, message);
+      input.focus();
+      return false;
     }
 
     // ── Theme (device preference) & accent from palette ───────
@@ -252,7 +346,7 @@
     // unreadable dark text on the other mode's surfaces.
     function deriveAccent(base, light) {
       const surface = light ? [255, 255, 255] : [36, 31, 36];
-      const bg = light ? [250, 246, 243] : [25, 22, 25];
+      const bg = light ? [250, 246, 243] : [19, 16, 19];
       const [h, s0, l0] = rgbToHsl(base);
       const s = Math.min(s0, 0.85);
       // --pk: lightness clamped into the mode's safe zone first, then walked
@@ -314,7 +408,7 @@
       document.documentElement.setAttribute("data-theme", themeMode);
       try { localStorage.setItem("ha_theme_mode", themeMode); } catch (e) { }
       const tc = document.querySelector('meta[name="theme-color"]');
-      if (tc) tc.setAttribute("content", themeMode === "light" ? "#faf6f3" : "#191619");
+      if (tc) tc.setAttribute("content", themeMode === "light" ? "#faf6f3" : "#131013");
       applyAccent();
       if (loaded) renderHeader();
     }
@@ -630,7 +724,7 @@
 
     function renderHeader() {
       const hdr = document.getElementById("header");
-      const cd = countdown();
+      const cd = countdownParts();
       hdr.innerHTML = "";
 
       const isDashboard = state.page === "dashboard";
@@ -653,20 +747,6 @@
         title.textContent = "Haris & Alya";
         inner.appendChild(title);
 
-        // Signature: the palette ribbon. A strip of the active palette's own
-        // colors under the couple's names, drawn from the palette data
-        // itself, so it follows every palette change and appears nowhere
-        // else in the app. Static by design (no motion to respect).
-        const ribbon = div("flex h-2 rounded-full overflow-hidden");
-        ribbon.id = "palette-ribbon";
-        ribbon.setAttribute("aria-hidden", "true");
-        ((state.data.palette && state.data.palette.colors) || []).forEach(col => {
-          const seg = div("flex-1");
-          seg.style.background = col.hex;
-          ribbon.appendChild(seg);
-        });
-        inner.appendChild(ribbon);
-
         // Date + edit
         const dateRow = div("flex items-center justify-center gap-1.5");
         const dateText = h("span", { class: "text-[12px] text-pm font-medium" });
@@ -681,18 +761,42 @@
         loc.appendChild(icon("map-pin", { fontSize: "14px" }));
         loc.appendChild(document.createTextNode(state.data.info.location));
         inner.appendChild(loc);
-
-        // Countdown
-        const cdRow = div("flex justify-center gap-3 md:gap-3 mt-0.5 md:mt-1");
-        [["Hari", cd.days], ["Minggu", cd.weeks], ["Bulan", cd.months]].forEach(([l, v]) => {
-          const box = div("text-center bg-surface border border-pb/70 rounded-[12px] p-[8px_16px] md:p-[12px_20px] min-w-[72px] md:min-w-[96px]");
-          const num = div("font-['Cormorant_Garamond',serif] text-[28px] md:text-[32px] font-medium text-pk leading-none tabular-nums"); num.textContent = v;
-          const lbl = div("text-[11px] text-pm mt-1 font-medium"); lbl.textContent = l;
-          box.append(num, lbl);
-          cdRow.appendChild(box);
-        });
-        inner.appendChild(cdRow);
         hdr.appendChild(inner);
+
+        // Signature, concept C form: the palette ribbon is now a band that
+        // spans the full width of the hero card (it bleeds past the hero's
+        // side padding), still drawn from the active palette's own colors,
+        // still nowhere else in the app. Static by design.
+        const band = div("flex h-[6px] overflow-hidden");
+        band.id = "palette-ribbon";
+        band.setAttribute("aria-hidden", "true");
+        band.style.margin = "16px -16px 0";
+        ((state.data.palette && state.data.palette.colors) || []).forEach(col => {
+          const seg = div("flex-1");
+          seg.style.background = col.hex;
+          band.appendChild(seg);
+        });
+        hdr.appendChild(band);
+
+        // Countdown, concept C: one giant day figure in DM Sans tabular,
+        // "hari lagi" beside it, hours and minutes as smaller tabular
+        // figures under the label. No seconds figure exists in this app.
+        const cdWrap = div("max-w-4xl mx-auto w-full flex items-center justify-center gap-4 md:gap-5 flex-wrap");
+        cdWrap.style.paddingTop = "20px";
+        const bigDay = div(CLS_FIG + " text-pd leading-none");
+        bigDay.id = "countdown-days";
+        bigDay.style.fontSize = "clamp(72px, 20vw, 120px)";
+        bigDay.textContent = cd.days;
+        const cdSide = div("flex flex-col gap-1");
+        const cdLbl = div("text-[20px] md:text-[24px] text-pm font-medium leading-none");
+        cdLbl.textContent = "hari lagi";
+        const cdSub = div("flex items-baseline gap-1.5 text-pm text-[15px] font-medium");
+        const cdH = h("span", { class: CLS_FIG + " text-[18px] text-pd" }); cdH.textContent = cd.hours;
+        const cdM = h("span", { class: CLS_FIG + " text-[18px] text-pd" }); cdM.textContent = cd.minutes;
+        cdSub.append(cdH, document.createTextNode("jam"), document.createTextNode("•"), cdM, document.createTextNode("menit"));
+        cdSide.append(cdLbl, cdSub);
+        cdWrap.append(bigDay, cdSide);
+        hdr.appendChild(cdWrap);
       } else {
         // Compact header for other pages to save massive vertical space
         hdr.className = "page-header";
@@ -790,36 +894,39 @@
       rkTtl.append(icon("wallet"), document.createTextNode("Ringkasan Keuangan"));
       rkCard.appendChild(rkTtl);
 
-      const fGrid = div("grid grid-cols-2 gap-3 mb-3");
-      const boxDana = div("bg-pl/50 rounded-[12px] p-[12px_8px] text-center border border-pb/30");
-      const lblDana = div("text-[12px] text-pm mb-1 font-medium"); lblDana.textContent = "Dana Dimiliki";
-      const valDana = div("font-['Cormorant_Garamond',serif] leading-[1.2] font-medium text-green text-[18px] tabular-nums"); valDana.textContent = totalDanaVal > 0 ? fmtRp(totalDanaVal) : "Rp 0";
-      boxDana.append(lblDana, valDana);
-
-      const boxEst = div("bg-pl/50 rounded-[12px] p-[12px_8px] text-center border border-pb/30");
-      const lblEst = div("text-[12px] text-pm mb-1 font-medium"); lblEst.textContent = "Budget Dibutuhkan";
-      const valEst = div("font-['Cormorant_Garamond',serif] leading-[1.2] font-medium text-pk text-[18px] tabular-nums"); valEst.textContent = totalEst > 0 ? fmtRp(totalEst) : "Rp 0";
-      boxEst.append(lblEst, valEst);
-      fGrid.append(boxDana, boxEst);
-      rkCard.appendChild(fGrid);
-
-      const pct = totalEst > 0 ? Math.min(100, Math.round(totalDanaVal / totalEst * 100)) : 0;
-      const plbl = div("flex justify-between text-[13px] text-pm mb-1 font-medium");
-      plbl.innerHTML = `<span>Dana Terkumpul</span><strong>${pct}%</strong>`;
-      rkCard.append(plbl, progBar(pct, totalDanaVal >= totalEst ? "var(--green)" : "var(--orange)"));
-
-      const space = div("h-3"); rkCard.appendChild(space);
-
+      // Concept C finance panel: one wide panel, three figures in a row
+      // (Dana dimiliki, Estimasi biaya, Sisa), all DM Sans tabular via
+      // CLS_FIG, one thin accent progress bar, one quiet status line.
+      // On narrow screens the Dana figure takes the full first row.
       const diffVal = totalDanaVal - totalEst;
-      const statusWrap = div("flex justify-between items-center p-3 rounded-[10px] text-xs font-medium");
-      if (diffVal >= 0) {
-        statusWrap.className += " bg-green-bg text-green";
-        statusWrap.innerHTML = `<span><i class="ti ti-circle-check"></i> Dana Cukup</span><span>+${fmtRp(diffVal)}</span>`;
-      } else {
-        statusWrap.className += " bg-red-bg text-red";
-        statusWrap.innerHTML = `<span><i class="ti ti-alert-circle"></i> Dana Kurang</span><span>-${fmtRp(Math.abs(diffVal))}</span>`;
-      }
-      rkCard.appendChild(statusWrap);
+      const pct = totalEst > 0 ? Math.min(100, Math.round(totalDanaVal / totalEst * 100)) : 0;
+      const figRow = div("grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4 text-center");
+      const mkFig = (label, valueText, color, spanCls, sizeCls) => {
+        const box = div(spanCls);
+        const lbl = div("text-[12px] text-pm mb-1 font-medium"); lbl.textContent = label;
+        const val = div(CLS_FIG + " leading-[1.15] " + sizeCls); val.style.color = color; val.textContent = valueText;
+        box.append(lbl, val);
+        return box;
+      };
+      figRow.append(
+        mkFig("Dana dimiliki", totalDanaVal > 0 ? fmtRp(totalDanaVal) : "Rp 0", "var(--green)", "col-span-2 sm:col-span-1", "text-[clamp(20px,6vw,24px)]"),
+        mkFig("Estimasi biaya", totalEst > 0 ? fmtRp(totalEst) : "Rp 0", "var(--pd)", "", "text-[clamp(15px,4.6vw,19px)] sm:text-[24px]"),
+        mkFig("Sisa", (diffVal < 0 ? "-" : "") + fmtRp(Math.abs(diffVal)), diffVal >= 0 ? "var(--green)" : "var(--red)", "", "text-[clamp(15px,4.6vw,19px)] sm:text-[24px]")
+      );
+      rkCard.appendChild(figRow);
+
+      rkCard.appendChild(progBar(pct, "var(--pk)"));
+
+      const statusLine = div("flex items-center justify-between gap-2 mt-3 text-[12px] font-medium");
+      const stLeft = div("inline-flex items-center gap-1.5");
+      const stDot = div("w-1.5 h-1.5 rounded-full shrink-0");
+      stDot.style.background = diffVal >= 0 ? "var(--green)" : "var(--red)";
+      const stLbl = h("span", {}, [diffVal >= 0 ? "Dana cukup" : "Dana belum cukup"]);
+      stLbl.style.color = diffVal >= 0 ? "var(--green)" : "var(--red)";
+      stLeft.append(stDot, stLbl);
+      const stRight = h("span", { class: "text-pm" }, [`Terkumpul ${pct}% dari estimasi`]);
+      statusLine.append(stLeft, stRight);
+      rkCard.appendChild(statusLine);
 
       const rkBreakdown = div("mt-3 flex flex-col gap-2 text-xs border-t border-pb/40 pt-3");
       const breakdownHeader = div("flex justify-between font-medium text-pm text-[12px] border-b border-pb/30 pb-1");
@@ -990,7 +1097,7 @@
           checklistGrid.appendChild(inp);
           setTimeout(() => inp.focus(), 50);
         } else {
-          const row = makeCheckRow(item, () => { item.done = !item.done; scheduleSave(); renderContent(); }, () => { state.editingCheckId = item.id; renderContent(); }, () => { state.data.checklist = state.data.checklist.filter(i => i.id !== item.id); scheduleSave(); renderContent(); });
+          const row = makeCheckRow(item, () => { item.done = !item.done; scheduleSave(); renderContent(); }, () => { state.editingCheckId = item.id; renderContent(); }, () => deleteWithUndo({ getList: () => state.data.checklist, setList: v => state.data.checklist = v, id: item.id, label: `Tugas ${item.text}` }));
           checklistGrid.appendChild(row);
         }
       });
@@ -1082,7 +1189,7 @@
         right.append(mo, tk);
         const acts = div("flex gap-1.5 ml-auto pl-2 shrink-0");
         const editBtn = iconBtn("pencil", `Edit milestone ${t.task}`, () => openModal("tl", { ...t }));
-        const delBtn = iconBtn("trash", `Hapus milestone ${t.task}`, () => { state.data.timeline = state.data.timeline.filter(x => x.id !== t.id); scheduleSave(); renderContent(); }, "var(--pm)");
+        const delBtn = iconBtn("trash", `Hapus milestone ${t.task}`, () => deleteWithUndo({ getList: () => state.data.timeline, setList: v => state.data.timeline = v, id: t.id, label: `Milestone ${t.task}` }), "var(--pm)");
         acts.append(editBtn, delBtn);
         row.append(left, right, acts);
         card.appendChild(row);
@@ -1099,7 +1206,7 @@
       const addLabel = div("text-[12px] text-pm mb-2 font-medium"); addLabel.textContent = "Tambah milestone baru";
       const monthInp = h("input", { type: "text", class: CLS_INP, placeholder: "Bulan (mis. Mar 2026)" }); monthInp.style.marginBottom = "8px";
       const taskInp = h("input", { type: "text", class: CLS_INP, placeholder: "Nama milestone..." }); taskInp.style.marginBottom = "8px";
-      const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => { const mo = monthInp.value.trim(), ta = taskInp.value.trim(); if (!mo || !ta) return; state.data.timeline.push({ id: uid(), month: mo, task: ta }); monthInp.value = ""; taskInp.value = ""; scheduleSave(); renderContent(); } });
+      const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => { if (!requireField(monthInp, "Bulan wajib diisi")) return; if (!requireField(taskInp, "Milestone wajib diisi")) return; const mo = monthInp.value.trim(), ta = taskInp.value.trim(); state.data.timeline.push({ id: uid(), month: mo, task: ta }); monthInp.value = ""; taskInp.value = ""; scheduleSave(); renderContent(); } });
       addBtn.append(icon("plus"), document.createTextNode("Tambah"));
       addSec.append(addLabel, monthInp, taskInp, addBtn);
       card.appendChild(addSec);
@@ -1117,7 +1224,7 @@
       const sg = div("grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4");
       [[gTotal, "Total", "var(--pk)"], [gConf, "Hadir", "var(--green)"], [gDec, "Menolak", "var(--red)"], [gPend, "Belum", "var(--orange)"]].forEach(([v, l, cl]) => {
         const sc = div("bg-surface border border-pb rounded-[16px] p-3 text-center");
-        const num = div("font-['Cormorant_Garamond',serif] text-[22px] leading-none font-medium tabular-nums"); num.style.color = cl; num.textContent = v;
+        const num = div(CLS_FIG + " text-[22px] leading-none"); num.style.color = cl; num.textContent = v;
         const lbl = div("text-[11px] text-pm mt-1 font-medium"); lbl.textContent = l;
         sc.append(num, lbl); sg.appendChild(sc);
       });
@@ -1216,7 +1323,7 @@
             rsvpSel.addEventListener("change", e => { g.rsvp = e.target.value; scheduleSave(); renderContent(); });
             const acts = div("flex gap-1");
             const eb = iconBtn("pencil", `Edit tamu ${g.name}`, () => openModal("guest", { ...g }));
-            const db = iconBtn("trash", `Hapus tamu ${g.name}`, () => { state.data.guests = state.data.guests.filter(x => x.id !== g.id); scheduleSave(); renderContent(); }, "var(--pm)");
+            const db = iconBtn("trash", `Hapus tamu ${g.name}`, () => deleteWithUndo({ getList: () => state.data.guests, setList: v => state.data.guests = v, id: g.id, label: `Tamu ${g.name}` }), "var(--pm)");
             acts.append(eb, db);
             row.append(nameCol, rsvpSel, acts);
             list.appendChild(row);
@@ -1312,7 +1419,7 @@
 
           const acts = div("flex justify-end gap-0.5");
           const eb = iconBtn("pencil", `Edit vendor ${v.name}`, () => openModal("vendor", { ...v, event: ev }));
-          const db = iconBtn("trash", `Hapus vendor ${v.name}`, () => { state.data.vendors = state.data.vendors.filter(x => x.id !== v.id); scheduleSave(); renderContent(); }, "var(--pm)");
+          const db = iconBtn("trash", `Hapus vendor ${v.name}`, () => deleteWithUndo({ getList: () => state.data.vendors, setList: v => state.data.vendors = v, id: v.id, label: `Vendor ${v.name}` }), "var(--pm)");
           acts.append(eb, db);
           const tdActs = h("td", { class: "py-3 pl-2 align-middle whitespace-nowrap" }, [acts]);
 
@@ -1386,7 +1493,7 @@
       [["Estimasi", catE, "var(--pk)", "bg-pl/50"], ["Harga Asli", catHg, "var(--pm)", "bg-pl/50"], ["Dibayar", catDb, "var(--green)", "bg-green-bg/70"]].forEach(([l, v, color, bgClass]) => {
         const box = div(`${bgClass} border border-pb/45 rounded-[12px] p-[12px_8px] text-center`);
         const lbl = div("text-[11px] text-pd/70 mb-1.5 font-medium"); lbl.textContent = l;
-        const val = div("font-['Cormorant_Garamond',serif] leading-none font-medium tabular-nums text-[18px] md:text-[20px]"); val.style.color = color; val.textContent = v > 0 ? fmtRp(v) : "–";
+        const val = div(CLS_FIG + " leading-none text-[18px] md:text-[20px]"); val.style.color = color; val.textContent = v > 0 ? fmtRp(v) : "–";
         box.append(lbl, val); boxes3.appendChild(box);
       });
       card.appendChild(boxes3);
@@ -1652,7 +1759,7 @@
               row.appendChild(wrap);
             });
 
-            const del = h("button", { onclick: () => { state.data.budget[state.activeCat] = state.data.budget[state.activeCat].filter(i => i.id !== item.id); scheduleSave(); renderContent(); } });
+            const del = h("button", { onclick: () => deleteWithUndo({ getList: () => state.data.budget[state.activeCat] || [], setList: v => state.data.budget[state.activeCat] = v, id: item.id, label: `Item ${item.name}` }) });
             del.className = CLS_ICON_BTN + " budget-delete";
             del.setAttribute("aria-label", `Hapus item ${item.name}`);
             del.title = `Hapus item ${item.name}`;
@@ -1729,7 +1836,8 @@
       estInp.style.marginBottom = "8px";
       const linkInp = h("input", { type: "text", class: CLS_INP, placeholder: "Link Shopee (opsional)" }); linkInp.style.marginBottom = "8px";
       const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => {
-        const n = nameInp.value.trim(); if (!n) return;
+        if (!requireField(nameInp, "Nama item wajib diisi")) return;
+        const n = nameInp.value.trim();
         const selectedSubcat = subcatSel.value === "Umum" ? undefined : subcatSel.value;
         const newItem = { id: uid(), name: n, estimasi: Number(digitsOnly(estInp.value)) || 0, harga: 0, dibayar: 0, link: linkInp.value.trim() };
         if (selectedSubcat) newItem.subcat = selectedSubcat;
@@ -1764,7 +1872,7 @@
       const bigRow = div("text-center mb-4 pb-3.5 border-b border-pb");
       const bigLabel = div("text-[13px] text-pm mb-1 flex items-center justify-center gap-1.5 font-medium");
       bigLabel.innerHTML = `<i class="ti ti-wallet" style="font-size:14px"></i> Total Dana Tersedia`;
-      const bigNum = div("font-['Cormorant_Garamond',serif] text-[36px] text-green font-medium leading-none tabular-nums"); bigNum.textContent = totalD > 0 ? fmtRp(totalD) : "Rp 0";
+      const bigNum = div(CLS_FIG + " text-[34px] text-green leading-none"); bigNum.textContent = totalD > 0 ? fmtRp(totalD) : "Rp 0";
       bigRow.append(bigLabel, bigNum);
       sumCard.appendChild(bigRow);
 
@@ -1776,7 +1884,7 @@
       ].forEach(([l, v, color]) => {
         const box = div("bg-pl rounded-[12px] p-[12px_8px] text-center");
         const lbl = div("text-[13px] text-pm mb-1 font-medium"); lbl.textContent = l;
-        const val = div("font-['Cormorant_Garamond',serif] leading-[1.2] font-medium tabular-nums"); val.style.color = color; val.style.fontSize = v > 9999999 ? "15px" : "18px"; val.textContent = v > 0 ? fmtRp(v) : "–";
+        const val = div(CLS_FIG + " leading-[1.2]"); val.style.color = color; val.style.fontSize = v > 9999999 ? "15px" : "18px"; val.textContent = v > 0 ? fmtRp(v) : "–";
         box.append(lbl, val); g4.appendChild(box);
       });
       sumCard.appendChild(g4);
@@ -1789,7 +1897,7 @@
         pill.className = `p-[10px_12px] rounded-[10px]`;
         pill.style.background = isPlus ? "var(--green-bg)" : "var(--red-bg)";
         const pl = div("text-[13px] mb-1 font-medium"); pl.style.color = isPlus ? "var(--green)" : "var(--red)"; pl.textContent = label;
-        const pv = div("font-['Cormorant_Garamond',serif] text-[18px] font-medium tabular-nums"); pv.style.color = isPlus ? "var(--green)" : "var(--red)";
+        const pv = div(CLS_FIG + " text-[18px]"); pv.style.color = isPlus ? "var(--green)" : "var(--red)";
         pv.textContent = (isPlus ? "+" : "-") + fmtRp(Math.abs(val));
         pill.append(pl, pv); pillRow.appendChild(pill);
       });
@@ -1830,10 +1938,10 @@
           const nm = div("text-[15px] font-medium text-pd"); nm.textContent = item.nama;
           nameCol.appendChild(nm);
           if (item.keterangan) { const kt = div("text-[13px] text-pm mt-0.5"); kt.textContent = item.keterangan; nameCol.appendChild(kt); }
-          const jml = div("font-['Cormorant_Garamond',serif] text-[18px] font-medium text-green whitespace-nowrap tabular-nums"); jml.textContent = fmtRp(Number(item.jumlah) || 0);
+          const jml = div(CLS_FIG + " text-[17px] text-green whitespace-nowrap"); jml.textContent = fmtRp(Number(item.jumlah) || 0);
           const acts = div("flex gap-1");
           const eb = iconBtn("pencil", `Edit dana ${item.nama}`, () => openModal("dana", { ...item }));
-          const db = iconBtn("trash", `Hapus dana ${item.nama}`, () => { state.data.dana = state.data.dana.filter(x => x.id !== item.id); scheduleSave(); renderContent(); }, "var(--pm)");
+          const db = iconBtn("trash", `Hapus dana ${item.nama}`, () => deleteWithUndo({ getList: () => state.data.dana, setList: v => state.data.dana = v, id: item.id, label: `Dana ${item.nama}` }), "var(--pm)");
           acts.append(eb, db);
           row.append(nameCol, jml, acts);
           listCard.appendChild(row);
@@ -1842,7 +1950,7 @@
         // Total row
         const totRow = div("flex justify-between items-center pt-3 mt-0.5 font-medium");
         const tl = div("text-[14px] text-pd"); tl.textContent = "Total";
-        const tv = div("text-[16px] text-green font-['Cormorant_Garamond',serif] font-medium tabular-nums"); tv.textContent = fmtRp(totalD);
+        const tv = div(CLS_FIG + " text-[16px] text-green"); tv.textContent = fmtRp(totalD);
         totRow.append(tl, tv);
         listCard.appendChild(totRow);
       }
@@ -1951,7 +2059,7 @@
           const acts = div("flex gap-0.5");
           acts.append(
             iconBtn("pencil", `Edit inspirasi ${item.title}`, () => openModal("inspirasi", { ...item })),
-            iconBtn("trash", `Hapus inspirasi ${item.title}`, () => { state.data.inspirasi = state.data.inspirasi.filter(x => x.id !== item.id); scheduleSave(); renderContent(); }, "var(--pm)")
+            iconBtn("trash", `Hapus inspirasi ${item.title}`, () => deleteWithUndo({ getList: () => state.data.inspirasi, setList: v => state.data.inspirasi = v, id: item.id, label: `Inspirasi ${item.title}` }), "var(--pm)")
           );
           foot.append(srcWrap, acts);
           body.appendChild(foot);
@@ -2006,7 +2114,7 @@
           acts.append(
             iconBtn("eye", `Lihat gambar ${item.title}`, () => openModal("image_preview", { ...item })),
             iconBtn("pencil", `Edit inspirasi ${item.title}`, () => openModal("inspirasi", { ...item })),
-            iconBtn("trash", `Hapus inspirasi ${item.title}`, () => { state.data.inspirasi = state.data.inspirasi.filter(x => x.id !== item.id); scheduleSave(); renderContent(); }, "var(--pm)")
+            iconBtn("trash", `Hapus inspirasi ${item.title}`, () => deleteWithUndo({ getList: () => state.data.inspirasi, setList: v => state.data.inspirasi = v, id: item.id, label: `Inspirasi ${item.title}` }), "var(--pm)")
           );
           const tdActs = h("td", { class: "py-3 pl-2 align-middle whitespace-nowrap" }, [acts]);
 
@@ -2134,7 +2242,7 @@
           acts.append(
             iconBtn("brush", `Jadikan ${col.name} sebagai warna web`, () => { pal.themeHex = col.hex; applyAccent(); scheduleSave(); renderContent(); }, "var(--pm)"),
             iconBtn("pencil", `Edit warna ${col.name}`, () => openModal("palette_color", { ...col })),
-            iconBtn("trash", `Hapus warna ${col.name}`, () => { pal.colors = pal.colors.filter(x => x.id !== col.id); scheduleSave(); renderContent(); }, "var(--pm)")
+            iconBtn("trash", `Hapus warna ${col.name}`, () => deleteWithUndo({ getList: () => state.data.palette.colors, setList: v => state.data.palette.colors = v, id: col.id, label: `Warna ${col.name}` }), "var(--pm)")
           );
           swBody.append(swInfo, acts);
           swCard.append(swatchTop, swBody);
@@ -2308,10 +2416,10 @@
 
       sheet.appendChild(body);
 
-      // Pressing Enter inside a text field advances to the next field
-      // (like Tab), and only triggers Save once it reaches the last field.
-      // (Saving immediately from any field risked submitting a form with
-      // later fields still empty/unedited (for example, amount left at 0).
+      // Concept-c-001 input behavior: Enter on a single-line input runs the
+      // modal's main save button directly, the way a form submit would.
+      // (The text-prompt modal keeps its own Enter handler, which stops
+      // propagation before this one; selects keep their native behavior.)
       sheet.addEventListener("keydown", e => {
         if (e.key === "Escape") { closeModal(); return; }
         if (e.key === "Tab") {
@@ -2325,23 +2433,11 @@
           return;
         }
         if (e.key !== "Enter" || e.isComposing) return;
-        const tag = e.target.tagName;
-        if (tag !== "INPUT" && tag !== "SELECT") return;
-        if (e.target.type === "checkbox" || e.target.type === "radio") return;
+        if (e.target.tagName !== "INPUT") return;
+        if (["checkbox", "radio", "file", "button", "submit", "color"].includes(e.target.type)) return;
         e.preventDefault();
-        const focusable = Array.from(body.querySelectorAll("input, select")).filter(el => {
-          if (el.disabled || el.type === "hidden" || el.type === "checkbox" || el.type === "radio") return false;
-          return el.offsetParent !== null; // skip hidden/collapsed fields
-        });
-        const idx = focusable.indexOf(e.target);
-        if (idx > -1 && idx < focusable.length - 1) {
-          const next = focusable[idx + 1];
-          next.focus();
-          if (next.select) try { next.select(); } catch (err) { }
-        } else {
-          const saveBtn = body.querySelector('[data-modal-save="true"]');
-          if (saveBtn) saveBtn.click();
-        }
+        const saveBtn = body.querySelector('[data-modal-save="true"]');
+        if (saveBtn) saveBtn.click();
       });
 
       bg.appendChild(sheet);
@@ -2362,7 +2458,12 @@
           viewport.removeEventListener("scroll", fitViewport);
         };
       }
-      closeBtn.focus({ preventScroll: true });
+      // Autofocus the first field so data entry can start immediately;
+      // modals without fields (preview, menu, confirm) focus the close
+      // button instead, as before.
+      const firstField = body.querySelector("input:not([type='hidden']):not([type='file']):not([type='color']), select, textarea");
+      const focusTarget = (firstField && !firstField.disabled) ? firstField : closeBtn;
+      setTimeout(() => { if (focusTarget.isConnected) focusTarget.focus({ preventScroll: true }); }, 30);
     }
 
     function field(label, input) {
@@ -2404,8 +2505,8 @@
       [["confirmed", "Confirmed"], ["pending", "Pending"], ["searching", "Searching"]].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; if (state.modalForm.status === v) o.selected = true; statSel.appendChild(o); });
       const contactInp = h("input", { type: "text", class: CLS_INP, placeholder: "No. HP / IG (opsional)", value: state.modalForm.contact || "" });
       body.append(field("Nama Vendor", nameInp), field("Acara", eventSel), field("Kategori", typeInp), field("Status", statSel), field("Kontak", contactInp), btnRow("Simpan", () => {
+        if (!requireField(nameInp, "Nama vendor wajib diisi")) return;
         const form = { id: state.modalForm.id || uid(), name: nameInp.value.trim(), event: eventSel.value, type: typeInp.value.trim(), status: statSel.value, contact: contactInp.value.trim() };
-        if (!form.name) return;
         if (state.modalForm.id) { state.data.vendors = state.data.vendors.map(v => v.id === form.id ? form : v); }
         else { state.data.vendors.push(form); }
         scheduleSave(); closeModal(); renderContent();
@@ -2431,8 +2532,8 @@
       const tableInp = h("input", { type: "text", class: CLS_INP, placeholder: "Mis. Meja 5", value: state.modalForm.table || "" });
       const notesInp = h("input", { type: "text", class: CLS_INP, placeholder: "Mis. vegetarian, keluarga dekat", value: state.modalForm.notes || "" });
       body.append(field("Nama Tamu", nameInp), field("Pihak", sideSel), field("RSVP", rsvpSel), field("Nomor Meja (opsional)", tableInp), field("Catatan (opsional)", notesInp), btnRow("Simpan", () => {
+        if (!requireField(nameInp, "Nama tamu wajib diisi")) return;
         const form = { id: state.modalForm.id || uid(), name: nameInp.value.trim(), side: sideSel.value, rsvp: rsvpSel.value, table: tableInp.value.trim(), notes: notesInp.value.trim() };
-        if (!form.name) return;
         if (state.modalForm.id) { state.data.guests = state.data.guests.map(g => g.id === form.id ? form : g); }
         else { state.data.guests.push(form); }
         scheduleSave(); closeModal(); renderContent();
@@ -2443,8 +2544,9 @@
       const monthInp = h("input", { type: "text", class: CLS_INP, placeholder: "Bulan (mis. Mar 2026)", value: state.modalForm.month || "" });
       const taskInp = h("input", { type: "text", class: CLS_INP, placeholder: "Nama milestone", value: state.modalForm.task || "" });
       body.append(field("Bulan", monthInp), field("Milestone", taskInp), btnRow("Simpan", () => {
+        if (!requireField(monthInp, "Bulan wajib diisi")) return;
+        if (!requireField(taskInp, "Milestone wajib diisi")) return;
         const id = state.modalForm.id; const mo = monthInp.value.trim(); const ta = taskInp.value.trim();
-        if (!mo || !ta) return;
         state.data.timeline = state.data.timeline.map(t => t.id === id ? { ...t, month: mo, task: ta } : t);
         scheduleSave(); closeModal(); renderContent();
       }));
@@ -2460,7 +2562,8 @@
         field("Jumlah (Rp)", jumlahInp),
         field("Keterangan (opsional)", ketInp),
         btnRow("Simpan", () => {
-          const nama = namaInp.value.trim(); if (!nama) return;
+          if (!requireField(namaInp, "Nama sumber dana wajib diisi")) return;
+          const nama = namaInp.value.trim();
           const form = { id: state.modalForm.id || uid(), nama, jumlah: Number(digitsOnly(jumlahInp.value)) || 0, keterangan: ketInp.value.trim() };
           if (!state.data.dana) state.data.dana = [];
           if (state.modalForm.id) { state.data.dana = state.data.dana.map(d => d.id === form.id ? form : d); }
@@ -2558,8 +2661,8 @@
         field("Link Sumber (opsional)", srcInp),
         field("Catatan (opsional)", notesInp),
         btnRow("Simpan", () => {
+          if (!requireField(titleInp, "Judul inspirasi wajib diisi")) return;
           const title = titleInp.value.trim();
-          if (!title) return;
           const form = {
             id: state.modalForm.id || uid(),
             title,
@@ -2622,7 +2725,7 @@
           let hex = hexInp.value.trim().toUpperCase();
           if (!hex.startsWith("#")) hex = "#" + hex;
           if (!/^#[0-9A-F]{6}$/.test(hex)) hex = colorPicker.value.toUpperCase();
-          if (!name) return;
+          if (!name) { requireField(nameInp, "Nama warna wajib diisi"); return; }
           if (!state.data.palette) state.data.palette = { name: "Color Palette Pernikahan", colors: [] };
           const form = { id: state.modalForm.id || uid(), name, hex, role: roleInp.value.trim() };
           if ((state.data.palette.themeHex || "").toLowerCase() === (state.modalForm.hex || "").toLowerCase()) state.data.palette.themeHex = hex;
@@ -2924,7 +3027,8 @@
 
       // Save / Cancel Buttons
       body.appendChild(btnRow("Simpan Perubahan", () => {
-        if (mainNameInp.value.trim()) item.name = mainNameInp.value.trim();
+        if (!requireField(mainNameInp, "Nama item wajib diisi")) return;
+        item.name = mainNameInp.value.trim();
         const newSubcat = modalSubcatSel.value;
         if (newSubcat === "Umum") { delete item.subcat; } else { item.subcat = newSubcat; }
         item.link = mainLinkInp.value.trim();
