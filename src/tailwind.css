@@ -124,9 +124,16 @@
   background: var(--surface);
 }
 
+/* Editorial hero (concept B): no card. The couple's names sit directly on
+   the page background at magazine scale; the palette ribbon below them is
+   the only rule that closes the masthead. */
 #header.wedding-hero {
-  padding: clamp(20px, 3vw, 40px) 16px;
-  background: var(--surface);
+  padding: 12px 2px 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  margin-bottom: 28px;
 }
 
 /* Undo toasts (concept-c-001): stacked above the bottom nav, one per delete. */
@@ -185,9 +192,9 @@
 
 .wedding-title {
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(44px, 6vw, 76px);
+  font-size: clamp(44px, 8.5vw, 84px);
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.05;
   text-align: center;
 }
 

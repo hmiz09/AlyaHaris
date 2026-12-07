@@ -15,7 +15,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-conceptc1" />
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-conceptb1" />
   
 </head>
 
@@ -724,14 +724,18 @@
 
     function renderHeader() {
       const hdr = document.getElementById("header");
-      const cd = countdownParts();
       hdr.innerHTML = "";
 
       const isDashboard = state.page === "dashboard";
 
       if (isDashboard) {
+        // Editorial hero (concept B): no card. The couple's names sit
+        // directly on the page background at magazine scale, one quiet
+        // serif meta line under them, then the palette ribbon as the rule
+        // that closes the masthead. The countdown lives in the dashboard
+        // content now, beside the finance ledger.
         hdr.className = "wedding-hero";
-        const inner = div("max-w-4xl mx-auto w-full flex flex-col gap-2 md:gap-3");
+        const inner = div("w-full flex flex-col gap-2 md:gap-3");
 
         // Top row: sync badge (centered) + theme toggle
         const topRow = div("flex items-center");
@@ -747,56 +751,29 @@
         title.textContent = "Haris & Alya";
         inner.appendChild(title);
 
-        // Date + edit
-        const dateRow = div("flex items-center justify-center gap-1.5");
-        const dateText = h("span", { class: "text-[12px] text-pm font-medium" });
-        dateText.textContent = displayDate();
+        // Meta line: date and location in one quiet serif line, edit beside it
+        const metaRow = div("flex items-center justify-center gap-1.5");
+        const metaText = h("span", { class: "font-['Cormorant_Garamond',serif] text-[17px] md:text-[19px] text-pm font-medium text-center" });
+        metaText.textContent = state.data.info.location ? `${displayDate()} • ${state.data.info.location}` : displayDate();
         const editBtn = h("button", { onclick: () => openModal("info", { ...state.data.info }), class: "inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-transparent border-none cursor-pointer rounded-full hover:bg-pl", "aria-label": "Edit info pernikahan", title: "Edit info pernikahan" });
         editBtn.appendChild(icon("pencil", { fontSize: "14px", color: "var(--pm)" }));
-        dateRow.append(dateText, editBtn);
-        inner.appendChild(dateRow);
-
-        // Location
-        const loc = div("flex items-center justify-center gap-1 text-center text-xs text-pm font-medium");
-        loc.appendChild(icon("map-pin", { fontSize: "14px" }));
-        loc.appendChild(document.createTextNode(state.data.info.location));
-        inner.appendChild(loc);
+        metaRow.append(metaText, editBtn);
+        inner.appendChild(metaRow);
         hdr.appendChild(inner);
 
-        // Signature, concept C form: the palette ribbon is now a band that
-        // spans the full width of the hero card (it bleeds past the hero's
-        // side padding), still drawn from the active palette's own colors,
-        // still nowhere else in the app. Static by design.
-        const band = div("flex h-[6px] overflow-hidden");
+        // Signature: the palette ribbon as the masthead rule, spanning the
+        // full content column, still drawn from the active palette's own
+        // colors, still nowhere else in the app. Static by design.
+        const band = div("flex h-[6px] overflow-hidden rounded-full");
         band.id = "palette-ribbon";
         band.setAttribute("aria-hidden", "true");
-        band.style.margin = "16px -16px 0";
+        band.style.margin = "20px 0 0";
         ((state.data.palette && state.data.palette.colors) || []).forEach(col => {
           const seg = div("flex-1");
           seg.style.background = col.hex;
           band.appendChild(seg);
         });
         hdr.appendChild(band);
-
-        // Countdown, concept C: one giant day figure in DM Sans tabular,
-        // "hari lagi" beside it, hours and minutes as smaller tabular
-        // figures under the label. No seconds figure exists in this app.
-        const cdWrap = div("max-w-4xl mx-auto w-full flex items-center justify-center gap-4 md:gap-5 flex-wrap");
-        cdWrap.style.paddingTop = "20px";
-        const bigDay = div(CLS_FIG + " text-pd leading-none");
-        bigDay.id = "countdown-days";
-        bigDay.style.fontSize = "clamp(72px, 20vw, 120px)";
-        bigDay.textContent = cd.days;
-        const cdSide = div("flex flex-col gap-1");
-        const cdLbl = div("text-[20px] md:text-[24px] text-pm font-medium leading-none");
-        cdLbl.textContent = "hari lagi";
-        const cdSub = div("flex items-baseline gap-1.5 text-pm text-[15px] font-medium");
-        const cdH = h("span", { class: CLS_FIG + " text-[18px] text-pd" }); cdH.textContent = cd.hours;
-        const cdM = h("span", { class: CLS_FIG + " text-[18px] text-pd" }); cdM.textContent = cd.minutes;
-        cdSub.append(cdH, document.createTextNode("jam"), document.createTextNode("•"), cdM, document.createTextNode("menit"));
-        cdSide.append(cdLbl, cdSub);
-        cdWrap.append(bigDay, cdSide);
-        hdr.appendChild(cdWrap);
       } else {
         // Compact header for other pages to save massive vertical space
         hdr.className = "page-header";
@@ -888,63 +865,96 @@
 
       const totalDanaVal = totalDana();
 
-      // 1. Ringkasan Keuangan card
-      const rkCard = div(CLS_CARD);
-      const rkTtl = div(CLS_CARD_TITLE);
-      rkTtl.append(icon("wallet"), document.createTextNode("Ringkasan Keuangan"));
-      rkCard.appendChild(rkTtl);
-
-      // Concept C finance panel: one wide panel, three figures in a row
-      // (Dana dimiliki, Estimasi biaya, Sisa), all DM Sans tabular via
-      // CLS_FIG, one thin accent progress bar, one quiet status line.
-      // On narrow screens the Dana figure takes the full first row.
+      // 1. Editorial composition (concept B): asymmetric two columns.
+      // Left, the countdown as a magazine display figure: a giant serif
+      // day number (the one display-serif figure the direction allows),
+      // "hari lagi" under it, then the meta line and the hours/minutes as
+      // small tabular figures. Right, the finance summary as a hairline
+      // ledger, not boxes: three ruled rows, one quiet status line, then
+      // "Rincian anggaran" and "Sumber dana" as dotted-leader rows in the
+      // same ledger. Same numbers and logic as the old cards.
+      const cd = countdownParts();
       const diffVal = totalDanaVal - totalEst;
       const pct = totalEst > 0 ? Math.min(100, Math.round(totalDanaVal / totalEst * 100)) : 0;
-      const figRow = div("grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4 text-center");
-      const mkFig = (label, valueText, color, spanCls, sizeCls) => {
-        const box = div(spanCls);
-        const lbl = div("text-[12px] text-pm mb-1 font-medium"); lbl.textContent = label;
-        const val = div(CLS_FIG + " leading-[1.15] " + sizeCls); val.style.color = color; val.textContent = valueText;
-        box.append(lbl, val);
-        return box;
+      const dtShort = d.info.date ? new Date(d.info.date + "T00:00:00") : null;
+      const shortDate = dtShort && !isNaN(dtShort) ? dtShort.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "";
+
+      const edSection = div("grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-10 lg:gap-16 items-start mb-10");
+
+      const cdCol = div("min-w-0");
+      const cdLabel = div("text-[13px] text-pm font-medium mb-2");
+      cdLabel.textContent = "Hitungan mundur";
+      const cdNum = div("font-['Cormorant_Garamond',serif] font-medium text-pd leading-[0.95]");
+      cdNum.id = "countdown-days";
+      cdNum.style.fontSize = "clamp(96px, 24vw, 160px)";
+      cdNum.textContent = cd.days;
+      const cdUnit = div("text-[20px] md:text-[22px] text-pd font-medium mt-2");
+      cdUnit.textContent = "hari lagi";
+      const cdMeta = div("text-[13px] text-pm font-medium mt-3");
+      cdMeta.textContent = shortDate ? `menuju hari pernikahan • ${shortDate}` : "Tanggal belum diatur";
+      const cdSub = div("flex items-baseline gap-1.5 text-pm text-[13px] font-medium mt-1");
+      const cdH = h("span", { class: CLS_FIG + " text-[15px] text-pd" }); cdH.textContent = cd.hours;
+      const cdM = h("span", { class: CLS_FIG + " text-[15px] text-pd" }); cdM.textContent = cd.minutes;
+      cdSub.append(cdH, document.createTextNode("jam"), document.createTextNode("•"), cdM, document.createTextNode("menit"));
+      cdCol.append(cdLabel, cdNum, cdUnit, cdMeta, cdSub);
+      edSection.appendChild(cdCol);
+
+      const ledgerRow = (label, valueText, color) => {
+        const row = div("flex items-baseline justify-between gap-4 py-3 border-b border-pb/50");
+        const l = h("span", { class: "text-sm text-pd font-medium" }); l.textContent = label;
+        const v = h("span", { class: CLS_FIG + " text-[17px] md:text-[19px] text-right" }); v.style.color = color; v.textContent = valueText;
+        row.append(l, v);
+        return row;
       };
-      figRow.append(
-        mkFig("Dana dimiliki", totalDanaVal > 0 ? fmtRp(totalDanaVal) : "Rp 0", "var(--green)", "col-span-2 sm:col-span-1", "text-[clamp(20px,6vw,24px)]"),
-        mkFig("Estimasi biaya", totalEst > 0 ? fmtRp(totalEst) : "Rp 0", "var(--pd)", "", "text-[clamp(15px,4.6vw,19px)] sm:text-[24px]"),
-        mkFig("Sisa", (diffVal < 0 ? "-" : "") + fmtRp(Math.abs(diffVal)), diffVal >= 0 ? "var(--green)" : "var(--red)", "", "text-[clamp(15px,4.6vw,19px)] sm:text-[24px]")
-      );
-      rkCard.appendChild(figRow);
+      const ledgerCatRow = (label, valueText) => {
+        const row = div("flex items-baseline gap-3 py-2");
+        const l = h("span", { class: "text-[13px] text-pd font-medium whitespace-nowrap" }); l.textContent = label;
+        const dots = div("flex-1 border-b border-dotted border-pb/70");
+        const v = h("span", { class: CLS_FIG + " text-[15px] text-right" }); v.textContent = valueText;
+        row.append(l, dots, v);
+        return row;
+      };
 
-      rkCard.appendChild(progBar(pct, "var(--pk)"));
+      const led = div("min-w-0");
+      const ledTitle = div("text-[13px] text-pm font-medium lg:text-right mb-1");
+      ledTitle.textContent = "Ringkasan keuangan";
+      led.appendChild(ledTitle);
+      led.appendChild(ledgerRow("Dana dimiliki", totalDanaVal > 0 ? fmtRp(totalDanaVal) : "Rp 0", "var(--green)"));
+      led.appendChild(ledgerRow("Estimasi biaya", totalEst > 0 ? fmtRp(totalEst) : "Rp 0", "var(--pd)"));
+      led.appendChild(ledgerRow("Sisa", (diffVal < 0 ? "-" : "") + fmtRp(Math.abs(diffVal)), diffVal >= 0 ? "var(--green)" : "var(--red)"));
 
-      const statusLine = div("flex items-center justify-between gap-2 mt-3 text-[12px] font-medium");
-      const stLeft = div("inline-flex items-center gap-1.5");
+      const statusLine = div("flex flex-wrap items-center gap-x-2 gap-y-1 mt-3 text-[12px] font-medium");
       const stDot = div("w-1.5 h-1.5 rounded-full shrink-0");
       stDot.style.background = diffVal >= 0 ? "var(--green)" : "var(--red)";
       const stLbl = h("span", {}, [diffVal >= 0 ? "Dana cukup" : "Dana belum cukup"]);
       stLbl.style.color = diffVal >= 0 ? "var(--green)" : "var(--red)";
-      stLeft.append(stDot, stLbl);
       const stRight = h("span", { class: "text-pm" }, [`Terkumpul ${pct}% dari estimasi`]);
-      statusLine.append(stLeft, stRight);
-      rkCard.appendChild(statusLine);
+      statusLine.append(stDot, stLbl, stRight);
+      led.appendChild(statusLine);
 
-      const rkBreakdown = div("mt-3 flex flex-col gap-2 text-xs border-t border-pb/40 pt-3");
-      const breakdownHeader = div("flex justify-between font-medium text-pm text-[12px] border-b border-pb/30 pb-1");
-      breakdownHeader.innerHTML = "<span>Sumber Dana</span><span>Jumlah</span>";
-      rkBreakdown.appendChild(breakdownHeader);
-
-      if (d.dana && d.dana.length > 0) {
-        d.dana.forEach(src => {
-          const row = div("flex justify-between text-pd font-medium");
-          row.innerHTML = `<span>${src.nama}</span><strong>${fmtRp(src.jumlah)}</strong>`;
-          rkBreakdown.appendChild(row);
-        });
+      const rincTitle = div("text-[13px] text-pm font-medium mt-6 mb-1");
+      rincTitle.textContent = "Rincian anggaran";
+      led.appendChild(rincTitle);
+      const catRows = CATS.map(cat => [cat, catSum(cat, "estimasi")]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      if (catRows.length) {
+        catRows.forEach(([cat, v]) => led.appendChild(ledgerCatRow(cat, fmtRp(v))));
       } else {
-        const row = div("text-center text-pm");
-        row.textContent = "Belum ada data dana yang dimasukkan.";
-        rkBreakdown.appendChild(row);
+        const e = div("text-[13px] text-pm py-2");
+        e.textContent = "Belum ada rincian anggaran.";
+        led.appendChild(e);
       }
-      rkCard.appendChild(rkBreakdown);
+
+      const sdTitle = div("text-[13px] text-pm font-medium mt-6 mb-1");
+      sdTitle.textContent = "Sumber dana";
+      led.appendChild(sdTitle);
+      if (d.dana && d.dana.length > 0) {
+        d.dana.forEach(src => led.appendChild(ledgerCatRow(src.nama, fmtRp(src.jumlah))));
+      } else {
+        const e = div("text-[13px] text-pm py-2");
+        e.textContent = "Belum ada data dana yang dimasukkan.";
+        led.appendChild(e);
+      }
+      edSection.appendChild(led);
 
       // 2. Vendors List Card
       const vc = div(CLS_CARD);
@@ -971,24 +981,6 @@
         empty.textContent = "Belum ada vendor.";
         vc.appendChild(empty);
       }
-
-      // 3. Budget breakdown Card
-      const bc = div(CLS_CARD);
-      const bct = div(CLS_CARD_TITLE); bct.append(icon("chart-pie"), document.createTextNode("Budget"));
-      bc.appendChild(bct);
-      CATS.forEach(cat => {
-        const e = catSum(cat, "estimasi");
-        const pct = totalEst ? Math.round(e / totalEst * 100) : 0;
-        const row = div("mb-3");
-        const lrow = div("flex justify-between text-[11px] mb-0.5 font-medium");
-        const ln = div("text-pd"); ln.textContent = cat;
-        const lv = div("text-pm"); lv.textContent = e > 0 ? fmtRp(e) : "–";
-        lrow.append(ln, lv);
-        const pb = progBar(pct);
-        pb.style.height = "4px";
-        row.append(lrow, pb);
-        bc.appendChild(row);
-      });
 
       // 4. Timeline (Milestones) Card
       const tlc = div(CLS_CARD);
@@ -1056,11 +1048,12 @@
       // Create a gorgeous 2-column desktop grid, collapsing to single vertical column on mobile
       const desktopGrid = div("grid grid-cols-1 lg:grid-cols-2 gap-4");
       const leftCol = div("min-w-0");
-      leftCol.append(rkCard, vc);
+      leftCol.append(vc);
       const rightCol = div("min-w-0");
-      rightCol.append(bc, palCard, tlc);
+      rightCol.append(palCard, tlc);
       desktopGrid.append(leftCol, rightCol);
 
+      c.appendChild(edSection);
       c.appendChild(desktopGrid);
 
       const quote = div("text-center font-['Cormorant_Garamond',serif] italic text-pm text-[15px] p-[12px_0_8px] font-medium");
