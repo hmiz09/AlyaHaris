@@ -30,8 +30,62 @@
     const fmtRp = n => n ? ("Rp " + Math.round(n).toLocaleString("id-ID")) : "–";
     const CATS = ["Seserahan", "Lamaran", "Pre-Wedding", "Transport", "Resepsi", "Akad"];
     const VSTATUS = { confirmed: { bg: "var(--green-bg)", color: "var(--green)", label: "Confirmed" }, pending: { bg: "var(--orange-bg)", color: "var(--orange)", label: "Pending" }, searching: { bg: "var(--red-bg)", color: "var(--red)", label: "Searching" } };
+    const VENDOR_EVENTS = ["Prewedding", "Nikah", "Lamaran"];
     const RSVP_MAP = { confirmed: { bg: "var(--green-bg)", color: "var(--green)", label: "Hadir" }, declined: { bg: "var(--red-bg)", color: "var(--red)", label: "Tidak Hadir" }, pending: { bg: "var(--orange-bg)", color: "var(--orange)", label: "Belum" } };
-    const SIDES = ["Mempelai Pria", "Mempelai Wanita", "Keluarga Bersama"];
+    const SIDES = ["Mempelai Wanita", "Mempelai Pria", "Orang Tua Wanita", "Orang Tua Pria", "Lainnya"];
+    const INSPIRASI_CATS = ["Dekorasi", "Baju & Makeup", "Prewedding", "Lamaran", "Undangan & Souvenir", "Lainnya"];
+    const PALETTE_PRESETS = [
+      {
+        name: "Dusty Rose & Ivory",
+        colors: [
+          { id: "p1", name: "Dusty Rose", hex: "#D48A9E", role: "Warna Utama / Dekorasi" },
+          { id: "p2", name: "Blush Pink", hex: "#F2CED8", role: "Bridesmaid / Bunga" },
+          { id: "p3", name: "Warm Ivory", hex: "#FBF6F0", role: "Baju Pengantin / Latar" },
+          { id: "p4", name: "Sage Green", hex: "#8FA693", role: "Daun / Aksen Dekor" },
+          { id: "p5", name: "Champagne Gold", hex: "#C8A97E", role: "Aksen / Undangan" }
+        ]
+      },
+      {
+        name: "Sage & Champagne",
+        colors: [
+          { id: "p1", name: "Eucalyptus Sage", hex: "#7D9582", role: "Warna Utama / Dekorasi" },
+          { id: "p2", name: "Soft Mint", hex: "#C8D8CB", role: "Bridesmaid" },
+          { id: "p3", name: "Cream Ivory", hex: "#F8F4EC", role: "Baju Pengantin" },
+          { id: "p4", name: "Champagne", hex: "#D4B996", role: "Aksen / Groomsmen" },
+          { id: "p5", name: "Deep Olive", hex: "#4A5D4E", role: "Teks / Undangan" }
+        ]
+      },
+      {
+        name: "Burgundy & Gold",
+        colors: [
+          { id: "p1", name: "Deep Burgundy", hex: "#6B1D2F", role: "Warna Utama / Baju Adat" },
+          { id: "p2", name: "Mauve Rose", hex: "#B56E7E", role: "Bunga / Bridesmaid" },
+          { id: "p3", name: "Warm Gold", hex: "#C9A25B", role: "Aksen / Pelaminan" },
+          { id: "p4", name: "Soft Ivory", hex: "#FAF5EE", role: "Latar / Kain" },
+          { id: "p5", name: "Espresso", hex: "#3B2327", role: "Groomsmen / Teks" }
+        ]
+      },
+      {
+        name: "Terracotta & Cream",
+        colors: [
+          { id: "p1", name: "Terracotta", hex: "#C26D4A", role: "Warna Utama / Dekorasi" },
+          { id: "p2", name: "Peach Nude", hex: "#E5B49A", role: "Bridesmaid / Bunga" },
+          { id: "p3", name: "Warm Cream", hex: "#F7EFE5", role: "Baju Pengantin" },
+          { id: "p4", name: "Sand Beige", hex: "#D6C3A5", role: "Groomsmen / Undangan" },
+          { id: "p5", name: "Rust Brown", hex: "#7C432F", role: "Aksen" }
+        ]
+      },
+      {
+        name: "Navy & Dusty Blue",
+        colors: [
+          { id: "p1", name: "Midnight Navy", hex: "#1F2E4D", role: "Jas / Keluarga" },
+          { id: "p2", name: "Dusty Blue", hex: "#7E9BB5", role: "Bridesmaid / Dekor" },
+          { id: "p3", name: "Powder Blue", hex: "#C5D6E6", role: "Bunga / Kain" },
+          { id: "p4", name: "Pure Ivory", hex: "#F9F8F5", role: "Gaun Pengantin" },
+          { id: "p5", name: "Silver Mist", hex: "#B8BFC7", role: "Aksen / Undangan" }
+        ]
+      }
+    ];
 
     let state = {
       page: "dashboard",
@@ -40,10 +94,14 @@
       activeCat: "Seserahan",
       selectedBudgetIds: [],
       guestFilter: "all",
+      guestSideFilter: "all",
       guestSearch: "",
+      vendorFilter: "all",
+      inspirasiFilter: "all",
+      inspirasiView: "table", // table|grid
       editingCheckId: null,
       editingKuaId: null,
-      modal: null, // null|setup|info|vendor|guest|tl
+      modal: null, // null|setup|info|vendor|guest|tl|dana|inspirasi|image_preview|palette_color
       modalForm: {},
       data: {
         info: { date: "2026-02-14", location: "Makassar, Sulawesi Selatan" },
@@ -70,15 +128,20 @@
           { id: "t5", month: "Jan 2026", task: "Rehearsal dinner" },
         ],
         vendors: [
-          { id: "v1", name: "Bali Garden Resort", type: "Venue", status: "confirmed", contact: "" },
-          { id: "v2", name: "Foto Kenangan", type: "Photography", status: "confirmed", contact: "" },
-          { id: "v3", name: "La Belle Patisserie", type: "Cake", status: "confirmed", contact: "" },
-          { id: "v4", name: "Rosa Florist", type: "Flowers", status: "pending", contact: "" },
-          { id: "v5", name: "Live Band", type: "Music", status: "searching", contact: "" },
+          { id: "v1", name: "Bali Garden Resort", type: "Venue", event: "Nikah", status: "confirmed", contact: "" },
+          { id: "v2", name: "Foto Kenangan", type: "Photography", event: "Prewedding", status: "confirmed", contact: "" },
+          { id: "v3", name: "La Belle Patisserie", type: "Cake", event: "Lamaran", status: "confirmed", contact: "" },
+          { id: "v4", name: "Rosa Florist", type: "Flowers", event: "Nikah", status: "pending", contact: "" },
+          { id: "v5", name: "Live Band", type: "Music", event: "Nikah", status: "searching", contact: "" },
         ],
         guests: [],
         budget: Object.fromEntries(CATS.map(c => [c, []])),
-        dana: [] // [{id, nama, jumlah, keterangan}]
+        dana: [], // [{id, nama, jumlah, keterangan}]
+        inspirasi: [], // [{id, title, category, imageUrl, sourceUrl, notes}]
+        palette: {
+          name: PALETTE_PRESETS[0].name,
+          colors: PALETTE_PRESETS[0].colors.map(c => ({ ...c }))
+        }
       }
     };
 
@@ -139,7 +202,9 @@
         ...d,
         budget: { ...state.data.budget, ...(d.budget || {}) },
         guests: d.guests || [],
-        dana: d.dana || []
+        dana: d.dana || [],
+        inspirasi: d.inspirasi || [],
+        palette: (d.palette && Array.isArray(d.palette.colors)) ? d.palette : state.data.palette
       };
     }
 
@@ -367,6 +432,8 @@
         ["timeline", "timeline", "Timeline", "desktop-tab"],
         ["vendor", "building-store", "Vendor", "desktop-tab"],
         ["dana", "wallet", "Dana", "desktop-tab"],
+        ["inspirasi", "photo", "Inspirasi", "desktop-tab"],
+        ["palette", "palette", "Palette", "desktop-tab"],
         ["more", "dots", "Lainnya"]
       ];
       items.forEach(([page, glyph, label, extraClass = ""]) => {
@@ -377,7 +444,7 @@
         }, [icon(glyph), h("span", {}, [label])]);
         if (page === "more") btn.setAttribute("aria-haspopup", "dialog");
         if (state.page === page) btn.setAttribute("aria-current", "page");
-        if (page === "more" && ["timeline", "vendor", "dana"].includes(state.page)) btn.classList.add("more-current");
+        if (page === "more" && ["timeline", "vendor", "dana", "inspirasi", "palette"].includes(state.page)) btn.classList.add("more-current");
         nav.appendChild(btn);
       });
     }
@@ -385,7 +452,7 @@
     function renderContent() {
       const c = document.getElementById("content");
       c.replaceChildren();
-      const fns = { dashboard: renderDashboard, checklist: renderChecklist, timeline: renderTimeline, tamu: renderTamu, vendor: renderVendor, budget: renderBudget, dana: renderDana };
+      const fns = { dashboard: renderDashboard, checklist: renderChecklist, timeline: renderTimeline, tamu: renderTamu, vendor: renderVendor, budget: renderBudget, dana: renderDana, inspirasi: renderInspirasi, palette: renderPalette };
       (fns[state.page] || renderDashboard)(c);
     }
 
@@ -462,7 +529,7 @@
       const vc = div(CLS_CARD);
       const vt = div("flex justify-between items-center mb-3");
       const vtl = div(CLS_CARD_TITLE); vtl.style.marginBottom = "0"; vtl.append(icon("building-store"), document.createTextNode("Vendors"));
-      const vadd = iconBtn("plus", "Tambah vendor", () => openModal("vendor", { id: "", name: "", type: "", status: "pending", contact: "" }));
+      const vadd = iconBtn("plus", "Tambah vendor", () => openModal("vendor", { id: "", name: "", type: "", event: "Nikah", status: "pending", contact: "" }));
       vt.append(vtl, vadd);
       vc.appendChild(vt);
 
@@ -470,8 +537,9 @@
         d.vendors.forEach(v => {
           const row = div("flex items-center gap-1.5 py-1.5 border-b border-pb/40");
           const name = div("flex-1 text-[12px] font-bold text-pd truncate"); name.textContent = v.name;
-          const badge = div("badge text-[9.5px] p-[2px_7px] rounded-full"); badge.style.background = VSTATUS[v.status].bg; badge.style.color = VSTATUS[v.status].color; badge.textContent = VSTATUS[v.status].label;
-          row.append(name, badge);
+          const evBadge = div("text-[9.5px] p-[2px_7px] rounded-full bg-pl text-pm font-semibold shrink-0"); evBadge.textContent = v.event || "Nikah";
+          const badge = div("badge text-[9.5px] p-[2px_7px] rounded-full shrink-0"); badge.style.background = VSTATUS[v.status].bg; badge.style.color = VSTATUS[v.status].color; badge.textContent = VSTATUS[v.status].label;
+          row.append(name, evBadge, badge);
           vc.appendChild(row);
         });
       } else {
@@ -522,12 +590,51 @@
       bigDay.append(bigDot, bigText);
       tlc.appendChild(bigDay);
 
+      // 5. Color Palette Preview Card
+      const palCard = div(CLS_CARD);
+      const palHdr = div("flex justify-between items-center mb-3");
+      const palTtl = div(CLS_CARD_TITLE); palTtl.style.marginBottom = "0";
+      palTtl.append(icon("palette"), document.createTextNode("Color Palette"));
+      const palOpenBtn = h("button", { class: "text-[11px] font-semibold text-pk hover:underline cursor-pointer bg-transparent border-none min-h-[36px] px-2", onclick: () => navigate("palette") }, ["Atur →"]);
+      palHdr.append(palTtl, palOpenBtn);
+      palCard.appendChild(palHdr);
+
+      const pal = d.palette || { name: "", colors: [] };
+      if (pal.name) {
+        const pName = div("text-[12px] text-pm font-semibold mb-2");
+        pName.textContent = pal.name;
+        palCard.appendChild(pName);
+      }
+      if (pal.colors && pal.colors.length > 0) {
+        const strip = div("flex rounded-xl overflow-hidden h-10 border border-pb/60 mb-2");
+        pal.colors.forEach(col => {
+          const sw = h("button", {
+            class: "flex-1 border-none cursor-pointer transition-transform hover:scale-[1.03]",
+            title: `${col.name} (${col.hex}) — Klik untuk salin`,
+            "aria-label": `Salin warna ${col.name} ${col.hex}`,
+            onclick: () => copyHexColor(col.hex, sw)
+          });
+          sw.style.background = col.hex;
+          strip.appendChild(sw);
+        });
+        palCard.appendChild(strip);
+        const legend = div("flex flex-wrap gap-1.5");
+        pal.colors.forEach(col => {
+          const chip = div("inline-flex items-center gap-1.5 text-[10.5px] text-pm bg-pl/60 border border-pb/40 rounded-full px-2 py-0.5");
+          const dot = div("w-2.5 h-2.5 rounded-full border border-white/20 shrink-0");
+          dot.style.background = col.hex;
+          chip.append(dot, document.createTextNode(col.name));
+          legend.appendChild(chip);
+        });
+        palCard.appendChild(legend);
+      }
+
       // Create a gorgeous 2-column desktop grid, collapsing to single vertical column on mobile
       const desktopGrid = div("grid grid-cols-1 lg:grid-cols-2 gap-4");
       const leftCol = div("min-w-0");
       leftCol.append(rkCard, vc);
       const rightCol = div("min-w-0");
-      rightCol.append(bc, tlc);
+      rightCol.append(bc, palCard, tlc);
       desktopGrid.append(leftCol, rightCol);
 
       c.appendChild(desktopGrid);
@@ -696,20 +803,44 @@
 
       const card = div(CLS_CARD);
       const topRow = div("flex justify-between items-center mb-2.5");
-      const ttl = div(CLS_CARD_TITLE); ttl.style.marginBottom = "0"; ttl.append(icon("users"), document.createTextNode(`Daftar Tamu (${gTotal})`));
-      const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("guest", { id: "", name: "", side: SIDES[0], rsvp: "pending", table: "", notes: "" }) });
+      const ttl = div(CLS_CARD_TITLE); ttl.style.marginBottom = "0";
+      const ttlText = document.createTextNode(`Daftar Tamu (${gTotal})`);
+      ttl.append(icon("users"), ttlText);
+      const defaultSide = state.guestSideFilter !== "all" ? state.guestSideFilter : SIDES[0];
+      const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("guest", { id: "", name: "", side: defaultSide, rsvp: "pending", table: "", notes: "" }) });
       addBtn.append(icon("plus"), document.createTextNode("Tambah"));
       topRow.append(ttl, addBtn);
       card.appendChild(topRow);
 
       // Search
       const srch = h("input", { type: "text", class: CLS_INP, placeholder: "Cari nama tamu...", value: state.guestSearch });
-      srch.style.marginBottom = "8px";
+      srch.style.marginBottom = "10px";
       srch.setAttribute("aria-label", "Cari nama tamu");
       srch.addEventListener("input", e => { state.guestSearch = e.target.value; renderGuestList(); });
       card.appendChild(srch);
 
-      // Filter tabs
+      // Filter Pihak (5 pilihan + Semua)
+      const sideFilterLbl = div("text-[10.5px] text-pm uppercase tracking-wider font-bold mb-1.5");
+      sideFilterLbl.textContent = "Filter Pihak";
+      card.appendChild(sideFilterLbl);
+
+      const sideFilters = div("flex gap-1.5 overflow-x-auto pb-1.5 mb-2.5");
+      [["all", "Semua"], ...SIDES.map(s => [s, s])].forEach(([val, label]) => {
+        const count = val === "all" ? gTotal : d.guests.filter(g => g.side === val).length;
+        const btn = h("button", { onclick: () => { state.guestSideFilter = val; updateFilters(); renderGuestList(); } });
+        btn.setAttribute("aria-label", `Filter pihak ${label}`);
+        btn.className = "guest-filter";
+        btn.dataset.side = val;
+        btn.textContent = count > 0 && val !== "all" ? `${label} (${count})` : label;
+        sideFilters.appendChild(btn);
+      });
+      card.appendChild(sideFilters);
+
+      // Filter RSVP tabs
+      const rsvpFilterLbl = div("text-[10.5px] text-pm uppercase tracking-wider font-bold mb-1.5");
+      rsvpFilterLbl.textContent = "Status RSVP";
+      card.appendChild(rsvpFilterLbl);
+
       const filters = div("flex gap-1.5 overflow-x-auto pb-1 mb-2.5");
       [["all", "Semua"], ["confirmed", "Hadir"], ["declined", "Menolak"], ["pending", "Belum"]].forEach(([f, l]) => {
         const btn = h("button", { onclick: () => { state.guestFilter = f; updateFilters(); renderGuestList(); } });
@@ -725,16 +856,22 @@
       card.appendChild(list);
       function updateFilters() {
         for (const btn of filters.children) btn.setAttribute("aria-pressed", String(state.guestFilter === btn.dataset.filter));
+        for (const btn of sideFilters.children) btn.setAttribute("aria-pressed", String(state.guestSideFilter === btn.dataset.side));
       }
       function renderGuestList() {
         list.replaceChildren();
         const filtered = d.guests.filter(g => {
-          return (state.guestFilter === "all" || g.rsvp === state.guestFilter) && (!state.guestSearch || g.name.toLowerCase().includes(state.guestSearch.toLowerCase()));
+          const matchRsvp = state.guestFilter === "all" || g.rsvp === state.guestFilter;
+          const matchSide = state.guestSideFilter === "all" || g.side === state.guestSideFilter;
+          const matchSearch = !state.guestSearch || g.name.toLowerCase().includes(state.guestSearch.toLowerCase());
+          return matchRsvp && matchSide && matchSearch;
         });
+        const isFiltered = state.guestFilter !== "all" || state.guestSideFilter !== "all" || !!state.guestSearch;
+        ttlText.textContent = isFiltered ? `Daftar Tamu (${filtered.length}/${gTotal})` : `Daftar Tamu (${gTotal})`;
 
         if (filtered.length === 0) {
           const empty = div("text-center p-8 text-pm text-[13px]");
-          empty.innerHTML = `<i class="ti ti-users" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>${gTotal === 0 ? "Belum ada tamu. Tambahkan di atas." : "Tidak ada hasil."}`;
+          empty.innerHTML = `<i class="ti ti-users" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>${gTotal === 0 ? "Belum ada tamu. Tambahkan di atas." : "Tidak ada tamu yang cocok dengan filter."}`;
           list.appendChild(empty);
         } else {
           const hdr = div("grid grid-cols-[minmax(0,1fr)_auto_92px] gap-2 text-[10px] text-pm uppercase pb-1.5 border-b border-pb mb-0.5");
@@ -744,8 +881,13 @@
             const row = div("grid grid-cols-[minmax(0,1fr)_auto_92px] gap-2 items-center py-2.5 border-b border-pb");
             const nameCol = div("min-w-0 break-words");
             const name = div("text-[13px] text-pd font-semibold"); name.textContent = g.name;
-            const side = div("text-[11px] text-pm mt-0.25"); side.textContent = g.side;
-            nameCol.append(name, side);
+            const meta = div("flex flex-wrap items-center gap-1.5 mt-0.5");
+            const side = h("span", { class: "text-[10.5px] text-pm bg-pl/70 border border-pb/50 rounded-full px-2 py-0.5 font-medium" }, [g.side]);
+            meta.appendChild(side);
+            if (g.table) {
+              meta.appendChild(h("span", { class: "text-[10.5px] text-pm" }, [`• ${g.table}`]));
+            }
+            nameCol.append(name, meta);
             const rsvpSel = h("select", { class: "text-[11.5px] p-[7px_12px] min-h-[44px] rounded-full font-semibold border-none cursor-pointer transition-all duration-200 font-['DM_Sans',sans-serif] appearance-none xs:text-[15px] xs:p-[6px_12px]", "aria-label": `Ubah RSVP ${g.name}` });
             rsvpSel.style.cssText = `background:${RSVP_MAP[g.rsvp].bg};color:${RSVP_MAP[g.rsvp].color};`;
             [["confirmed", "✓ Hadir"], ["declined", "✗ Tidak"], ["pending", "? Belum"]].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; if (g.rsvp === v) o.selected = true; rsvpSel.appendChild(o); });
@@ -766,33 +908,97 @@
 
     // ── Vendor ─────────────────────────────────────────────────
     function renderVendor(c) {
+      const vendors = state.data.vendors || [];
       const card = div(CLS_CARD);
-      const topRow = div("flex justify-between items-center mb-2.5");
-      const ttl = div(CLS_CARD_TITLE); ttl.style.marginBottom = "0"; ttl.append(icon("building-store"), document.createTextNode(`Vendor (${state.data.vendors.length})`));
-      const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("vendor", { id: "", name: "", type: "", status: "pending", contact: "" }) });
+      const topRow = div("flex justify-between items-center mb-3");
+      const ttl = div(CLS_CARD_TITLE); ttl.style.marginBottom = "0";
+      const filtered = state.vendorFilter === "all"
+        ? vendors
+        : vendors.filter(v => (v.event || "Nikah") === state.vendorFilter);
+      const countText = state.vendorFilter === "all" ? `${vendors.length}` : `${filtered.length}/${vendors.length}`;
+      ttl.append(icon("building-store"), document.createTextNode(`Vendor (${countText})`));
+      const defaultEvent = state.vendorFilter !== "all" ? state.vendorFilter : "Nikah";
+      const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("vendor", { id: "", name: "", type: "", event: defaultEvent, status: "pending", contact: "" }) });
       addBtn.append(icon("plus"), document.createTextNode("Tambah"));
       topRow.append(ttl, addBtn);
       card.appendChild(topRow);
 
-      if (!state.data.vendors.length) {
+      // Filter Acara (Prewedding, Nikah, Lamaran)
+      const filters = div("flex gap-1.5 overflow-x-auto pb-1.5 mb-3");
+      [["all", "Semua"], ...VENDOR_EVENTS.map(ev => [ev, ev])].forEach(([val, label]) => {
+        const cnt = val === "all" ? vendors.length : vendors.filter(v => (v.event || "Nikah") === val).length;
+        const btn = h("button", {
+          class: "guest-filter",
+          "aria-label": `Filter vendor ${label}`,
+          "aria-pressed": String(state.vendorFilter === val),
+          onclick: () => { state.vendorFilter = val; renderContent(); }
+        });
+        btn.textContent = val === "all" ? `Semua (${cnt})` : `${label} (${cnt})`;
+        filters.appendChild(btn);
+      });
+      card.appendChild(filters);
+
+      if (!filtered.length) {
         const empty = div("text-center p-8 text-pm text-[13px]");
-        empty.innerHTML = `<i class="ti ti-building-store" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>Belum ada vendor.`;
+        empty.innerHTML = `<i class="ti ti-building-store" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>${vendors.length === 0 ? "Belum ada vendor." : `Belum ada vendor untuk ${state.vendorFilter}.`}`;
         card.appendChild(empty);
       } else {
-        state.data.vendors.forEach(v => {
-          const row = div("py-3 border-b border-pb");
-          const top = div("flex items-center gap-2 mb-0.75");
-          const name = div("flex-1 text-[14px] font-medium text-pd"); name.textContent = v.name;
-          const badge = div("text-[11px] p-[4px_12px] rounded-full font-semibold truncate"); badge.style.background = VSTATUS[v.status].bg; badge.style.color = VSTATUS[v.status].color; badge.textContent = VSTATUS[v.status].label;
-          const eb = iconBtn("pencil", `Edit vendor ${v.name}`, () => openModal("vendor", { ...v }));
+        const tableWrap = div("overflow-x-auto");
+        const tbl = h("table", { class: "w-full border-collapse text-left" });
+        const thead = h("thead", {}, [
+          h("tr", { class: "border-b border-pb text-[11px] uppercase tracking-wider text-pm" }, [
+            h("th", { class: "py-2 pr-3 font-bold" }, ["Vendor"]),
+            h("th", { class: "py-2 px-2 font-bold hidden sm:table-cell" }, ["Acara"]),
+            h("th", { class: "py-2 px-2 font-bold hidden md:table-cell" }, ["Kategori"]),
+            h("th", { class: "py-2 px-2 font-bold" }, ["Status"]),
+            h("th", { class: "py-2 pl-2 text-right font-bold" }, ["Aksi"])
+          ])
+        ]);
+        const tbody = h("tbody");
+        filtered.forEach(v => {
+          const ev = v.event || "Nikah";
+          const tr = h("tr", { class: "border-b border-pb/60 hover:bg-pl/30 transition-colors" });
+
+          const tdName = h("td", { class: "py-3 pr-3 align-middle" });
+          const nameEl = div("text-[14px] font-semibold text-pd"); nameEl.textContent = v.name;
+          tdName.appendChild(nameEl);
+          const subMeta = div("flex flex-wrap items-center gap-1.5 mt-0.5 text-[11.5px] text-pm");
+          const evMobile = h("span", { class: "sm:hidden text-[10px] px-2 py-0.5 rounded-full bg-pl border border-pb/60 text-pk font-semibold" }, [ev]);
+          subMeta.appendChild(evMobile);
+          if (v.type) {
+            const typeMob = h("span", { class: "md:hidden" }, [v.type]);
+            subMeta.appendChild(typeMob);
+          }
+          if (v.contact) {
+            const ct = h("span", { class: "inline-flex items-center gap-1" });
+            ct.append(icon("phone", { fontSize: "11px" }), document.createTextNode(v.contact));
+            subMeta.appendChild(ct);
+          }
+          if (subMeta.children.length > 0) tdName.appendChild(subMeta);
+
+          const tdEvent = h("td", { class: "py-3 px-2 align-middle hidden sm:table-cell whitespace-nowrap" }, [
+            h("span", { class: "text-[11px] px-2.5 py-1 rounded-full bg-pl border border-pb/60 text-pk font-semibold" }, [ev])
+          ]);
+
+          const tdType = h("td", { class: "py-3 px-2 align-middle hidden md:table-cell text-[12.5px] text-pm" }, [v.type || "–"]);
+
+          const badge = h("span", { class: "inline-block text-[11px] p-[4px_11px] rounded-full font-semibold whitespace-nowrap" }, [VSTATUS[v.status].label]);
+          badge.style.background = VSTATUS[v.status].bg;
+          badge.style.color = VSTATUS[v.status].color;
+          const tdStatus = h("td", { class: "py-3 px-2 align-middle whitespace-nowrap" }, [badge]);
+
+          const acts = div("flex justify-end gap-0.5");
+          const eb = iconBtn("pencil", `Edit vendor ${v.name}`, () => openModal("vendor", { ...v, event: ev }));
           const db = iconBtn("trash", `Hapus vendor ${v.name}`, () => { state.data.vendors = state.data.vendors.filter(x => x.id !== v.id); scheduleSave(); renderContent(); }, "var(--pm)");
-          top.append(name, badge, eb, db);
-          row.appendChild(top);
-          const type = div("text-[12px] text-pm"); type.textContent = v.type;
-          row.appendChild(type);
-          if (v.contact) { const ct = div("text-[12px] text-pm mt-0.5"); ct.innerHTML = `<i class="ti ti-phone" style="font-size:11px"></i> ${v.contact}`; row.appendChild(ct); }
-          card.appendChild(row);
+          acts.append(eb, db);
+          const tdActs = h("td", { class: "py-3 pl-2 align-middle whitespace-nowrap" }, [acts]);
+
+          tr.append(tdName, tdEvent, tdType, tdStatus, tdActs);
+          tbody.appendChild(tr);
         });
+        tbl.append(thead, tbody);
+        tableWrap.appendChild(tbl);
+        card.appendChild(tableWrap);
       }
       c.appendChild(card);
     }
@@ -1327,6 +1533,375 @@
       c.appendChild(tips);
     }
 
+    // ── Inspirasi (Tabel Gambar Inspirasi) ─────────────────────
+    function makeThumbEl(item, sizeCls = "w-16 h-16") {
+      const wrap = h("button", {
+        class: `${sizeCls} rounded-xl overflow-hidden border border-pb bg-pl/70 flex items-center justify-center shrink-0 cursor-pointer relative group p-0`,
+        "aria-label": `Lihat gambar ${item.title}`,
+        onclick: () => openModal("image_preview", { ...item })
+      });
+      if (item.imageUrl) {
+        const img = h("img", { src: item.imageUrl, alt: item.title, class: "w-full h-full object-cover" });
+        img.onerror = () => {
+          wrap.replaceChildren(icon("photo-off", { fontSize: "20px", color: "var(--pm)" }));
+        };
+        wrap.appendChild(img);
+      } else {
+        wrap.appendChild(icon("photo", { fontSize: "20px", color: "var(--pm)" }));
+      }
+      return wrap;
+    }
+
+    function renderInspirasi(c) {
+      const items = state.data.inspirasi || [];
+      const filtered = state.inspirasiFilter === "all"
+        ? items
+        : items.filter(i => (i.category || "Lainnya") === state.inspirasiFilter);
+
+      const card = div(CLS_CARD);
+      const topRow = div("flex flex-wrap justify-between items-center gap-2 mb-3");
+      const ttl = div(CLS_CARD_TITLE); ttl.style.marginBottom = "0";
+      const cntTxt = state.inspirasiFilter === "all" ? `${items.length}` : `${filtered.length}/${items.length}`;
+      ttl.append(icon("photo"), document.createTextNode(`Tabel Gambar Inspirasi (${cntTxt})`));
+
+      const topActions = div("flex items-center gap-2");
+      const viewToggle = div("inline-flex rounded-xl border border-pb overflow-hidden bg-pl/50");
+      [["table", "table", "Tabel"], ["grid", "layout-grid", "Galeri"]].forEach(([mode, ic, lbl]) => {
+        const active = state.inspirasiView === mode;
+        const b = h("button", {
+          class: `inline-flex items-center gap-1 px-3 min-h-[40px] text-[12px] font-semibold border-none cursor-pointer transition-colors ${active ? "bg-pk text-on-accent" : "bg-transparent text-pm hover:text-pd"}`,
+          "aria-pressed": String(active),
+          onclick: () => { state.inspirasiView = mode; renderContent(); }
+        }, [icon(ic, { fontSize: "15px" }), h("span", {}, [lbl])]);
+        viewToggle.appendChild(b);
+      });
+
+      const defaultCat = state.inspirasiFilter !== "all" ? state.inspirasiFilter : INSPIRASI_CATS[0];
+      const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("inspirasi", { id: "", title: "", category: defaultCat, imageUrl: "", sourceUrl: "", notes: "" }) });
+      addBtn.append(icon("plus"), document.createTextNode("Tambah"));
+      topActions.append(viewToggle, addBtn);
+      topRow.append(ttl, topActions);
+      card.appendChild(topRow);
+
+      // Category filter pills
+      const filters = div("flex gap-1.5 overflow-x-auto pb-1.5 mb-3");
+      [["all", "Semua"], ...INSPIRASI_CATS.map(cat => [cat, cat])].forEach(([val, label]) => {
+        const cnt = val === "all" ? items.length : items.filter(i => (i.category || "Lainnya") === val).length;
+        const btn = h("button", {
+          class: "guest-filter",
+          "aria-label": `Filter inspirasi ${label}`,
+          "aria-pressed": String(state.inspirasiFilter === val),
+          onclick: () => { state.inspirasiFilter = val; renderContent(); }
+        });
+        btn.textContent = cnt > 0 && val !== "all" ? `${label} (${cnt})` : (val === "all" ? `Semua (${cnt})` : label);
+        filters.appendChild(btn);
+      });
+      card.appendChild(filters);
+
+      if (!filtered.length) {
+        const empty = div("text-center p-8 text-pm text-[13px]");
+        empty.innerHTML = `<i class="ti ti-photo" style="font-size:32px;display:block;margin-bottom:8px;color:var(--pb)"></i>${items.length === 0 ? "Belum ada gambar inspirasi. Tambahkan referensi dekorasi, baju, atau prewedding di atas." : `Belum ada inspirasi untuk kategori ${state.inspirasiFilter}.`}`;
+        card.appendChild(empty);
+      } else if (state.inspirasiView === "grid") {
+        const grid = div("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5");
+        filtered.forEach(item => {
+          const tile = div("rounded-2xl border border-pb bg-pl/30 overflow-hidden flex flex-col");
+          const media = makeThumbEl(item, "w-full h-48 rounded-none border-0 border-b border-pb");
+          const body = div("p-3 flex-1 flex flex-col gap-1.5");
+          const catPill = h("span", { class: "self-start text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-pl border border-pb/60 text-pk" }, [item.category || "Lainnya"]);
+          const titleEl = div("text-[14px] font-bold text-pd leading-snug"); titleEl.textContent = item.title;
+          body.append(catPill, titleEl);
+          if (item.notes) {
+            const nt = div("text-[12px] text-pm line-clamp-2"); nt.textContent = item.notes;
+            body.appendChild(nt);
+          }
+          const foot = div("flex items-center justify-between pt-2 mt-auto border-t border-pb/50");
+          const srcWrap = div("min-w-0");
+          if (item.sourceUrl) {
+            const lk = h("a", { href: item.sourceUrl, target: "_blank", rel: "noopener noreferrer", class: "inline-flex items-center gap-1 text-[11.5px] text-pk font-semibold hover:underline" }, [icon("external-link", { fontSize: "13px" }), "Sumber"]);
+            srcWrap.appendChild(lk);
+          }
+          const acts = div("flex gap-0.5");
+          acts.append(
+            iconBtn("pencil", `Edit inspirasi ${item.title}`, () => openModal("inspirasi", { ...item })),
+            iconBtn("trash", `Hapus inspirasi ${item.title}`, () => { state.data.inspirasi = state.data.inspirasi.filter(x => x.id !== item.id); scheduleSave(); renderContent(); }, "var(--pm)")
+          );
+          foot.append(srcWrap, acts);
+          body.appendChild(foot);
+          tile.append(media, body);
+          grid.appendChild(tile);
+        });
+        card.appendChild(grid);
+      } else {
+        const tableWrap = div("overflow-x-auto");
+        const tbl = h("table", { class: "w-full border-collapse text-left" });
+        const thead = h("thead", {}, [
+          h("tr", { class: "border-b border-pb text-[11px] uppercase tracking-wider text-pm" }, [
+            h("th", { class: "py-2 pr-3 font-bold w-[84px]" }, ["Gambar"]),
+            h("th", { class: "py-2 px-2 font-bold" }, ["Judul & Catatan"]),
+            h("th", { class: "py-2 px-2 font-bold hidden sm:table-cell" }, ["Kategori"]),
+            h("th", { class: "py-2 px-2 font-bold hidden md:table-cell" }, ["Sumber"]),
+            h("th", { class: "py-2 pl-2 text-right font-bold" }, ["Aksi"])
+          ])
+        ]);
+        const tbody = h("tbody");
+        filtered.forEach(item => {
+          const tr = h("tr", { class: "border-b border-pb/60 hover:bg-pl/30 transition-colors" });
+
+          const tdImg = h("td", { class: "py-3 pr-3 align-middle" }, [makeThumbEl(item, "w-16 h-16")]);
+
+          const tdInfo = h("td", { class: "py-3 px-2 align-middle min-w-[140px]" });
+          const titleBtn = h("button", { class: "text-left text-[14px] font-bold text-pd hover:text-pk bg-transparent border-none p-0 cursor-pointer", onclick: () => openModal("image_preview", { ...item }) }, [item.title]);
+          tdInfo.appendChild(titleBtn);
+          const catMob = h("span", { class: "sm:hidden inline-block ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-pl border border-pb/60 text-pk font-semibold align-middle" }, [item.category || "Lainnya"]);
+          tdInfo.appendChild(catMob);
+          if (item.notes) {
+            const nt = div("text-[12px] text-pm mt-0.5"); nt.textContent = item.notes;
+            tdInfo.appendChild(nt);
+          }
+          if (item.sourceUrl) {
+            const mobLink = h("a", { href: item.sourceUrl, target: "_blank", rel: "noopener noreferrer", class: "md:hidden inline-flex items-center gap-1 text-[11px] text-pk font-semibold mt-1 hover:underline" }, [icon("external-link", { fontSize: "12px" }), "Buka Sumber"]);
+            tdInfo.appendChild(mobLink);
+          }
+
+          const tdCat = h("td", { class: "py-3 px-2 align-middle hidden sm:table-cell whitespace-nowrap" }, [
+            h("span", { class: "text-[11px] px-2.5 py-1 rounded-full bg-pl border border-pb/60 text-pk font-semibold" }, [item.category || "Lainnya"])
+          ]);
+
+          const tdSrc = h("td", { class: "py-3 px-2 align-middle hidden md:table-cell whitespace-nowrap" });
+          if (item.sourceUrl) {
+            tdSrc.appendChild(h("a", { href: item.sourceUrl, target: "_blank", rel: "noopener noreferrer", class: "inline-flex items-center gap-1 text-[12px] text-pk font-semibold hover:underline" }, [icon("external-link", { fontSize: "14px" }), "Link"]));
+          } else {
+            tdSrc.appendChild(h("span", { class: "text-[12px] text-pm" }, ["–"]));
+          }
+
+          const acts = div("flex justify-end gap-0.5");
+          acts.append(
+            iconBtn("eye", `Lihat gambar ${item.title}`, () => openModal("image_preview", { ...item })),
+            iconBtn("pencil", `Edit inspirasi ${item.title}`, () => openModal("inspirasi", { ...item })),
+            iconBtn("trash", `Hapus inspirasi ${item.title}`, () => { state.data.inspirasi = state.data.inspirasi.filter(x => x.id !== item.id); scheduleSave(); renderContent(); }, "var(--pm)")
+          );
+          const tdActs = h("td", { class: "py-3 pl-2 align-middle whitespace-nowrap" }, [acts]);
+
+          tr.append(tdImg, tdInfo, tdCat, tdSrc, tdActs);
+          tbody.appendChild(tr);
+        });
+        tbl.append(thead, tbody);
+        tableWrap.appendChild(tbl);
+        card.appendChild(tableWrap);
+      }
+
+      c.appendChild(card);
+    }
+
+    // ── Color Palette Pernikahan ───────────────────────────────
+    function copyHexColor(hex, triggerEl) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(hex).catch(() => {});
+      }
+      if (triggerEl) {
+        const orig = triggerEl.dataset.origText || triggerEl.textContent;
+        if (!triggerEl.dataset.origText) triggerEl.dataset.origText = orig;
+        if (orig) {
+          triggerEl.textContent = "Tersalin!";
+          setTimeout(() => { if (triggerEl.isConnected) triggerEl.textContent = orig; }, 1100);
+        }
+      }
+    }
+
+    function isLightHex(hex) {
+      const clean = String(hex || "").replace("#", "");
+      if (clean.length !== 6) return false;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return (r * 299 + g * 587 + b * 114) / 1000 > 155;
+    }
+
+    function renderPalette(c) {
+      if (!state.data.palette || !Array.isArray(state.data.palette.colors)) {
+        state.data.palette = { name: PALETTE_PRESETS[0].name, colors: PALETTE_PRESETS[0].colors.map(x => ({ ...x })) };
+      }
+      const pal = state.data.palette;
+
+      // 1. Active Wedding Color Palette Card
+      const card = div(CLS_CARD);
+      const topRow = div("flex flex-wrap justify-between items-center gap-2 mb-3");
+      const ttlWrap = div("flex items-center gap-1.5 min-w-0");
+      const ttl = div(CLS_CARD_TITLE); ttl.style.marginBottom = "0";
+      ttl.append(icon("palette"), document.createTextNode(pal.name || "Color Palette Pernikahan"));
+      const renameBtn = iconBtn("pencil", "Ubah nama palet", () => {
+        openPromptModal({
+          title: "Nama Tema Warna",
+          label: "Nama Color Palette",
+          value: pal.name || "",
+          placeholder: "Mis. Dusty Rose & Ivory",
+          onConfirm: (val) => {
+            if (!val) return;
+            pal.name = val;
+            scheduleSave();
+            renderContent();
+          }
+        });
+      });
+      ttlWrap.append(ttl, renameBtn);
+
+      const addColorBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("palette_color", { id: "", name: "", hex: "#D48A9E", role: "" }) });
+      addColorBtn.append(icon("plus"), document.createTextNode("Tambah Warna"));
+      topRow.append(ttlWrap, addColorBtn);
+      card.appendChild(topRow);
+
+      if (pal.colors.length === 0) {
+        const empty = div("text-center p-8 text-pm text-[13px]");
+        empty.innerHTML = `<i class="ti ti-palette" style="font-size:32px;display:block;margin-bottom:8px;color:var(--pb)"></i>Belum ada warna. Tambah warna custom atau pilih preset di bawah.`;
+        card.appendChild(empty);
+      } else {
+        // Full harmony color strip
+        const strip = div("flex rounded-2xl overflow-hidden h-20 border border-pb mb-4");
+        pal.colors.forEach(col => {
+          const light = isLightHex(col.hex);
+          const seg = h("button", {
+            class: "flex-1 border-none cursor-pointer flex flex-col items-center justify-end p-2 transition-all hover:flex-[1.35]",
+            title: `Klik untuk salin ${col.hex}`,
+            onclick: () => copyHexColor(col.hex, hexTag)
+          });
+          seg.style.background = col.hex;
+          const hexTag = h("span", { class: "text-[10px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded-md" }, [col.hex]);
+          hexTag.style.background = light ? "rgba(22,15,23,0.14)" : "rgba(255,255,255,0.16)";
+          hexTag.style.color = light ? "#160f17" : "#ffffff";
+          seg.appendChild(hexTag);
+          strip.appendChild(seg);
+        });
+        card.appendChild(strip);
+
+        // Detailed swatches grid
+        const grid = div("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3");
+        pal.colors.forEach(col => {
+          const swCard = div("rounded-2xl border border-pb bg-pl/35 overflow-hidden flex flex-col");
+          const swatchTop = div("h-20 relative flex items-end justify-between p-2.5");
+          swatchTop.style.background = col.hex;
+          const light = isLightHex(col.hex);
+          const hexBtn = h("button", {
+            class: "text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border-none cursor-pointer",
+            title: "Salin kode warna",
+            onclick: () => copyHexColor(col.hex, hexBtn)
+          }, [col.hex]);
+          hexBtn.style.background = light ? "rgba(22,15,23,0.16)" : "rgba(255,255,255,0.2)";
+          hexBtn.style.color = light ? "#160f17" : "#ffffff";
+          swatchTop.appendChild(hexBtn);
+
+          const swBody = div("p-3 flex items-center justify-between gap-2");
+          const swInfo = div("min-w-0");
+          const swName = div("text-[14px] font-bold text-pd truncate"); swName.textContent = col.name;
+          const swRole = div("text-[11.5px] text-pm truncate mt-0.5"); swRole.textContent = col.role || "Aksen Pernikahan";
+          swInfo.append(swName, swRole);
+
+          const acts = div("flex gap-0.5 shrink-0");
+          acts.append(
+            iconBtn("pencil", `Edit warna ${col.name}`, () => openModal("palette_color", { ...col })),
+            iconBtn("trash", `Hapus warna ${col.name}`, () => { pal.colors = pal.colors.filter(x => x.id !== col.id); scheduleSave(); renderContent(); }, "var(--pm)")
+          );
+          swBody.append(swInfo, acts);
+          swCard.append(swatchTop, swBody);
+          grid.appendChild(swCard);
+        });
+        card.appendChild(grid);
+      }
+      c.appendChild(card);
+
+      // 2. Live Invitation / Mood Preview Card
+      if (pal.colors.length >= 2) {
+        const c1 = pal.colors[0].hex;
+        const c2 = pal.colors[1].hex;
+        const c3 = (pal.colors[2] || pal.colors[0]).hex;
+        const c4 = (pal.colors[3] || pal.colors[1]).hex;
+        const bgHex = pal.colors.find(x => isLightHex(x.hex))?.hex || c3;
+        const fgDark = !isLightHex(c1) ? c1 : (pal.colors.find(x => !isLightHex(x.hex))?.hex || "#3B2327");
+        const lightBg = isLightHex(bgHex);
+
+        const prevCard = div(CLS_CARD);
+        const prevTtl = div(CLS_CARD_TITLE);
+        prevTtl.append(icon("sparkles"), document.createTextNode("Preview Kombinasi Tema"));
+        prevCard.appendChild(prevTtl);
+
+        const mockup = div("rounded-2xl p-6 text-center border border-pb/60 relative overflow-hidden");
+        mockup.style.background = bgHex;
+        mockup.style.color = lightBg ? fgDark : "#ffffff";
+
+        const topBar = div("h-1.5 w-24 mx-auto rounded-full mb-4");
+        topBar.style.background = c1;
+
+        const sub = div("text-[10px] uppercase tracking-[0.25em] font-bold mb-1.5");
+        sub.style.color = lightBg ? c1 : c2;
+        sub.textContent = "THE WEDDING OF";
+
+        const names = div("font-['Cormorant_Garamond',serif] italic text-[32px] md:text-[38px] font-bold leading-tight mb-1.5");
+        names.textContent = "Haris & Alya";
+
+        const dt = div("text-[12px] font-semibold opacity-80 mb-4");
+        dt.textContent = `${displayDate()} • ${state.data.info.location}`;
+
+        const dots = div("flex justify-center gap-2");
+        pal.colors.forEach(col => {
+          const dEl = div("w-5 h-5 rounded-full border border-black/15");
+          dEl.style.background = col.hex;
+          dEl.title = `${col.name} (${col.hex})`;
+          dots.appendChild(dEl);
+        });
+        mockup.append(topBar, sub, names, dt, dots);
+        prevCard.appendChild(mockup);
+        c.appendChild(prevCard);
+      }
+
+      // 3. Curated Wedding Palette Presets
+      const presetCard = div(CLS_CARD);
+      const presetTtl = div(CLS_CARD_TITLE);
+      presetTtl.append(icon("swatch"), document.createTextNode("Inspirasi Preset Color Palette"));
+      presetCard.appendChild(presetTtl);
+
+      const pGrid = div("grid grid-cols-1 md:grid-cols-2 gap-3");
+      PALETTE_PRESETS.forEach(preset => {
+        const box = div("rounded-2xl border border-pb bg-pl/30 p-3.5 flex flex-col gap-2.5");
+        const hdr = div("flex items-center justify-between gap-2");
+        const nm = div("text-[13.5px] font-bold text-pd"); nm.textContent = preset.name;
+        const useBtn = h("button", {
+          class: CLS_BTN_GHOST + " min-h-[36px] py-1.5 px-3 text-[11.5px]",
+          onclick: () => {
+            openConfirmModal({
+              title: "Gunakan Preset Palet",
+              message: `Terapkan palet "${preset.name}"? Daftar warna palet saat ini akan diganti.`,
+              confirmLabel: "Terapkan",
+              onConfirm: () => {
+                state.data.palette = {
+                  name: preset.name,
+                  colors: preset.colors.map(col => ({ ...col, id: uid() }))
+                };
+                scheduleSave();
+                renderContent();
+              }
+            });
+          }
+        }, ["Gunakan"]);
+        hdr.append(nm, useBtn);
+
+        const miniStrip = div("flex rounded-xl overflow-hidden h-9 border border-pb/50");
+        preset.colors.forEach(col => {
+          const s = div("flex-1");
+          s.style.background = col.hex;
+          s.title = `${col.name} (${col.hex})`;
+          miniStrip.appendChild(s);
+        });
+
+        const tags = div("text-[11px] text-pm");
+        tags.textContent = preset.colors.map(x => x.name).join(" • ");
+
+        box.append(hdr, miniStrip, tags);
+        pGrid.appendChild(box);
+      });
+      presetCard.appendChild(pGrid);
+      c.appendChild(presetCard);
+    }
+
     // ── Modals ─────────────────────────────────────────────────
     function openModal(type, form = {}) { state.modal = type; state.modalForm = { ...form }; renderModal(); }
     let modalTrigger;
@@ -1371,7 +1946,7 @@
       const handle = div("w-9 h-1.5 bg-pb rounded-full my-3 mx-auto md:hidden");
       sheet.appendChild(handle);
 
-      const titles = { info: "Edit Info Pernikahan", vendor: state.modalForm.id ? "Edit Vendor" : "Tambah Vendor", guest: state.modalForm.id ? "Edit Tamu" : "Tambah Tamu", tl: "Edit Milestone", dana: state.modalForm.id ? "Edit Sumber Dana" : "Tambah Sumber Dana", budget_options: "Kelola Opsi Vendor", lainnya_menu: "Menu Lainnya", text_prompt: state.modalForm.title || "Input", confirm_dialog: state.modalForm.title || "Konfirmasi" };
+      const titles = { info: "Edit Info Pernikahan", vendor: state.modalForm.id ? "Edit Vendor" : "Tambah Vendor", guest: state.modalForm.id ? "Edit Tamu" : "Tambah Tamu", tl: "Edit Milestone", dana: state.modalForm.id ? "Edit Sumber Dana" : "Tambah Sumber Dana", budget_options: "Kelola Opsi Vendor", lainnya_menu: "Menu Lainnya", inspirasi: state.modalForm.id ? "Edit Gambar Inspirasi" : "Tambah Gambar Inspirasi", image_preview: state.modalForm.title || "Preview Gambar", palette_color: state.modalForm.id ? "Edit Warna Palet" : "Tambah Warna Palet", text_prompt: state.modalForm.title || "Input", confirm_dialog: state.modalForm.title || "Konfirmasi" };
       const titleRow = div("flex items-center justify-between gap-3 p-[0_20px_14px] md:p-[18px_20px_14px] border-b border-pb mb-4");
       const title = div("font-['Cormorant_Garamond',serif] italic text-2xl text-pd font-medium"); title.id = "dialog-title";
       title.textContent = titles[state.modal] || "";
@@ -1388,6 +1963,9 @@
       else if (state.modal === "dana") renderDanaModal(body);
       else if (state.modal === "budget_options") renderBudgetOptionsModal(body);
       else if (state.modal === "lainnya_menu") renderLainnyaMenuModal(body);
+      else if (state.modal === "inspirasi") renderInspirasiModal(body);
+      else if (state.modal === "image_preview") renderImagePreviewModal(body);
+      else if (state.modal === "palette_color") renderPaletteColorModal(body);
       else if (state.modal === "text_prompt") renderTextPromptModal(body);
       else if (state.modal === "confirm_dialog") renderConfirmDialogModal(body);
 
@@ -1475,12 +2053,21 @@
 
     function renderVendorModal(body) {
       const nameInp = h("input", { type: "text", class: CLS_INP, placeholder: "Nama vendor", value: state.modalForm.name || "" });
-      const typeInp = h("input", { type: "text", class: CLS_INP, placeholder: "Venue, Catering, dll.", value: state.modalForm.type || "" });
+      const eventSel = h("select", { class: CLS_INP });
+      const currentEvent = state.modalForm.event || "Nikah";
+      VENDOR_EVENTS.forEach(ev => {
+        const o = document.createElement("option");
+        o.value = ev;
+        o.textContent = ev;
+        if (currentEvent === ev) o.selected = true;
+        eventSel.appendChild(o);
+      });
+      const typeInp = h("input", { type: "text", class: CLS_INP, placeholder: "Venue, Catering, Fotografer, dll.", value: state.modalForm.type || "" });
       const statSel = h("select", { class: CLS_INP });
       [["confirmed", "Confirmed"], ["pending", "Pending"], ["searching", "Searching"]].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; if (state.modalForm.status === v) o.selected = true; statSel.appendChild(o); });
-      const contactInp = h("input", { type: "text", class: CLS_INP, placeholder: "No. HP (opsional)", value: state.modalForm.contact || "" });
-      body.append(field("Nama Vendor", nameInp), field("Kategori", typeInp), field("Status", statSel), field("Kontak", contactInp), btnRow("Simpan", () => {
-        const form = { id: state.modalForm.id || uid(), name: nameInp.value.trim(), type: typeInp.value.trim(), status: statSel.value, contact: contactInp.value.trim() };
+      const contactInp = h("input", { type: "text", class: CLS_INP, placeholder: "No. HP / IG (opsional)", value: state.modalForm.contact || "" });
+      body.append(field("Nama Vendor", nameInp), field("Acara", eventSel), field("Kategori", typeInp), field("Status", statSel), field("Kontak", contactInp), btnRow("Simpan", () => {
+        const form = { id: state.modalForm.id || uid(), name: nameInp.value.trim(), event: eventSel.value, type: typeInp.value.trim(), status: statSel.value, contact: contactInp.value.trim() };
         if (!form.name) return;
         if (state.modalForm.id) { state.data.vendors = state.data.vendors.map(v => v.id === form.id ? form : v); }
         else { state.data.vendors.push(form); }
@@ -1491,7 +2078,17 @@
     function renderGuestModal(body) {
       const nameInp = h("input", { type: "text", class: CLS_INP, placeholder: "Nama lengkap", value: state.modalForm.name || "" });
       const sideSel = h("select", { class: CLS_INP });
-      SIDES.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; if (state.modalForm.side === s) o.selected = true; sideSel.appendChild(o); });
+      const sideOptions = [...SIDES];
+      if (state.modalForm.side && !sideOptions.includes(state.modalForm.side)) {
+        sideOptions.push(state.modalForm.side);
+      }
+      sideOptions.forEach(s => {
+        const o = document.createElement("option");
+        o.value = s;
+        o.textContent = s === "Lainnya" ? "Lainnya (saudara / teman)" : s;
+        if (state.modalForm.side === s) o.selected = true;
+        sideSel.appendChild(o);
+      });
       const rsvpSel = h("select", { class: CLS_INP });
       [["confirmed", "Hadir"], ["declined", "Tidak Hadir"], ["pending", "Belum Konfirmasi"]].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; if (state.modalForm.rsvp === v) o.selected = true; rsvpSel.appendChild(o); });
       const tableInp = h("input", { type: "text", class: CLS_INP, placeholder: "Mis. Meja 5", value: state.modalForm.table || "" });
@@ -1531,6 +2128,171 @@
           if (!state.data.dana) state.data.dana = [];
           if (state.modalForm.id) { state.data.dana = state.data.dana.map(d => d.id === form.id ? form : d); }
           else { state.data.dana.push(form); }
+          scheduleSave(); closeModal(); renderContent();
+        })
+      );
+    }
+
+    function compressImageFile(file, maxSize = 480, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width > height) { height = Math.round(height * maxSize / width); width = maxSize; }
+              else { width = Math.round(width * maxSize / height); height = maxSize; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderInspirasiModal(body) {
+      let currentImg = state.modalForm.imageUrl || "";
+      const titleInp = h("input", { type: "text", class: CLS_INP, placeholder: "Mis. Pelaminan bunga putih, Kebaya akad...", value: state.modalForm.title || "" });
+      const catSel = h("select", { class: CLS_INP });
+      INSPIRASI_CATS.forEach(cat => {
+        const o = document.createElement("option");
+        o.value = cat; o.textContent = cat;
+        if ((state.modalForm.category || INSPIRASI_CATS[0]) === cat) o.selected = true;
+        catSel.appendChild(o);
+      });
+
+      const previewWrap = div("mb-3 rounded-xl border border-pb bg-pl/40 overflow-hidden flex items-center justify-center h-36");
+      function updatePreview() {
+        previewWrap.replaceChildren();
+        if (currentImg) {
+          const img = h("img", { src: currentImg, alt: "Preview", class: "w-full h-full object-contain" });
+          img.onerror = () => {
+            previewWrap.replaceChildren(div("text-[12px] text-pm px-3 text-center", ["Gambar tidak dapat dimuat dari URL tersebut."]));
+          };
+          previewWrap.appendChild(img);
+        } else {
+          previewWrap.appendChild(div("text-[12px] text-pm flex flex-col items-center gap-1", [icon("photo", { fontSize: "24px" }), "Preview gambar akan tampil di sini"]));
+        }
+      }
+      updatePreview();
+
+      const imgUrlInp = h("input", { type: "text", class: CLS_INP, placeholder: "Tempel URL gambar (https://...)", value: currentImg.startsWith("data:") ? "" : currentImg });
+      imgUrlInp.addEventListener("input", e => {
+        currentImg = e.target.value.trim();
+        updatePreview();
+      });
+
+      const uploadRow = div("flex items-center gap-2 mt-2");
+      const fileInp = h("input", { type: "file", accept: "image/*", class: "hidden" });
+      const uploadBtn = h("button", { type: "button", class: CLS_BTN_GHOST + " text-[12px]", onclick: () => fileInp.click() }, [icon("upload", { fontSize: "15px" }), "Upload dari Galeri"]);
+      const uploadHint = h("span", { class: "text-[11px] text-pm" }, ["atau tempel link gambar di atas"]);
+      fileInp.addEventListener("change", async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          currentImg = await compressImageFile(file);
+          imgUrlInp.value = "";
+          uploadHint.textContent = `Foto dipilih (${file.name})`;
+          updatePreview();
+        } catch {
+          uploadHint.textContent = "Gagal membaca gambar.";
+        }
+      });
+      uploadRow.append(fileInp, uploadBtn, uploadHint);
+
+      const imgFieldWrap = div("");
+      imgFieldWrap.append(previewWrap, imgUrlInp, uploadRow);
+
+      const srcInp = h("input", { type: "text", class: CLS_INP, placeholder: "Link Pinterest / Instagram / Web (opsional)", value: state.modalForm.sourceUrl || "" });
+      const notesInp = h("input", { type: "text", class: CLS_INP, placeholder: "Catatan (warna, detail bunga, vendor, dll.)", value: state.modalForm.notes || "" });
+
+      body.append(
+        field("Judul Inspirasi", titleInp),
+        field("Kategori", catSel),
+        field("Gambar Inspirasi", imgFieldWrap),
+        field("Link Sumber (opsional)", srcInp),
+        field("Catatan (opsional)", notesInp),
+        btnRow("Simpan", () => {
+          const title = titleInp.value.trim();
+          if (!title) return;
+          const form = {
+            id: state.modalForm.id || uid(),
+            title,
+            category: catSel.value,
+            imageUrl: currentImg,
+            sourceUrl: srcInp.value.trim(),
+            notes: notesInp.value.trim()
+          };
+          if (!state.data.inspirasi) state.data.inspirasi = [];
+          if (state.modalForm.id) { state.data.inspirasi = state.data.inspirasi.map(i => i.id === form.id ? form : i); }
+          else { state.data.inspirasi.push(form); }
+          scheduleSave(); closeModal(); renderContent();
+        })
+      );
+    }
+
+    function renderImagePreviewModal(body) {
+      const item = state.modalForm;
+      if (item.imageUrl) {
+        const frame = div("rounded-2xl overflow-hidden border border-pb bg-pl/40 mb-3 flex items-center justify-center max-h-[60vh]");
+        const img = h("img", { src: item.imageUrl, alt: item.title || "Inspirasi", class: "w-full max-h-[60vh] object-contain" });
+        frame.appendChild(img);
+        body.appendChild(frame);
+      }
+      const meta = div("flex flex-wrap items-center gap-2 mb-2");
+      meta.appendChild(h("span", { class: "text-[11px] font-bold px-2.5 py-1 rounded-full bg-pl border border-pb/60 text-pk" }, [item.category || "Lainnya"]));
+      if (item.sourceUrl) {
+        meta.appendChild(h("a", { href: item.sourceUrl, target: "_blank", rel: "noopener noreferrer", class: "inline-flex items-center gap-1 text-[12px] text-pk font-semibold hover:underline" }, [icon("external-link", { fontSize: "14px" }), "Buka Sumber"]));
+      }
+      body.appendChild(meta);
+      if (item.notes) {
+        const nt = div("text-[13.5px] text-pd leading-relaxed mb-4"); nt.textContent = item.notes;
+        body.appendChild(nt);
+      }
+      const closeFull = h("button", { class: CLS_BTN_SECONDARY + " w-full", onclick: closeModal }, ["Tutup"]);
+      body.appendChild(closeFull);
+    }
+
+    function renderPaletteColorModal(body) {
+      const initialHex = /^#[0-9a-fA-F]{6}$/.test(state.modalForm.hex || "") ? state.modalForm.hex : "#D48A9E";
+      const nameInp = h("input", { type: "text", class: CLS_INP, placeholder: "Mis. Dusty Rose, Sage Green, Ivory...", value: state.modalForm.name || "" });
+      const pickerWrap = div("flex items-center gap-2.5");
+      const colorPicker = h("input", { type: "color", value: initialHex, class: "w-14 h-12 rounded-xl border border-pb bg-surface cursor-pointer p-1 shrink-0" });
+      const hexInp = h("input", { type: "text", class: CLS_INP + " uppercase font-mono", placeholder: "#D48A9E", value: initialHex });
+      colorPicker.addEventListener("input", e => { hexInp.value = e.target.value.toUpperCase(); });
+      hexInp.addEventListener("input", e => {
+        const v = e.target.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) colorPicker.value = v;
+      });
+      pickerWrap.append(colorPicker, hexInp);
+
+      const roleInp = h("input", { type: "text", class: CLS_INP, placeholder: "Mis. Warna Utama, Bridesmaid, Dekorasi, Undangan...", value: state.modalForm.role || "" });
+
+      body.append(
+        field("Nama Warna", nameInp),
+        field("Pilih Warna (Hex)", pickerWrap),
+        field("Peruntukan (opsional)", roleInp),
+        btnRow("Simpan", () => {
+          const name = nameInp.value.trim();
+          let hex = hexInp.value.trim().toUpperCase();
+          if (!hex.startsWith("#")) hex = "#" + hex;
+          if (!/^#[0-9A-F]{6}$/.test(hex)) hex = colorPicker.value.toUpperCase();
+          if (!name) return;
+          if (!state.data.palette) state.data.palette = { name: "Color Palette Pernikahan", colors: [] };
+          const form = { id: state.modalForm.id || uid(), name, hex, role: roleInp.value.trim() };
+          if (state.modalForm.id) {
+            state.data.palette.colors = state.data.palette.colors.map(c => c.id === form.id ? form : c);
+          } else {
+            state.data.palette.colors.push(form);
+          }
           scheduleSave(); closeModal(); renderContent();
         })
       );
@@ -1630,8 +2392,8 @@
       const wsTl = XLSX.utils.aoa_to_sheet(tlRows); wsTl["!cols"] = [{ wch: 18 }, { wch: 35 }];
       XLSX.utils.book_append_sheet(wb, wsTl, "Timeline");
 
-      const vRows = [["VENDOR", "", "", ""], [""], ["Nama", "Kategori", "Status", "Kontak"], ...d.vendors.map(v => [v.name, v.type, VSTATUS[v.status].label, v.contact || ""])];
-      const wsV = XLSX.utils.aoa_to_sheet(vRows); wsV["!cols"] = [{ wch: 28 }, { wch: 18 }, { wch: 14 }, { wch: 22 }];
+      const vRows = [["VENDOR", "", "", "", ""], [""], ["Nama", "Acara", "Kategori", "Status", "Kontak"], ...d.vendors.map(v => [v.name, v.event || "Nikah", v.type, VSTATUS[v.status].label, v.contact || ""])];
+      const wsV = XLSX.utils.aoa_to_sheet(vRows); wsV["!cols"] = [{ wch: 28 }, { wch: 14 }, { wch: 18 }, { wch: 14 }, { wch: 22 }];
       XLSX.utils.book_append_sheet(wb, wsV, "Vendor");
 
       const gRows = [["DAFTAR TAMU", "", "", "", ""], [""], ["Nama", "Pihak", "RSVP", "Meja", "Catatan"], ...d.guests.map(g => [g.name, g.side, RSVP_MAP[g.rsvp].label, g.table || "", g.notes || ""])];
@@ -1658,6 +2420,26 @@
       ];
       const wsDana = XLSX.utils.aoa_to_sheet(danaRows); wsDana["!cols"] = [{ wch: 30 }, { wch: 20 }, { wch: 18 }];
       XLSX.utils.book_append_sheet(wb, wsDana, "Dana & Keuangan");
+
+      // Inspirasi sheet
+      const inspList = d.inspirasi || [];
+      const inspRows = [
+        ["TABEL GAMBAR INSPIRASI", "", "", "", ""], [""],
+        ["Judul", "Kategori", "Link Gambar", "Link Sumber", "Catatan"],
+        ...inspList.map(i => [i.title, i.category || "Lainnya", (i.imageUrl || "").startsWith("data:") ? "(Gambar Upload Lokal)" : (i.imageUrl || ""), i.sourceUrl || "", i.notes || ""])
+      ];
+      const wsInsp = XLSX.utils.aoa_to_sheet(inspRows); wsInsp["!cols"] = [{ wch: 26 }, { wch: 18 }, { wch: 36 }, { wch: 30 }, { wch: 28 }];
+      XLSX.utils.book_append_sheet(wb, wsInsp, "Inspirasi");
+
+      // Color Palette sheet
+      const pal = d.palette || { name: "", colors: [] };
+      const palRows = [
+        ["COLOR PALETTE PERNIKAHAN", pal.name || "", ""], [""],
+        ["Nama Warna", "Kode Hex", "Peruntukan"],
+        ...(pal.colors || []).map(col => [col.name, col.hex, col.role || ""])
+      ];
+      const wsPal = XLSX.utils.aoa_to_sheet(palRows); wsPal["!cols"] = [{ wch: 22 }, { wch: 14 }, { wch: 28 }];
+      XLSX.utils.book_append_sheet(wb, wsPal, "Color Palette");
 
       XLSX.writeFile(wb, "Pernikahan_Haris_Alya.xlsx");
     }
@@ -1852,6 +2634,8 @@
         { page: "timeline", label: "Timeline", icon: "timeline", color: "var(--pk)", bg: "var(--pl)" },
         { page: "vendor", label: "Vendor", icon: "building-store", color: "var(--pm)", bg: "var(--pl)" },
         { page: "dana", label: "Dana", icon: "wallet", color: "var(--green)", bg: "var(--green-bg)" },
+        { page: "inspirasi", label: "Inspirasi", icon: "photo", color: "var(--pk)", bg: "var(--pl)" },
+        { page: "palette", label: "Color Palette", icon: "palette", color: "var(--orange)", bg: "var(--orange-bg)" },
         { label: "Reset Data Contoh", icon: "refresh", color: "var(--red)", bg: "var(--red-bg)", action: "reset" }
       ];
 
