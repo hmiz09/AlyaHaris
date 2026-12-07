@@ -15,7 +15,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="assets/tailwind.css" />
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-themefix1" />
   
 </head>
 
@@ -209,17 +209,32 @@
       return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
     }
     function mixRgb(a, b, t) { return a.map((v, i) => v + (b[i] - v) * t); }
-    function adjustContrast(rgb, surface, target) {
-      // Move rgb away from the surface (darken on light surfaces, lighten on
-      // dark ones) until it reaches the target ratio, hue preserved.
-      if (contrastRgb(rgb, surface) >= target) return rgb.slice();
-      const lighten = relLum(surface) < 0.25;
-      let cur = rgb.slice();
-      for (let i = 0; i < 40; i++) {
-        cur = lighten ? mixRgb(cur, [255, 255, 255], 0.08) : cur.map(v => v * 0.94);
-        if (contrastRgb(cur, surface) >= target) break;
-      }
-      return cur;
+    function rgbToHsl(a) {
+      const r = a[0] / 255, g = a[1] / 255, b = a[2] / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const l = (max + min) / 2;
+      if (max === min) return [0, 0, l];
+      const d = max - min;
+      const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      let h;
+      if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      return [h * 60, s, l];
+    }
+    function hslToRgb(h, s, l) {
+      h = ((h % 360) + 360) % 360 / 360;
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      const f = t => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
     }
     function currentThemeHex() {
       const p = state.data.palette || {};
@@ -228,35 +243,71 @@
       if (first && hexToRgb(first.hex)) return first.hex;
       return "#D48A9E";
     }
+    // Accent derivation (theme-fix-001): every derived color is built in HSL
+    // with a lightness that is GUARANTEED per mode, then verified numerically.
+    // The mode is read from the data-theme attribute, the same source the CSS
+    // uses, never from a separate JS variable that could disagree with it.
+    // A raw palette hex is never passed through unchanged: a dark hex in the
+    // old code could survive untouched on one mode's branch and land as
+    // unreadable dark text on the other mode's surfaces.
+    function deriveAccent(base, light) {
+      const surface = light ? [255, 255, 255] : [35, 24, 35];
+      const bg = light ? [250, 246, 243] : [22, 15, 23];
+      const [h, s0, l0] = rgbToHsl(base);
+      const s = Math.min(s0, 0.85);
+      // --pk: lightness clamped into the mode's safe zone first, then walked
+      // away from the surfaces until AA holds against BOTH surface and bg.
+      let l = light ? Math.min(l0, 0.32) : Math.max(l0, 0.72);
+      let pk = hslToRgb(h, s, l);
+      for (let i = 0; i < 40 && (contrastRgb(pk, surface) < 4.5 || contrastRgb(pk, bg) < 4.5); i++) {
+        l = light ? Math.max(0.03, l - 0.02) : Math.min(0.97, l + 0.02);
+        pk = hslToRgb(h, s, l);
+      }
+      // --on-accent: better of deep plum ink / white, and --pk keeps walking
+      // away from the surface until that pairing also reaches AA.
+      const darkInk = [41, 16, 32], whiteInk = [255, 255, 255];
+      let onAccent = contrastRgb(darkInk, pk) >= contrastRgb(whiteInk, pk) ? darkInk : whiteInk;
+      for (let i = 0; i < 40 && contrastRgb(onAccent, pk) < 4.5; i++) {
+        l = light ? Math.max(0.03, l - 0.02) : Math.min(0.97, l + 0.02);
+        pk = hslToRgb(h, s, l);
+        onAccent = contrastRgb(darkInk, pk) >= contrastRgb(whiteInk, pk) ? darkInk : whiteInk;
+      }
+      // --accent-end: same family, lightness shifted 6 points.
+      const end = hslToRgb(h, s, Math.max(0.05, Math.min(0.95, light ? l - 0.06 : l + 0.06)));
+      // --pm (muted text): accent hue as a tint only. Saturation capped and
+      // lightness fixed in the safe zone, then verified for small text.
+      const pmS = Math.min(s, 0.35);
+      let pmL = light ? 0.40 : 0.76;
+      let pm = hslToRgb(h, pmS, pmL);
+      for (let i = 0; i < 40 && contrastRgb(pm, surface) < 4.5; i++) {
+        pmL = light ? Math.max(0.03, pmL - 0.02) : Math.min(0.97, pmL + 0.02);
+        pm = hslToRgb(h, pmS, pmL);
+      }
+      // --pl / --pb: mixes of THIS mode's surface toward the FINAL accent,
+      // never toward the raw palette hex.
+      const pl = mixRgb(surface, pk, light ? 0.10 : 0.18);
+      const pb = mixRgb(surface, pk, light ? 0.26 : 0.38);
+      return { pk, end, onAccent, pm, pl, pb, surface, bg };
+    }
     function applyAccent() {
       const root = document.documentElement.style;
-      const light = themeMode === "light";
-      const surface = light ? [255, 255, 255] : [35, 24, 35];
+      // Single source of truth: the attribute the CSS keys on.
+      const light = document.documentElement.getAttribute("data-theme") === "light";
+      themeMode = light ? "light" : "dark";
       const base = hexToRgb(currentThemeHex()) || [212, 138, 158];
-      const accent = adjustContrast(base, surface, 4.5);
-      // on-accent: pick the better of near-white / deep plum, then nudge the
-      // accent itself until that pairing also reaches 4.5:1.
-      const darkInk = [41, 16, 32], whiteInk = [255, 255, 255];
-      let onAccent = contrastRgb(whiteInk, accent) >= contrastRgb(darkInk, accent) ? whiteInk : darkInk;
-      let acc = accent;
-      if (contrastRgb(onAccent, acc) < 4.5) {
-        const dir = onAccent === whiteInk ? v => v * 0.94 : null;
-        for (let i = 0; i < 40 && contrastRgb(onAccent, acc) < 4.5; i++) {
-          acc = dir ? acc.map(dir) : mixRgb(acc, [255, 255, 255], 0.08);
-        }
+      let d = deriveAccent(base, light);
+      // Safety net: if anything still fails AA, fall back to this mode's
+      // built-in dusty pink accent and derive from that instead. There is no
+      // path left that can install unreadable text colors.
+      if (contrastRgb(d.pk, d.surface) < 4.5 || contrastRgb(d.pk, d.bg) < 4.5 || contrastRgb(d.pm, d.surface) < 4.5 || contrastRgb(d.onAccent, d.pk) < 4.5) {
+        d = deriveAccent(light ? [199, 92, 133] : [245, 154, 197], light);
       }
-      root.setProperty("--pk-rgb", rgbVar(acc));
-      root.setProperty("--accent-end-rgb", rgbVar(mixRgb(acc, light ? [0, 0, 0] : [255, 255, 255], 0.12)));
-      root.setProperty("--on-accent-rgb", rgbVar(onAccent));
-      if (light) {
-        root.setProperty("--pl-rgb", rgbVar(mixRgb([255, 255, 255], base, 0.1)));
-        root.setProperty("--pb-rgb", rgbVar(mixRgb([255, 255, 255], base, 0.3)));
-        root.setProperty("--pm-rgb", rgbVar(adjustContrast(mixRgb(base, [46, 26, 38], 0.45), surface, 4.5)));
-      } else {
-        root.setProperty("--pl-rgb", rgbVar(mixRgb([35, 24, 35], base, 0.22)));
-        root.setProperty("--pb-rgb", rgbVar(mixRgb([35, 24, 35], base, 0.4)));
-        root.setProperty("--pm-rgb", rgbVar(adjustContrast(mixRgb(base, [255, 255, 255], 0.35), surface, 4.5)));
-      }
+      root.setProperty("--pk-rgb", rgbVar(d.pk));
+      root.setProperty("--accent-end-rgb", rgbVar(d.end));
+      root.setProperty("--on-accent-rgb", rgbVar(d.onAccent));
+      root.setProperty("--pl-rgb", rgbVar(d.pl));
+      root.setProperty("--pb-rgb", rgbVar(d.pb));
+      root.setProperty("--pm-rgb", rgbVar(d.pm));
     }
     function setTheme(mode) {
       themeMode = mode === "light" ? "light" : "dark";
