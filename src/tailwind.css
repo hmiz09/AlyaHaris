@@ -93,7 +93,8 @@
 
 #header.wedding-hero {
   padding: clamp(14px, 2.4vw, 32px) 12px;
-  background: radial-gradient(ellipse at top, #492740, transparent 85%), var(--surface);
+  background: var(--surface);
+  border-top: 3px solid var(--pk);
 }
 
 .wedding-title {

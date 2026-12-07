@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#160f17" />
-  <title>Haris & Alya 💍</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <title>Haris &amp; Alya</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/dist/tabler-icons.min.css" />
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
@@ -104,12 +104,12 @@
       modal: null, // null|setup|info|vendor|guest|tl|dana|inspirasi|image_preview|palette_color
       modalForm: {},
       data: {
-        info: { date: "2026-02-14", location: "Makassar, Sulawesi Selatan" },
+        info: { date: "", location: "Makassar, Sulawesi Selatan" },
         checklist: [
-          { id: "c1", text: "Book venue & catering", done: true }, { id: "c2", text: "Pilih gaun pengantin", done: true },
-          { id: "c3", text: "Kirim save-the-date", done: true }, { id: "c4", text: "Book fotografer & videografer", done: true },
-          { id: "c5", text: "Rencana honeymoon", done: true }, { id: "c6", text: "Sewa dekorasi & florist", done: true },
-          { id: "c7", text: "Cicip & pesan wedding cake", done: true }, { id: "c8", text: "Buat denah tempat duduk", done: false },
+          { id: "c1", text: "Book venue & catering", done: false }, { id: "c2", text: "Pilih gaun pengantin", done: false },
+          { id: "c3", text: "Kirim save-the-date", done: false }, { id: "c4", text: "Book fotografer & videografer", done: false },
+          { id: "c5", text: "Rencana honeymoon", done: false }, { id: "c6", text: "Sewa dekorasi & florist", done: false },
+          { id: "c7", text: "Cicip & pesan wedding cake", done: false }, { id: "c8", text: "Buat denah tempat duduk", done: false },
           { id: "c9", text: "Pesan souvenir pernikahan", done: false }, { id: "c10", text: "Trial hair & makeup", done: false },
           { id: "c11", text: "Tulis janji & vows", done: false }, { id: "c12", text: "Rehearsal dinner", done: false },
         ],
@@ -122,18 +122,8 @@
           { id: "k11", text: "Fotokopi buku nikah orang tua", done: false }, { id: "k12", text: "Surat rekomendasi KUA asal", done: false },
           { id: "k13", text: "Surat izin orang tua (jika < 21 thn)", done: false }, { id: "k14", text: "Fotokopi ijazah terakhir", done: false },
         ],
-        timeline: [
-          { id: "t1", month: "Mei 2025", task: "Trial hair & makeup" }, { id: "t2", month: "Jun 2025", task: "Finalisasi denah & menu" },
-          { id: "t3", month: "Agu 2025", task: "Kirim undangan resmi" }, { id: "t4", month: "Okt 2025", task: "Fitting & alterasi gaun" },
-          { id: "t5", month: "Jan 2026", task: "Rehearsal dinner" },
-        ],
-        vendors: [
-          { id: "v1", name: "Bali Garden Resort", type: "Venue", event: "Nikah", status: "confirmed", contact: "" },
-          { id: "v2", name: "Foto Kenangan", type: "Photography", event: "Prewedding", status: "confirmed", contact: "" },
-          { id: "v3", name: "La Belle Patisserie", type: "Cake", event: "Lamaran", status: "confirmed", contact: "" },
-          { id: "v4", name: "Rosa Florist", type: "Flowers", event: "Nikah", status: "pending", contact: "" },
-          { id: "v5", name: "Live Band", type: "Music", event: "Nikah", status: "searching", contact: "" },
-        ],
+        timeline: [],
+        vendors: [],
         guests: [],
         budget: Object.fromEntries(CATS.map(c => [c, []])),
         dana: [], // [{id, nama, jumlah, keterangan}]
@@ -149,24 +139,28 @@
     let loaded = false;
 
     // Tailwind common class constants to minimize stylesheet blocks and duplication
-    const CLS_CARD = "planner-card bg-surface border border-pb rounded-[20px] p-5 mb-4";
+    const CLS_CARD = "planner-card bg-surface border border-pb rounded-[14px] p-5 mb-4";
     const CLS_CARD_TITLE = "text-[13px] md:text-[14px] tracking-[0.15em] uppercase text-pd/85 mb-4 flex items-center gap-2 font-bold";
     const CLS_INP = "border border-pb rounded-xl p-[12px_16px] text-[15px] bg-surface text-pd w-full font-['DM_Sans',sans-serif] transition-all duration-200 focus:outline-none focus:border-pk focus:bg-surface focus:ring-4 focus:ring-pk/10";
     const CLS_INP_SM = "border border-pb rounded-xl p-[8px_12px] text-sm bg-surface text-pd w-full font-['DM_Sans',sans-serif] transition-all duration-200 focus:outline-none focus:border-pk focus:bg-surface focus:ring-4 focus:ring-pk/10";
-    const CLS_BTN_PRIMARY = "border-none rounded-xl p-[12px_24px] text-sm font-semibold cursor-pointer bg-gradient-to-r from-pk to-accent-end text-on-accent flex items-center gap-2 font-['DM_Sans',sans-serif] min-h-[44px] justify-center hover:-translate-y-[1px] active:scale-[0.95] transition-all duration-250 ease-in-out appearance-none";
-    const CLS_BTN_SECONDARY = "border-none rounded-xl p-[12px_24px] text-sm font-semibold cursor-pointer bg-pk/8 text-pk font-['DM_Sans',sans-serif] min-h-[44px] justify-center hover:bg-pk/12 hover:-translate-y-[1px] active:scale-[0.95] transition-all duration-250 ease-in-out appearance-none";
-    const CLS_BTN_GHOST = "border border-pb rounded-xl p-[9px_14px] text-[13px] font-semibold cursor-pointer bg-surface text-pm flex items-center gap-1.5 font-['DM_Sans',sans-serif] min-h-[44px] hover:border-pm hover:bg-pl/50 hover:text-pk active:scale-[0.95] transition-all duration-200 ease-in-out appearance-none";
-    const CLS_ICON_BTN = "inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border-none bg-transparent cursor-pointer text-pm hover:bg-pl/70 hover:text-pk active:scale-[0.95] transition-all duration-200";
+    const CLS_BTN_PRIMARY = "border-none rounded-xl p-[12px_24px] text-sm font-semibold cursor-pointer bg-pk text-on-accent flex items-center gap-2 font-['DM_Sans',sans-serif] min-h-[44px] justify-center transition-colors duration-200 appearance-none";
+    const CLS_BTN_SECONDARY = "border-none rounded-xl p-[12px_24px] text-sm font-semibold cursor-pointer bg-pk/8 text-pk font-['DM_Sans',sans-serif] min-h-[44px] justify-center hover:bg-pk/12 transition-colors duration-200 appearance-none";
+    const CLS_BTN_GHOST = "border border-pb rounded-xl p-[9px_14px] text-[13px] font-semibold cursor-pointer bg-surface text-pm flex items-center gap-1.5 font-['DM_Sans',sans-serif] min-h-[44px] hover:border-pm hover:bg-pl/50 hover:text-pk transition-colors duration-200 appearance-none";
+    const CLS_ICON_BTN = "inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border-none bg-transparent cursor-pointer text-pm hover:bg-pl/70 hover:text-pk transition-colors duration-200";
 
     // ── Computed ───────────────────────────────────────────────
     function countdown() {
-      const diff = Math.max(0, new Date(state.data.info.date + "T00:00:00") - new Date());
+      const dt = state.data.info.date ? new Date(state.data.info.date + "T00:00:00") : null;
+      if (!dt || isNaN(dt)) return { days: "–", weeks: "–", months: "–" };
+      const diff = Math.max(0, dt - new Date());
       const d = Math.floor(diff / 86400000);
       return { days: d, weeks: Math.floor(d / 7), months: Math.floor(d / 30) };
     }
     function displayDate() {
-      try { return new Date(state.data.info.date + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", year: "numeric", month: "long", day: "numeric" }); }
-      catch { return state.data.info.date; }
+      if (!state.data.info.date) return "Tanggal belum diatur";
+      const dt = new Date(state.data.info.date + "T00:00:00");
+      if (isNaN(dt)) return "Tanggal belum diatur";
+      return dt.toLocaleDateString("id-ID", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
     }
     function catSum(cat, f) { return (state.data.budget[cat] || []).reduce((s, i) => s + (Number(i[f]) || 0), 0); }
     function totalOf(f) { return CATS.reduce((s, c) => s + catSum(c, f), 0); }
@@ -215,7 +209,91 @@
       } catch (e) { }
     }
 
-    async function fetchWithTimeout(url, options = {}, timeout = 3500) {
+    // ── Sync v2 helpers ──────────────────────────────────────
+    // Main data is hashed without Inspirasi photos: photos travel only when
+    // their own hash changes, and verification is a tiny meta request, never
+    // a full re-download of everything that was just sent.
+    let lastSyncedHash = null;
+    let syncedImgHashes = {};
+    let saveInFlight = false;
+    let saveQueued = false;
+    let loadFailed = false;
+    let authFailed = false;
+    try { lastSyncedHash = localStorage.getItem("ha_synced_hash") || null; } catch (e) { }
+    try { syncedImgHashes = JSON.parse(localStorage.getItem("ha_img_hashes") || "{}") || {}; } catch (e) { syncedImgHashes = {}; }
+
+    function hashStr(str) {
+      let hh = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) { hh ^= str.charCodeAt(i); hh = Math.imul(hh, 0x01000193); }
+      return ("0000000" + (hh >>> 0).toString(16)).slice(-8);
+    }
+    function getSyncToken() { try { return localStorage.getItem("ha_sync_token") || ""; } catch (e) { return ""; } }
+    function syncUrl(extra) {
+      const q = [];
+      if (extra) q.push(extra);
+      const t = getSyncToken();
+      if (t) q.push("token=" + encodeURIComponent(t));
+      if (!q.length) return state.scriptUrl;
+      return state.scriptUrl + (state.scriptUrl.includes("?") ? "&" : "?") + q.join("&");
+    }
+    function splitDataForSync() {
+      const main = JSON.parse(JSON.stringify(state.data));
+      const images = {}; const imgHashes = {};
+      (main.inspirasi || []).forEach(it => {
+        if (it.imageUrl && String(it.imageUrl).startsWith("data:")) {
+          images[it.id] = it.imageUrl;
+          imgHashes[it.id] = hashStr(it.imageUrl);
+          it.imageUrl = "imgref:" + it.id;
+        }
+      });
+      return { main, images, imgHashes };
+    }
+    function rememberSynced(hash, imgHashes) {
+      lastSyncedHash = hash;
+      syncedImgHashes = { ...imgHashes };
+      try {
+        localStorage.setItem("ha_synced_hash", hash || "");
+        localStorage.setItem("ha_img_hashes", JSON.stringify(syncedImgHashes));
+      } catch (e) { }
+    }
+    function applyRemoteData(parsed) {
+      if (!parsed || typeof parsed !== "object" || parsed.error) return false;
+      let d = parsed; let images = {};
+      if (parsed.data && typeof parsed.data === "object") { d = parsed.data; images = parsed.images || {}; }
+      const restored = JSON.parse(JSON.stringify(d));
+      (restored.inspirasi || []).forEach(it => {
+        if (it.imageUrl && String(it.imageUrl).startsWith("imgref:")) {
+          const id = String(it.imageUrl).slice(7);
+          if (images[id]) it.imageUrl = images[id];
+        }
+      });
+      mergeData(restored);
+      const split = splitDataForSync();
+      rememberSynced(hashStr(JSON.stringify(split.main)), split.imgHashes);
+      return true;
+    }
+    function openTokenPrompt() {
+      openPromptModal({
+        title: "Token Sinkron",
+        label: "Token sinkron (SYNC_TOKEN di Apps Script)",
+        placeholder: "Tempel token di sini",
+        confirmLabel: "Simpan Token",
+        onConfirm: (v) => {
+          if (!v) return;
+          try { localStorage.setItem("ha_sync_token", v); } catch (e) { }
+          authFailed = false;
+          lastSyncedHash = null;
+          load();
+        }
+      });
+    }
+    function onSyncBadgeClick() {
+      if (authFailed) { openTokenPrompt(); return; }
+      if (state.syncStatus === "error") { load(); return; }
+      if (state.syncStatus === "unverified") { lastSyncedHash = null; doSave(); }
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeout = 12000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeout);
       try {
@@ -234,22 +312,37 @@
       }
       state.scriptUrl = url;
       loadLocalData();
-      state.syncStatus = url ? "syncing" : "nourl";
+      loadFailed = false; authFailed = false;
+      state.syncStatus = url ? "loading" : "nourl";
       loaded = true;
       render();
 
       if (!url) return;
-      try {
-        const res = await fetchWithTimeout(url);
-        const parsed = JSON.parse(await res.text());
-        if (parsed && Object.keys(parsed).length > 0) {
-          mergeData(parsed);
-          try { localStorage.setItem("ha_data_v7", JSON.stringify(state.data)); } catch (e) { }
-        }
-        state.syncStatus = "synced";
-      } catch (e) {
-        state.syncStatus = "error";
+      const delays = [0, 800, 2000];
+      for (let attempt = 0; attempt < delays.length; attempt++) {
+        if (delays[attempt]) await new Promise(r => setTimeout(r, delays[attempt]));
+        try {
+          const res = await fetchWithTimeout(syncUrl("_cb=" + Date.now()), { cache: "no-store" }, 12000);
+          const parsed = JSON.parse(await res.text());
+          if (parsed && parsed.error) {
+            authFailed = parsed.error === "unauthorized";
+            loadFailed = true;
+            state.syncStatus = "error";
+            render();
+            if (authFailed) openTokenPrompt();
+            return;
+          }
+          if (parsed && Object.keys(parsed).length > 0) {
+            applyRemoteData(parsed);
+            try { localStorage.setItem("ha_data_v7", JSON.stringify(state.data)); } catch (e) { }
+          }
+          state.syncStatus = "synced";
+          render();
+          return;
+        } catch (e) { /* Apps Script cold start: retry with a longer pause */ }
       }
+      loadFailed = true;
+      state.syncStatus = "error";
       render();
     }
 
@@ -260,30 +353,64 @@
     }
 
     async function doSave() {
-      const json = JSON.stringify(state.data);
-      try { localStorage.setItem("ha_data_v7", json); } catch (e) { }
+      const localJson = JSON.stringify(state.data);
+      try { localStorage.setItem("ha_data_v7", localJson); } catch (e) { }
       if (!state.scriptUrl) { state.syncStatus = "local"; updateSyncBadge(); return; }
-      state.syncStatus = "syncing"; updateSyncBadge();
+      if (saveInFlight) { saveQueued = true; return; }
+      saveInFlight = true;
       try {
-        // "no-cors" hides the response status/body entirely, so a POST that
-        // doesn't throw is NOT proof the data actually landed in the Sheet
-        // (e.g. a script error or a property-size-limit failure on the
-        // Apps Script side would be invisible to us). Re-fetch afterwards
-        // and compare to what we sent so the badge reflects reality.
-        await fetchWithTimeout(state.scriptUrl, { method: "POST", body: json, mode: "no-cors" }, 30000);
-        await new Promise(r => setTimeout(r, 300)); // small buffer before re-reading
-        try {
-          const cacheBust = state.scriptUrl + (state.scriptUrl.includes("?") ? "&" : "?") + "_cb=" + Date.now();
-          const verify = await fetchWithTimeout(cacheBust, { cache: "no-store" }, 20000);
-          const remoteText = await verify.text();
-          state.syncStatus = (remoteText === json) ? "synced" : "unverified";
-        } catch (e2) {
-          // The save request itself didn't throw, but we couldn't confirm
-          // the cloud actually has the latest data — be honest about that.
+        do { saveQueued = false; await doSaveOnce(); } while (saveQueued);
+      } finally { saveInFlight = false; }
+    }
+
+    async function doSaveOnce() {
+      const split = splitDataForSync();
+      const mainJson = JSON.stringify(split.main);
+      const hash = hashStr(mainJson);
+      const imagesToSend = {}; const imageHashesToSend = {};
+      Object.keys(split.images).forEach(id => {
+        if (syncedImgHashes[id] !== split.imgHashes[id]) { imagesToSend[id] = split.images[id]; imageHashesToSend[id] = split.imgHashes[id]; }
+      });
+      const deleteImages = Object.keys(syncedImgHashes).filter(id => !(id in split.images));
+      const hasImageDelta = Object.keys(imagesToSend).length > 0 || deleteImages.length > 0;
+      if (hash === lastSyncedHash && !hasImageDelta) { state.syncStatus = "synced"; updateSyncBadge(); return; }
+      state.syncStatus = "syncing"; updateSyncBadge();
+      // "no-cors" hides the response, so a POST that does not throw is only
+      // "sent". A tiny meta request afterwards confirms the stored hash.
+      const envelope = {
+        token: getSyncToken(),
+        hash,
+        data: hash === lastSyncedHash ? null : mainJson,
+        images: Object.keys(imagesToSend).length ? imagesToSend : null,
+        imageHashes: imageHashesToSend,
+        deleteImages
+      };
+      try {
+        await fetchWithTimeout(state.scriptUrl, { method: "POST", body: JSON.stringify(envelope), mode: "no-cors" }, 30000);
+      } catch (e) {
+        state.syncStatus = "local"; updateSyncBadge(); return;
+      }
+      state.syncStatus = "sent"; updateSyncBadge();
+      verifySyncInBackground(hash, split.imgHashes);
+    }
+
+    async function verifySyncInBackground(hash, imgHashes) {
+      await new Promise(r => setTimeout(r, 400));
+      try {
+        const res = await fetchWithTimeout(syncUrl("meta=1&_cb=" + Date.now()), { cache: "no-store" }, 12000);
+        const meta = JSON.parse(await res.text());
+        if (meta && meta.error) {
+          authFailed = meta.error === "unauthorized";
+          state.syncStatus = "error";
+        } else if (meta && meta.hash === hash) {
+          rememberSynced(hash, imgHashes);
+          state.syncStatus = "synced";
+        } else {
+          lastSyncedHash = null;
           state.syncStatus = "unverified";
         }
       } catch (e) {
-        state.syncStatus = "local";
+        state.syncStatus = "unverified";
       }
       updateSyncBadge();
     }
@@ -325,10 +452,12 @@
       const el = document.getElementById("sync-badge");
       if (!el) return;
       const cfg = {
-        syncing: { icon: "ti-refresh", color: "var(--orange)", bg: "var(--orange-bg)", label: "Menyimpan...", spin: true, title: "Sedang menyimpan ke cloud..." },
-        synced: { icon: "ti-cloud-check", color: "var(--green)", bg: "var(--green-bg)", label: "Tersimpan", title: "Tersimpan & terverifikasi di Google Sheet" },
-        unverified: { icon: "ti-alert-triangle", color: "var(--orange)", bg: "var(--orange-bg)", label: "Belum terverifikasi", title: "Data terkirim, tapi belum bisa dipastikan tersimpan di cloud. Aman tersimpan di perangkat ini." },
-        error: { icon: "ti-cloud-x", color: "var(--red)", bg: "var(--red-bg)", label: "Gagal simpan", title: "Gagal memuat data dari server" },
+        loading: { icon: "ti-refresh", color: "var(--orange)", bg: "var(--orange-bg)", label: "Memuat...", spin: true, title: "Sedang memuat data dari cloud. Yang tampil sementara adalah data perangkat ini." },
+        syncing: { icon: "ti-refresh", color: "var(--orange)", bg: "var(--orange-bg)", label: "Menyimpan...", spin: true, title: "Sedang menyimpan ke cloud (Apps Script)..." },
+        sent: { icon: "ti-cloud-upload", color: "var(--orange)", bg: "var(--orange-bg)", label: "Terkirim", title: "Terkirim ke cloud (Apps Script), menunggu verifikasi ringan." },
+        synced: { icon: "ti-cloud-check", color: "var(--green)", bg: "var(--green-bg)", label: "Tersimpan", title: "Tersimpan dan terverifikasi di cloud (Apps Script)" },
+        unverified: { icon: "ti-alert-triangle", color: "var(--orange)", bg: "var(--orange-bg)", label: "Belum terverifikasi", title: "Data terkirim, tapi belum bisa dipastikan tersimpan di cloud. Aman tersimpan di perangkat ini. Klik untuk kirim ulang." },
+        error: { icon: "ti-cloud-x", color: "var(--red)", bg: "var(--red-bg)", label: "Gagal terhubung", title: "Gagal terhubung ke cloud. Klik untuk coba lagi." },
         local: { icon: "ti-device-floppy", color: "var(--pm)", bg: "var(--pl)", label: "Tersimpan lokal", title: "Hanya tersimpan di perangkat ini, gagal terhubung ke cloud" },
         nourl: { icon: "ti-device-floppy", color: "var(--pm)", bg: "var(--pl)", label: "Lokal", title: "Data tersimpan di perangkat ini saja (sinkron cloud belum diatur)" },
       };
@@ -336,6 +465,11 @@
       el.style.background = c.bg; el.style.color = c.color;
       el.title = c.title || "";
       el.innerHTML = `<i class="ti ${c.icon || "ti-device-floppy"}${c.spin ? " spin" : ""}"></i> ${c.label}`;
+      const clickable = authFailed || state.syncStatus === "error" || state.syncStatus === "unverified";
+      el.style.cursor = clickable ? "pointer" : "default";
+      el.onclick = clickable ? onSyncBadgeClick : null;
+      if (clickable) { el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSyncBadgeClick(); } }; }
+      else { el.removeAttribute("role"); el.removeAttribute("tabindex"); el.onkeydown = null; }
     }
     function var_(v) { return getComputedStyle(document.documentElement).getPropertyValue(v); }
 
@@ -375,7 +509,7 @@
         const dateRow = div("flex items-center justify-center gap-1.5");
         const dateText = h("span", { class: "text-[12px] text-pm font-semibold" });
         dateText.textContent = displayDate();
-        const editBtn = h("button", { onclick: () => openModal("info"), class: "inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-transparent border-none cursor-pointer rounded-full hover:bg-pl", "aria-label": "Edit info pernikahan", title: "Edit info pernikahan" });
+        const editBtn = h("button", { onclick: () => openModal("info", { ...state.data.info }), class: "inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-transparent border-none cursor-pointer rounded-full hover:bg-pl", "aria-label": "Edit info pernikahan", title: "Edit info pernikahan" });
         editBtn.appendChild(icon("pencil", { fontSize: "13px", color: "var(--pm)" }));
         dateRow.append(dateText, editBtn);
         inner.appendChild(dateRow);
@@ -449,9 +583,22 @@
       });
     }
 
+    function syncBanner(text, withActions) {
+      const bar = div("flex flex-wrap items-center gap-2 mb-4 p-3 rounded-[10px] border border-pb bg-pl/60 text-[12.5px] text-pm font-semibold");
+      bar.appendChild(document.createTextNode(text));
+      if (withActions) {
+        const retry = h("button", { class: CLS_BTN_GHOST, onclick: () => load() }, ["Coba lagi"]);
+        const tok = h("button", { class: CLS_BTN_GHOST, onclick: () => openTokenPrompt() }, ["Masukkan token"]);
+        bar.append(retry, tok);
+      }
+      return bar;
+    }
+
     function renderContent() {
       const c = document.getElementById("content");
       c.replaceChildren();
+      if (state.syncStatus === "loading") c.appendChild(syncBanner("Memuat data cloud... Data di bawah ini data perangkat ini."));
+      else if (state.syncStatus === "error") c.appendChild(syncBanner("Data cloud belum bisa dimuat. Data di bawah ini data perangkat ini.", true));
       const fns = { dashboard: renderDashboard, checklist: renderChecklist, timeline: renderTimeline, tamu: renderTamu, vendor: renderVendor, budget: renderBudget, dana: renderDana, inspirasi: renderInspirasi, palette: renderPalette };
       (fns[state.page] || renderDashboard)(c);
     }
@@ -537,7 +684,7 @@
         d.vendors.forEach(v => {
           const row = div("flex items-center gap-1.5 py-1.5 border-b border-pb/40");
           const name = div("flex-1 text-[12px] font-bold text-pd truncate"); name.textContent = v.name;
-          const evBadge = div("text-[9.5px] p-[2px_7px] rounded-full bg-pl text-pm font-semibold shrink-0"); evBadge.textContent = v.event || "Nikah";
+          const evBadge = div("text-[9.5px] text-pm font-semibold shrink-0"); evBadge.textContent = v.event || "Nikah";
           const badge = div("badge text-[9.5px] p-[2px_7px] rounded-full shrink-0"); badge.style.background = VSTATUS[v.status].bg; badge.style.color = VSTATUS[v.status].color; badge.textContent = VSTATUS[v.status].label;
           row.append(name, evBadge, badge);
           vc.appendChild(row);
@@ -586,7 +733,7 @@
       });
       const bigDay = div("flex gap-2.5 items-center");
       const bigDot = div("tl-dot active"); bigDot.style.width = "14px"; bigDot.style.height = "14px"; bigDot.style.borderRadius = "50%"; bigDot.style.background = "var(--pk)";
-      const bigText = div("font-['Cormorant_Garamond',serif] italic text-[15px] text-pk font-bold"); bigText.textContent = "Hari Pernikahan 💍";
+      const bigText = div("font-['Cormorant_Garamond',serif] italic text-[15px] text-pk font-bold"); bigText.textContent = "Hari Pernikahan";
       bigDay.append(bigDot, bigText);
       tlc.appendChild(bigDay);
 
@@ -609,8 +756,8 @@
         const strip = div("flex rounded-xl overflow-hidden h-10 border border-pb/60 mb-2");
         pal.colors.forEach(col => {
           const sw = h("button", {
-            class: "flex-1 border-none cursor-pointer transition-transform hover:scale-[1.03]",
-            title: `${col.name} (${col.hex}) — Klik untuk salin`,
+            class: "flex-1 border-none cursor-pointer",
+            title: `${col.name} (${col.hex}), klik untuk salin`,
             "aria-label": `Salin warna ${col.name} ${col.hex}`,
             onclick: () => copyHexColor(col.hex, sw)
           });
@@ -640,7 +787,7 @@
       c.appendChild(desktopGrid);
 
       const quote = div("text-center font-['Cormorant_Garamond',serif] italic text-pm text-[15px] p-[12px_0_8px] font-medium");
-      quote.textContent = '"Two souls, one heart, one perfect day." 🌸';
+      quote.textContent = "Haris & Alya, Makassar, Sulawesi Selatan";
       c.appendChild(quote);
     }
 
@@ -655,7 +802,7 @@
       const ck = div(CLS_CARD);
       const ct = div("flex justify-between items-center mb-3.5");
       const ctl = div(CLS_CARD_TITLE); ctl.style.marginBottom = "0";
-      ctl.append(icon("checklist"), document.createTextNode(`Persiapan — ${tasksDone}/${d.checklist.length}`));
+      ctl.append(icon("checklist"), document.createTextNode(`Persiapan, ${tasksDone}/${d.checklist.length}`));
       const pct_lbl = div("text-[12px] text-pm font-bold"); pct_lbl.textContent = taskPct + "%";
       ct.append(ctl, pct_lbl);
       ck.appendChild(ct);
@@ -693,7 +840,7 @@
       const kc = div(CLS_CARD);
       const kct = div("flex justify-between items-center mb-3.5");
       const kctl = div(CLS_CARD_TITLE); kctl.style.marginBottom = "0";
-      kctl.append(icon("file-certificate"), document.createTextNode(`Dokumen KUA — ${kuaDone}/${d.kua.length}`));
+      kctl.append(icon("file-certificate"), document.createTextNode(`Dokumen KUA, ${kuaDone}/${d.kua.length}`));
       const kpct_lbl = div("text-[12px] text-pm font-bold"); kpct_lbl.textContent = kuaPct + "%";
       kct.append(kctl, kpct_lbl);
       kc.appendChild(kct);
@@ -717,7 +864,7 @@
       kc.appendChild(kuaGrid);
 
       const note = div("bg-pl/50 border border-pb/30 rounded-[10px] p-2.5 text-xs text-pm mt-3 flex items-center gap-1.5");
-      note.innerHTML = `<i class="ti ti-info-circle"></i> Klik ✏️ untuk edit. Konfirmasi ke KUA setempat.`;
+      note.innerHTML = `<i class="ti ti-info-circle"></i> Klik ikon pensil untuk edit. Konfirmasi ke KUA setempat.`;
       kc.appendChild(note);
 
       c.append(ck, kc);
@@ -725,9 +872,14 @@
 
     function makeCheckRow(item, onToggle, onEdit, onDelete) {
       const row = div("flex items-center gap-3 p-[12px_8px] rounded-[10px] transition-colors duration-150 min-h-[48px] active:bg-pl");
-      const circle = div("w-[22px] h-[22px] rounded-full border-[1.5px] border-pb bg-surface flex items-center justify-center shrink-0 transition-all duration-200" + (item.done ? " bg-pk border-pk" : ""));
+      const circle = h("button", {
+        type: "button",
+        class: "w-[22px] h-[22px] rounded-full border-[1.5px] border-pb bg-surface flex items-center justify-center shrink-0 transition-colors duration-200 cursor-pointer p-0" + (item.done ? " bg-pk border-pk" : ""),
+        "aria-label": (item.done ? "Tandai belum selesai: " : "Tandai selesai: ") + item.text,
+        "aria-pressed": String(!!item.done),
+        onclick: onToggle
+      });
       if (item.done) circle.appendChild(icon("check"));
-      circle.addEventListener("click", onToggle);
       const txt = div("flex-1 text-sm text-pd leading-[1.4]" + (item.done ? " text-pm line-through" : "")); txt.textContent = item.text; txt.style.flex = "1";
       txt.addEventListener("click", onToggle);
       const actions = div("flex gap-1 shrink-0");
@@ -768,7 +920,7 @@
 
       const bigDay = div("flex gap-2.5 items-center pt-2.5");
       const dot = div("w-3.5 h-3.5 rounded-full bg-pk shrink-0");
-      const txt = div("font-['Cormorant_Garamond',serif] italic text-[15px] text-pk"); txt.textContent = "Hari Pernikahan 💍";
+      const txt = div("font-['Cormorant_Garamond',serif] italic text-[15px] text-pk"); txt.textContent = "Hari Pernikahan";
       bigDay.append(dot, txt);
       card.appendChild(bigDay);
 
@@ -882,7 +1034,7 @@
             const nameCol = div("min-w-0 break-words");
             const name = div("text-[13px] text-pd font-semibold"); name.textContent = g.name;
             const meta = div("flex flex-wrap items-center gap-1.5 mt-0.5");
-            const side = h("span", { class: "text-[10.5px] text-pm bg-pl/70 border border-pb/50 rounded-full px-2 py-0.5 font-medium" }, [g.side]);
+            const side = h("span", { class: "text-[10.5px] text-pm font-medium" }, [g.side]);
             meta.appendChild(side);
             if (g.table) {
               meta.appendChild(h("span", { class: "text-[10.5px] text-pm" }, [`• ${g.table}`]));
@@ -963,7 +1115,7 @@
           const nameEl = div("text-[14px] font-semibold text-pd"); nameEl.textContent = v.name;
           tdName.appendChild(nameEl);
           const subMeta = div("flex flex-wrap items-center gap-1.5 mt-0.5 text-[11.5px] text-pm");
-          const evMobile = h("span", { class: "sm:hidden text-[10px] px-2 py-0.5 rounded-full bg-pl border border-pb/60 text-pk font-semibold" }, [ev]);
+          const evMobile = h("span", { class: "sm:hidden text-[10px] text-pk font-semibold" }, [ev]);
           subMeta.appendChild(evMobile);
           if (v.type) {
             const typeMob = h("span", { class: "md:hidden" }, [v.type]);
@@ -977,7 +1129,7 @@
           if (subMeta.children.length > 0) tdName.appendChild(subMeta);
 
           const tdEvent = h("td", { class: "py-3 px-2 align-middle hidden sm:table-cell whitespace-nowrap" }, [
-            h("span", { class: "text-[11px] px-2.5 py-1 rounded-full bg-pl border border-pb/60 text-pk font-semibold" }, [ev])
+            h("span", { class: "text-[11px] text-pk font-semibold" }, [ev])
           ]);
 
           const tdType = h("td", { class: "py-3 px-2 align-middle hidden md:table-cell text-[12.5px] text-pm" }, [v.type || "–"]);
@@ -1018,7 +1170,7 @@
         const e = catSum(cat, "estimasi");
         const isActiveCat = state.activeCat === cat;
         const btn = h("button", {
-          class: `cat-tab p-[8px_16px] min-h-[44px] rounded-full text-[12.5px] font-semibold cursor-pointer border border-pb bg-pl text-pd truncate shrink-0 font-['DM_Sans',sans-serif] transition-all duration-200 ease-in-out active:scale-[0.96]${isActiveCat ? " active" : ""}`,
+          class: `cat-tab p-[8px_16px] min-h-[44px] rounded-full text-[12.5px] font-semibold cursor-pointer border border-pb bg-pl text-pd truncate shrink-0 font-['DM_Sans',sans-serif] transition-colors duration-200${isActiveCat ? " active" : ""}`,
           "aria-label": `Buka kategori budget ${cat}`,
           onclick: () => { state.activeCat = cat; state.selectedBudgetIds = []; renderContent(); renderBulkActionBar(); }
         });
@@ -1061,7 +1213,7 @@
       const catSisa = catHg - catDb;
       const boxes3 = div("grid grid-cols-3 gap-3 mb-4");
       [["Estimasi", catE, "var(--pk)", "bg-pl/50"], ["Harga Asli", catHg, "var(--pm)", "bg-pl/50"], ["Dibayar", catDb, "var(--green)", "bg-green-bg/70"]].forEach(([l, v, color, bgClass]) => {
-        const box = div(`${bgClass} border border-pb/45 rounded-2xl p-[12px_8px] text-center`);
+        const box = div(`${bgClass} border border-pb/45 rounded-[12px] p-[12px_8px] text-center`);
         const lbl = div("text-[10px] md:text-[11px] text-pd/70 uppercase tracking-wider mb-1.5 font-bold"); lbl.textContent = l;
         const val = div("font-['Cormorant_Garamond',serif] leading-none font-bold text-[18px] md:text-[20px]"); val.style.color = color; val.textContent = v > 0 ? fmtRp(v) : "–";
         box.append(lbl, val); boxes3.appendChild(box);
@@ -1095,7 +1247,7 @@
           const scKey = state.activeCat + "|" + sc;
 
           // Sub-category header
-          const scHdr = div("flex items-center justify-between p-[8px_10px] mb-2 bg-pl rounded-[10px] cursor-pointer select-none xs:flex-wrap xs:gap-y-2");
+          const scHdr = div("flex items-center justify-between p-[8px_10px] mb-2 bg-pl rounded-[10px] cursor-pointer select-none xs:flex-wrap xs:gap-y-2", [], { role: "button", tabindex: "0", "aria-expanded": String(!isCollapsed), "aria-label": `Buka atau tutup sub-kategori ${sc}` });
           
           const scLeft = div("flex items-center gap-2 flex-1 min-w-0 xs:w-full xs:flex-none");
           const chevron = icon(isCollapsed ? "chevron-right" : "chevron-down", { fontSize: "14px", color: "var(--pm)" });
@@ -1177,6 +1329,10 @@
             state._collapsedSubcats[scKey] = !isCollapsed;
             renderContent();
           });
+          scHdr.addEventListener("keydown", e => {
+            if (e.target !== scHdr) return;
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); scHdr.click(); }
+          });
           card.appendChild(scHdr);
 
           if (isCollapsed) return; // skip rendering items if collapsed
@@ -1204,8 +1360,9 @@
             const row = div("budget-grid py-2.5 border-b border-pb");
             const nameCol = div("budget-name flex flex-col gap-0.5");
 
-            const nameRow = div("flex items-center gap-1.5 cursor-pointer");
+            const nameRow = div("flex items-center gap-1.5 cursor-pointer", [], { role: "button", tabindex: "0", "aria-label": `Kelola item ${item.name}` });
             nameRow.addEventListener("click", () => openModal("budget_options", { item, cat: state.activeCat }));
+            nameRow.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal("budget_options", { item, cat: state.activeCat }); } });
 
             const name = div("text-[14px] md:text-[15px] text-pd font-bold break-words"); name.textContent = item.name;
             nameRow.appendChild(name);
@@ -1292,7 +1449,7 @@
                 "aria-label": `Edit ${fieldLbl} ${item.name}`
               });
               display.style.color = colorMap[f];
-              display.textContent = val ? Number(val).toLocaleString("id-ID") : "—";
+              display.textContent = val ? Number(val).toLocaleString("id-ID") : "–";
               if (f === "dibayar" && Number(item.harga) > 0 && Number(item.dibayar) >= Number(item.harga)) {
                 display.style.background = "var(--green-bg)";
               }
@@ -1481,7 +1638,7 @@
       const listCard = div(CLS_CARD);
       const topRow = div("flex justify-between items-center mb-2.5");
       const ttl = div(CLS_CARD_TITLE); ttl.style.marginBottom = "0";
-      ttl.innerHTML = `<i class="ti ti-wallet"></i> Sumber Dana (${dana.length})`;
+      ttl.innerHTML = `<i class="ti ti-coins"></i> Sumber Dana (${dana.length})`;
       const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("dana", { id: "", nama: "", jumlah: "", keterangan: "" }) });
       addBtn.append(icon("plus"), document.createTextNode("Tambah"));
       topRow.append(ttl, addBtn);
@@ -1489,7 +1646,7 @@
 
       if (!dana.length) {
         const empty = div("text-center p-8 text-pm text-[14px]");
-        empty.innerHTML = `<i class="ti ti-wallet" style="font-size:32px;display:block;margin-bottom:8px;color:var(--pb)"></i>Belum ada dana. Tambahkan sumber uang kamu.`;
+        empty.innerHTML = `<i class="ti ti-coins" style="font-size:32px;display:block;margin-bottom:8px;color:var(--pb)"></i>Belum ada dana. Tambahkan sumber uang kamu.`;
         listCard.appendChild(empty);
       } else {
         // Header
@@ -1525,11 +1682,11 @@
       const tips = div(CLS_CARD);
       tips.className = CLS_CARD + " bg-pl border border-pb";
       tips.innerHTML = `<div class="text-[12.5px] text-pm leading-relaxed"><strong class="text-pd flex items-center gap-1.25 mb-1.5"><i class="ti ti-bulb"></i> Tips sumber dana</strong>
-  🏦 Tabungan berdua<br>
-  💝 Uang dari orang tua / keluarga<br>
-  🎁 Sumbangan / amplop lamaran<br>
-  💼 Bonus / THR<br>
-  📦 Jual barang / investasi cair</div>`;
+  Tabungan berdua<br>
+  Uang dari orang tua / keluarga<br>
+  Sumbangan / amplop lamaran<br>
+  Bonus / THR<br>
+  Jual barang / investasi cair</div>`;
       c.appendChild(tips);
     }
 
@@ -1541,7 +1698,7 @@
         onclick: () => openModal("image_preview", { ...item })
       });
       if (item.imageUrl) {
-        const img = h("img", { src: item.imageUrl, alt: item.title, class: "w-full h-full object-cover" });
+        const img = h("img", { src: item.imageUrl, alt: item.title, width: "480", height: "480", class: "w-full h-full object-cover" });
         img.onerror = () => {
           wrap.replaceChildren(icon("photo-off", { fontSize: "20px", color: "var(--pm)" }));
         };
@@ -1605,7 +1762,7 @@
       } else if (state.inspirasiView === "grid") {
         const grid = div("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5");
         filtered.forEach(item => {
-          const tile = div("rounded-2xl border border-pb bg-pl/30 overflow-hidden flex flex-col");
+          const tile = div("rounded-[12px] border border-pb bg-pl/30 overflow-hidden flex flex-col");
           const media = makeThumbEl(item, "w-full h-48 rounded-none border-0 border-b border-pb");
           const body = div("p-3 flex-1 flex flex-col gap-1.5");
           const catPill = h("span", { class: "self-start text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-pl border border-pb/60 text-pk" }, [item.category || "Lainnya"]);
@@ -1757,7 +1914,7 @@
         card.appendChild(empty);
       } else {
         // Full harmony color strip
-        const strip = div("flex rounded-2xl overflow-hidden h-20 border border-pb mb-4");
+        const strip = div("flex rounded-[12px] overflow-hidden h-20 border border-pb mb-4");
         pal.colors.forEach(col => {
           const light = isLightHex(col.hex);
           const seg = h("button", {
@@ -1777,7 +1934,7 @@
         // Detailed swatches grid
         const grid = div("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3");
         pal.colors.forEach(col => {
-          const swCard = div("rounded-2xl border border-pb bg-pl/35 overflow-hidden flex flex-col");
+          const swCard = div("rounded-[12px] border border-pb bg-pl/35 overflow-hidden flex flex-col");
           const swatchTop = div("h-20 relative flex items-end justify-between p-2.5");
           swatchTop.style.background = col.hex;
           const light = isLightHex(col.hex);
@@ -1821,7 +1978,7 @@
 
         const prevCard = div(CLS_CARD);
         const prevTtl = div(CLS_CARD_TITLE);
-        prevTtl.append(icon("sparkles"), document.createTextNode("Preview Kombinasi Tema"));
+        prevTtl.append(icon("swatch"), document.createTextNode("Preview Kombinasi Tema"));
         prevCard.appendChild(prevTtl);
 
         const mockup = div("rounded-2xl p-6 text-center border border-pb/60 relative overflow-hidden");
@@ -1856,12 +2013,12 @@
       // 3. Curated Wedding Palette Presets
       const presetCard = div(CLS_CARD);
       const presetTtl = div(CLS_CARD_TITLE);
-      presetTtl.append(icon("swatch"), document.createTextNode("Inspirasi Preset Color Palette"));
+      presetTtl.append(icon("layout-grid"), document.createTextNode("Inspirasi Preset Color Palette"));
       presetCard.appendChild(presetTtl);
 
       const pGrid = div("grid grid-cols-1 md:grid-cols-2 gap-3");
       PALETTE_PRESETS.forEach(preset => {
-        const box = div("rounded-2xl border border-pb bg-pl/30 p-3.5 flex flex-col gap-2.5");
+        const box = div("rounded-[12px] border border-pb bg-pl/30 p-3.5 flex flex-col gap-2.5");
         const hdr = div("flex items-center justify-between gap-2");
         const nm = div("text-[13.5px] font-bold text-pd"); nm.textContent = preset.name;
         const useBtn = h("button", {
@@ -1939,7 +2096,7 @@
       stopTrackingViewport = null;
       const bg = div("fixed inset-0 dialog-backdrop z-[200] flex items-end md:items-center justify-center animate-[fadeIn_0.2s_ease-out]"); bg.id = "modal-container";
       bg.addEventListener("click", e => { if (e.target === bg) closeModal(); });
-      const sheet = div("bg-surface rounded-t-[24px] md:rounded-2xl w-full md:max-w-xl dialog-sheet overflow-y-auto pb-[calc(24px+env(safe-area-inset-bottom))] md:pb-6 animate-[slideUp_0.28s_cubic-bezier(0.16,1,0.3,1)]");
+      const sheet = div("bg-surface rounded-t-[24px] md:rounded-2xl w-full md:max-w-xl dialog-sheet overflow-y-auto pb-[calc(24px+env(safe-area-inset-bottom))] md:pb-6");
       sheet.setAttribute("role", "dialog");
       sheet.setAttribute("aria-modal", "true");
       sheet.setAttribute("aria-labelledby", "dialog-title");
@@ -1974,7 +2131,7 @@
       // Pressing Enter inside a text field advances to the next field
       // (like Tab), and only triggers Save once it reaches the last field.
       // (Saving immediately from any field risked submitting a form with
-      // later fields still empty/unedited — e.g. amount left at 0.)
+      // later fields still empty/unedited (for example, amount left at 0).
       sheet.addEventListener("keydown", e => {
         if (e.key === "Escape") { closeModal(); return; }
         if (e.key === "Tab") {
@@ -2173,7 +2330,7 @@
       function updatePreview() {
         previewWrap.replaceChildren();
         if (currentImg) {
-          const img = h("img", { src: currentImg, alt: "Preview", class: "w-full h-full object-contain" });
+          const img = h("img", { src: currentImg, alt: "Preview", width: "480", height: "360", style: { aspectRatio: "4 / 3" }, class: "w-full h-full object-contain" });
           img.onerror = () => {
             previewWrap.replaceChildren(div("text-[12px] text-pm px-3 text-center", ["Gambar tidak dapat dimuat dari URL tersebut."]));
           };
@@ -2242,8 +2399,8 @@
     function renderImagePreviewModal(body) {
       const item = state.modalForm;
       if (item.imageUrl) {
-        const frame = div("rounded-2xl overflow-hidden border border-pb bg-pl/40 mb-3 flex items-center justify-center max-h-[60vh]");
-        const img = h("img", { src: item.imageUrl, alt: item.title || "Inspirasi", class: "w-full max-h-[60vh] object-contain" });
+        const frame = div("rounded-[12px] overflow-hidden border border-pb bg-pl/40 mb-3 flex items-center justify-center max-h-[60vh]");
+        const img = h("img", { src: item.imageUrl, alt: item.title || "Inspirasi", width: "1200", height: "900", style: { aspectRatio: "4 / 3" }, class: "w-full max-h-[60vh] object-contain" });
         frame.appendChild(img);
         body.appendChild(frame);
       }
@@ -2388,7 +2545,7 @@
       const wsCk = XLSX.utils.aoa_to_sheet(ckRows); wsCk["!cols"] = [{ wch: 5 }, { wch: 40 }, { wch: 14 }];
       XLSX.utils.book_append_sheet(wb, wsCk, "Checklist");
 
-      const tlRows = [["MILESTONE", ""], [""], ["Bulan", "Milestone"], ...d.timeline.map(t => [t.month, t.task]), [displayDate(), "💍 Hari Pernikahan"]];
+      const tlRows = [["MILESTONE", ""], [""], ["Bulan", "Milestone"], ...d.timeline.map(t => [t.month, t.task]), [displayDate(), "Hari Pernikahan"]];
       const wsTl = XLSX.utils.aoa_to_sheet(tlRows); wsTl["!cols"] = [{ wch: 18 }, { wch: 35 }];
       XLSX.utils.book_append_sheet(wb, wsTl, "Timeline");
 
