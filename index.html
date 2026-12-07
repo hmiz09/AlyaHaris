@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#160f17" />
+  <script>
+    (function () { try { var m = localStorage.getItem("ha_theme_mode"); if (m !== "light" && m !== "dark") { m = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; } document.documentElement.setAttribute("data-theme", m); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", m === "light" ? "#faf6f3" : "#160f17"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); } })();
+  </script>
   <title>Haris &amp; Alya</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/dist/tabler-icons.min.css" />
   <link
@@ -130,6 +133,7 @@
         inspirasi: [], // [{id, title, category, imageUrl, sourceUrl, notes}]
         palette: {
           name: PALETTE_PRESETS[0].name,
+          themeHex: PALETTE_PRESETS[0].colors[0].hex,
           colors: PALETTE_PRESETS[0].colors.map(c => ({ ...c }))
         }
       }
@@ -137,10 +141,11 @@
 
     let saveTimer = null;
     let loaded = false;
+    let themeMode = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
 
     // Tailwind common class constants to minimize stylesheet blocks and duplication
-    const CLS_CARD = "planner-card bg-surface border border-pb rounded-[14px] p-5 mb-4";
-    const CLS_CARD_TITLE = "text-[13px] md:text-[14px] tracking-[0.15em] uppercase text-pd/85 mb-4 flex items-center gap-2 font-bold";
+    const CLS_CARD = "planner-card bg-surface border border-pb rounded-[16px] p-5 md:p-6 mb-5";
+    const CLS_CARD_TITLE = "text-[13px] md:text-[14px] tracking-[0.08em] uppercase text-pd/85 mb-4 flex items-center gap-2 font-bold";
     const CLS_INP = "border border-pb rounded-xl p-[12px_16px] text-[15px] bg-surface text-pd w-full font-['DM_Sans',sans-serif] transition-all duration-200 focus:outline-none focus:border-pk focus:bg-surface focus:ring-4 focus:ring-pk/10";
     const CLS_INP_SM = "border border-pb rounded-xl p-[8px_12px] text-sm bg-surface text-pd w-full font-['DM_Sans',sans-serif] transition-all duration-200 focus:outline-none focus:border-pk focus:bg-surface focus:ring-4 focus:ring-pk/10";
     const CLS_BTN_PRIMARY = "border-none rounded-xl p-[12px_24px] text-sm font-semibold cursor-pointer bg-pk text-on-accent flex items-center gap-2 font-['DM_Sans',sans-serif] min-h-[44px] justify-center transition-colors duration-200 appearance-none";
@@ -188,6 +193,92 @@
       });
     }
 
+    // ── Theme (device preference) & accent from palette ───────
+    function hexToRgb(hex) {
+      const c = String(hex || "").replace("#", "");
+      if (c.length !== 6 || /[^0-9a-fA-F]/.test(c)) return null;
+      return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)];
+    }
+    function rgbVar(a) { return a.map(v => Math.max(0, Math.min(255, Math.round(v)))).join(" "); }
+    function relLum(a) {
+      const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(a[0]) + 0.7152 * f(a[1]) + 0.0722 * f(a[2]);
+    }
+    function contrastRgb(a, b) {
+      const l1 = relLum(a), l2 = relLum(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+    function mixRgb(a, b, t) { return a.map((v, i) => v + (b[i] - v) * t); }
+    function adjustContrast(rgb, surface, target) {
+      // Move rgb away from the surface (darken on light surfaces, lighten on
+      // dark ones) until it reaches the target ratio, hue preserved.
+      if (contrastRgb(rgb, surface) >= target) return rgb.slice();
+      const lighten = relLum(surface) < 0.25;
+      let cur = rgb.slice();
+      for (let i = 0; i < 40; i++) {
+        cur = lighten ? mixRgb(cur, [255, 255, 255], 0.08) : cur.map(v => v * 0.94);
+        if (contrastRgb(cur, surface) >= target) break;
+      }
+      return cur;
+    }
+    function currentThemeHex() {
+      const p = state.data.palette || {};
+      if (p.themeHex && hexToRgb(p.themeHex)) return p.themeHex;
+      const first = (p.colors || [])[0];
+      if (first && hexToRgb(first.hex)) return first.hex;
+      return "#D48A9E";
+    }
+    function applyAccent() {
+      const root = document.documentElement.style;
+      const light = themeMode === "light";
+      const surface = light ? [255, 255, 255] : [35, 24, 35];
+      const base = hexToRgb(currentThemeHex()) || [212, 138, 158];
+      const accent = adjustContrast(base, surface, 4.5);
+      // on-accent: pick the better of near-white / deep plum, then nudge the
+      // accent itself until that pairing also reaches 4.5:1.
+      const darkInk = [41, 16, 32], whiteInk = [255, 255, 255];
+      let onAccent = contrastRgb(whiteInk, accent) >= contrastRgb(darkInk, accent) ? whiteInk : darkInk;
+      let acc = accent;
+      if (contrastRgb(onAccent, acc) < 4.5) {
+        const dir = onAccent === whiteInk ? v => v * 0.94 : null;
+        for (let i = 0; i < 40 && contrastRgb(onAccent, acc) < 4.5; i++) {
+          acc = dir ? acc.map(dir) : mixRgb(acc, [255, 255, 255], 0.08);
+        }
+      }
+      root.setProperty("--pk-rgb", rgbVar(acc));
+      root.setProperty("--accent-end-rgb", rgbVar(mixRgb(acc, light ? [0, 0, 0] : [255, 255, 255], 0.12)));
+      root.setProperty("--on-accent-rgb", rgbVar(onAccent));
+      if (light) {
+        root.setProperty("--pl-rgb", rgbVar(mixRgb([255, 255, 255], base, 0.1)));
+        root.setProperty("--pb-rgb", rgbVar(mixRgb([255, 255, 255], base, 0.3)));
+        root.setProperty("--pm-rgb", rgbVar(adjustContrast(mixRgb(base, [46, 26, 38], 0.45), surface, 4.5)));
+      } else {
+        root.setProperty("--pl-rgb", rgbVar(mixRgb([35, 24, 35], base, 0.22)));
+        root.setProperty("--pb-rgb", rgbVar(mixRgb([35, 24, 35], base, 0.4)));
+        root.setProperty("--pm-rgb", rgbVar(adjustContrast(mixRgb(base, [255, 255, 255], 0.35), surface, 4.5)));
+      }
+    }
+    function setTheme(mode) {
+      themeMode = mode === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", themeMode);
+      try { localStorage.setItem("ha_theme_mode", themeMode); } catch (e) { }
+      const tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute("content", themeMode === "light" ? "#faf6f3" : "#160f17");
+      applyAccent();
+      if (loaded) renderHeader();
+    }
+    function themeToggleBtn() {
+      const isLight = themeMode === "light";
+      const btn = h("button", {
+        class: CLS_ICON_BTN,
+        "aria-label": isLight ? "Ganti ke mode gelap" : "Ganti ke mode terang",
+        title: isLight ? "Mode gelap" : "Mode terang",
+        onclick: () => setTheme(isLight ? "dark" : "light")
+      });
+      btn.appendChild(icon(isLight ? "moon" : "sun", { fontSize: "19px", color: "var(--pm)" }));
+      return btn;
+    }
+
     // ── Persist ────────────────────────────────────────────────
     function mergeData(d) {
       if (!d || typeof d !== "object") return;
@@ -198,7 +289,9 @@
         guests: d.guests || [],
         dana: d.dana || [],
         inspirasi: d.inspirasi || [],
-        palette: (d.palette && Array.isArray(d.palette.colors)) ? d.palette : state.data.palette
+        palette: (d.palette && Array.isArray(d.palette.colors))
+          ? { ...d.palette, themeHex: (d.palette.themeHex && hexToRgb(d.palette.themeHex)) ? d.palette.themeHex : (((d.palette.colors[0] || {}).hex) || state.data.palette.themeHex || "#D48A9E") }
+          : state.data.palette
       };
     }
 
@@ -475,6 +568,7 @@
 
     // ── Render ─────────────────────────────────────────────────
     function render() {
+      applyAccent();
       renderHeader();
       renderContent();
       renderNav();
@@ -494,10 +588,13 @@
         hdr.className = "wedding-hero";
         const inner = div("max-w-4xl mx-auto w-full flex flex-col gap-2 md:gap-2.5");
 
-        // Top row: sync badge (centered)
-        const topRow = div("flex justify-center items-center", [
+        // Top row: sync badge (centered) + theme toggle
+        const topRow = div("flex items-center");
+        const topSpacer = div("w-[44px] shrink-0");
+        const badgeWrap = div("flex-1 flex justify-center", [
           h("span", { id: "sync-badge", class: "inline-flex items-center gap-[5px] p-[4px_12px] rounded-full text-[10px] font-bold" })
         ]);
+        topRow.append(topSpacer, badgeWrap, themeToggleBtn());
         inner.appendChild(topRow);
 
         // Title
@@ -538,8 +635,9 @@
 
         const title = h("button", { class: "min-h-[44px] font-['Cormorant_Garamond',serif] italic text-2xl text-pd font-bold", onclick: () => navigate("dashboard") }, ["Haris & Alya"]);
 
-        const badgeCol = div("flex items-center");
+        const badgeCol = div("flex items-center gap-1");
         badgeCol.appendChild(h("span", { id: "sync-badge", class: "inline-flex items-center gap-[5px] p-[4px_12px] rounded-full text-[10px] font-bold" }));
+        badgeCol.appendChild(themeToggleBtn());
 
         inner.append(title, badgeCol);
         hdr.appendChild(inner);
@@ -1877,7 +1975,7 @@
 
     function renderPalette(c) {
       if (!state.data.palette || !Array.isArray(state.data.palette.colors)) {
-        state.data.palette = { name: PALETTE_PRESETS[0].name, colors: PALETTE_PRESETS[0].colors.map(x => ({ ...x })) };
+        state.data.palette = { name: PALETTE_PRESETS[0].name, themeHex: PALETTE_PRESETS[0].colors[0].hex, colors: PALETTE_PRESETS[0].colors.map(x => ({ ...x })) };
       }
       const pal = state.data.palette;
 
@@ -1947,14 +2045,22 @@
           hexBtn.style.color = light ? "#160f17" : "#ffffff";
           swatchTop.appendChild(hexBtn);
 
+          const isWebColor = (pal.themeHex || "").toLowerCase() === (col.hex || "").toLowerCase();
+          if (isWebColor) swCard.style.borderColor = "var(--pk)";
           const swBody = div("p-3 flex items-center justify-between gap-2");
           const swInfo = div("min-w-0");
           const swName = div("text-[14px] font-bold text-pd truncate"); swName.textContent = col.name;
           const swRole = div("text-[11.5px] text-pm truncate mt-0.5"); swRole.textContent = col.role || "Aksen Pernikahan";
           swInfo.append(swName, swRole);
+          if (isWebColor) {
+            const activeLbl = div("text-[11px] text-pk font-bold mt-1");
+            activeLbl.textContent = "Warna web saat ini";
+            swInfo.appendChild(activeLbl);
+          }
 
           const acts = div("flex gap-0.5 shrink-0");
           acts.append(
+            iconBtn("brush", `Jadikan ${col.name} sebagai warna web`, () => { pal.themeHex = col.hex; applyAccent(); scheduleSave(); renderContent(); }, "var(--pm)"),
             iconBtn("pencil", `Edit warna ${col.name}`, () => openModal("palette_color", { ...col })),
             iconBtn("trash", `Hapus warna ${col.name}`, () => { pal.colors = pal.colors.filter(x => x.id !== col.id); scheduleSave(); renderContent(); }, "var(--pm)")
           );
@@ -2031,8 +2137,10 @@
               onConfirm: () => {
                 state.data.palette = {
                   name: preset.name,
+                  themeHex: preset.colors[0].hex,
                   colors: preset.colors.map(col => ({ ...col, id: uid() }))
                 };
+                applyAccent();
                 scheduleSave();
                 renderContent();
               }
@@ -2445,6 +2553,7 @@
           if (!name) return;
           if (!state.data.palette) state.data.palette = { name: "Color Palette Pernikahan", colors: [] };
           const form = { id: state.modalForm.id || uid(), name, hex, role: roleInp.value.trim() };
+          if ((state.data.palette.themeHex || "").toLowerCase() === (state.modalForm.hex || "").toLowerCase()) state.data.palette.themeHex = hex;
           if (state.modalForm.id) {
             state.data.palette.colors = state.data.palette.colors.map(c => c.id === form.id ? form : c);
           } else {
