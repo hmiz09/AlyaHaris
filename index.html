@@ -15,7 +15,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-conceptb1" />
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-conceptb2" />
   
 </head>
 
@@ -727,52 +727,83 @@
       hdr.innerHTML = "";
 
       const isDashboard = state.page === "dashboard";
+      // The dashboard is a full editorial spread on desktop: the app shell
+      // drops its sidebar there and the masthead text nav below takes over
+      // (fidelity pass, concept B). Other pages keep the sidebar shell.
+      document.getElementById("app").classList.toggle("dashboard-spread", isDashboard);
 
       if (isDashboard) {
-        // Editorial hero (concept B): no card. The couple's names sit
-        // directly on the page background at magazine scale, one quiet
-        // serif meta line under them, then the palette ribbon as the rule
-        // that closes the masthead. The countdown lives in the dashboard
-        // content now, beside the finance ledger.
+        // Editorial hero (concept B, fidelity pass): no card. A lowercase
+        // text nav row opens the page like a magazine masthead, the
+        // couple's names sit directly on the page background at magazine
+        // scale, one quiet serif date line under them, then the palette
+        // ribbon as a triple segmented rule that closes the masthead. The
+        // countdown lives in the dashboard content, beside the ledger.
         hdr.className = "wedding-hero";
         const inner = div("w-full flex flex-col gap-2 md:gap-3");
 
-        // Top row: sync badge (centered) + theme toggle
+        // Top row: on mobile the sync badge stays centered with the theme
+        // toggle at the right, as before. On desktop the masthead text nav
+        // takes the center and the badge + toggle sit small at the right
+        // end of the same row, out of the masthead's way.
         const topRow = div("flex items-center");
-        const topSpacer = div("w-[44px] shrink-0");
-        const badgeWrap = div("flex-1 flex justify-center", [
+        const topSpacer = div("masthead-spacer w-[44px] shrink-0");
+        const mastNav = h("nav", { class: "masthead-nav flex-1 items-center justify-center", "aria-label": "Navigasi utama" });
+        [["dashboard", "beranda"], ["checklist", "checklist"], ["budget", "budget"], ["tamu", "tamu"], ["vendor", "vendor"], ["dana", "dana"]].forEach(([page, label], i, arr) => {
+          const link = h("button", {
+            class: "bg-transparent border-none cursor-pointer font-['DM_Sans',sans-serif] text-[13px] tracking-[0.14em] font-medium min-h-[44px] px-2 transition-colors duration-200 hover:text-pk",
+            onclick: () => navigate(page)
+          }, [label]);
+          link.style.color = page === state.page ? "var(--pd)" : "var(--pm)";
+          if (page === state.page) link.setAttribute("aria-current", "page");
+          mastNav.appendChild(link);
+          if (i < arr.length - 1) {
+            const dot = h("span", { class: "text-pm text-[9px] select-none", "aria-hidden": "true" }, ["•"]);
+            mastNav.appendChild(dot);
+          }
+        });
+        const badgeWrap = div("masthead-badge flex-1 flex justify-center", [
           h("span", { id: "sync-badge", class: "inline-flex items-center gap-1.5 p-[4px_12px] rounded-full text-[11px] font-medium" })
         ]);
-        topRow.append(topSpacer, badgeWrap, themeToggleBtn());
+        topRow.append(topSpacer, mastNav, badgeWrap, themeToggleBtn());
         inner.appendChild(topRow);
 
         // Title
         const title = h("h1", { class: "wedding-title" });
+        title.style.marginTop = "clamp(24px, 3.5vw, 40px)";
         title.textContent = "Haris & Alya";
         inner.appendChild(title);
 
-        // Meta line: date and location in one quiet serif line, edit beside it
+        // Meta line: date and location in one quiet serif line, in the
+        // mockup's own format (weekday, date, em dash, place), edit beside it
         const metaRow = div("flex items-center justify-center gap-1.5");
-        const metaText = h("span", { class: "font-['Cormorant_Garamond',serif] text-[17px] md:text-[19px] text-pm font-medium text-center" });
-        metaText.textContent = state.data.info.location ? `${displayDate()} • ${state.data.info.location}` : displayDate();
+        metaRow.style.marginTop = "6px";
+        const metaText = h("span", { class: "font-['Cormorant_Garamond',serif] text-[18px] md:text-[20px] text-pm font-medium text-center" });
+        metaText.textContent = state.data.info.location ? `${displayDate()} — ${state.data.info.location}` : displayDate();
         const editBtn = h("button", { onclick: () => openModal("info", { ...state.data.info }), class: "inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-transparent border-none cursor-pointer rounded-full hover:bg-pl", "aria-label": "Edit info pernikahan", title: "Edit info pernikahan" });
         editBtn.appendChild(icon("pencil", { fontSize: "14px", color: "var(--pm)" }));
         metaRow.append(metaText, editBtn);
         inner.appendChild(metaRow);
         hdr.appendChild(inner);
 
-        // Signature: the palette ribbon as the masthead rule, spanning the
-        // full content column, still drawn from the active palette's own
-        // colors, still nowhere else in the app. Static by design.
-        const band = div("flex h-[6px] overflow-hidden rounded-full");
+        // Signature: the palette ribbon as the masthead rule, a triple
+        // segmented rule in the mockup's form: three thin lines stacked,
+        // each segmented by the active palette's colors in order, spanning
+        // the full content column. Still dynamic, still nowhere else.
+        const band = div("flex flex-col gap-[2px]");
         band.id = "palette-ribbon";
         band.setAttribute("aria-hidden", "true");
-        band.style.margin = "20px 0 0";
-        ((state.data.palette && state.data.palette.colors) || []).forEach(col => {
-          const seg = div("flex-1");
-          seg.style.background = col.hex;
-          band.appendChild(seg);
-        });
+        band.style.margin = "clamp(22px, 3vw, 34px) 0 0";
+        const palColors = (state.data.palette && state.data.palette.colors) || [];
+        for (let r = 0; r < 3; r++) {
+          const rowEl = div("flex h-[3px] overflow-hidden rounded-[2px]");
+          palColors.forEach(col => {
+            const seg = div("flex-1");
+            seg.style.background = col.hex;
+            rowEl.appendChild(seg);
+          });
+          band.appendChild(rowEl);
+        }
         hdr.appendChild(band);
       } else {
         // Compact header for other pages to save massive vertical space
@@ -870,82 +901,88 @@
       // day number (the one display-serif figure the direction allows),
       // "hari lagi" under it, then the meta line and the hours/minutes as
       // small tabular figures. Right, the finance summary as a hairline
-      // ledger, not boxes: three ruled rows, one quiet status line, then
-      // "Rincian anggaran" and "Sumber dana" as dotted-leader rows in the
-      // same ledger. Same numbers and logic as the old cards.
+      // ledger, not boxes: the mockup's own rows (dana dimiliki / budget
+      // dibutuhkan / selisih / tersedia), one computed serif italic note,
+      // then "rincian anggaran" and "sumber dana" as dotted-leader rows
+      // in the same ledger. Same numbers and logic as the old cards.
       const cd = countdownParts();
       const diffVal = totalDanaVal - totalEst;
-      const pct = totalEst > 0 ? Math.min(100, Math.round(totalDanaVal / totalEst * 100)) : 0;
       const dtShort = d.info.date ? new Date(d.info.date + "T00:00:00") : null;
       const shortDate = dtShort && !isNaN(dtShort) ? dtShort.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "";
 
-      const edSection = div("grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-10 lg:gap-16 items-start mb-10");
+      const edSection = div("grid grid-cols-1 lg:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] gap-10 lg:gap-0 items-start mb-12");
 
-      const cdCol = div("min-w-0");
-      const cdLabel = div("text-[13px] text-pm font-medium mb-2");
-      cdLabel.textContent = "Hitungan mundur";
+      const cdCol = div("min-w-0 lg:pr-12");
+      const cdLabel = div("text-[15px] lg:text-[16px] tracking-[0.08em] text-pm font-medium mb-3");
+      cdLabel.textContent = "hitungan mundur";
       const cdNum = div("font-['Cormorant_Garamond',serif] font-medium text-pd leading-[0.95]");
       cdNum.id = "countdown-days";
-      cdNum.style.fontSize = "clamp(96px, 24vw, 160px)";
+      cdNum.style.fontSize = "clamp(120px, 18vw, 230px)";
       cdNum.textContent = cd.days;
-      const cdUnit = div("text-[20px] md:text-[22px] text-pd font-medium mt-2");
+      const cdUnit = div("text-[26px] lg:text-[34px] text-pd font-medium mt-3");
       cdUnit.textContent = "hari lagi";
-      const cdMeta = div("text-[13px] text-pm font-medium mt-3");
-      cdMeta.textContent = shortDate ? `menuju hari pernikahan • ${shortDate}` : "Tanggal belum diatur";
-      const cdSub = div("flex items-baseline gap-1.5 text-pm text-[13px] font-medium mt-1");
+      const cdMeta = div("text-[14px] lg:text-[15px] text-pm font-medium mt-4");
+      cdMeta.textContent = shortDate ? `menuju hari pernikahan • ${shortDate.toLowerCase()}` : "Tanggal belum diatur";
+      const cdSub = div("flex items-baseline gap-1.5 text-pm text-[13px] font-medium mt-1.5");
       const cdH = h("span", { class: CLS_FIG + " text-[15px] text-pd" }); cdH.textContent = cd.hours;
       const cdM = h("span", { class: CLS_FIG + " text-[15px] text-pd" }); cdM.textContent = cd.minutes;
       cdSub.append(cdH, document.createTextNode("jam"), document.createTextNode("•"), cdM, document.createTextNode("menit"));
       cdCol.append(cdLabel, cdNum, cdUnit, cdMeta, cdSub);
       edSection.appendChild(cdCol);
 
-      const ledgerRow = (label, valueText, color) => {
-        const row = div("flex items-baseline justify-between gap-4 py-3 border-b border-pb/50");
-        const l = h("span", { class: "text-sm text-pd font-medium" }); l.textContent = label;
-        const v = h("span", { class: CLS_FIG + " text-[17px] md:text-[19px] text-right" }); v.style.color = color; v.textContent = valueText;
+      const ledgerRow = (label, valueText, color, withRule = true) => {
+        const row = div("flex items-baseline justify-between gap-4 py-3" + (withRule ? " border-b border-pb/50" : ""));
+        const l = h("span", { class: "text-[15px] lg:text-[16px] text-pd font-medium" }); l.textContent = label;
+        const v = h("span", { class: CLS_FIG + " text-[18px] lg:text-[20px] text-right" }); v.style.color = color; v.textContent = valueText;
         row.append(l, v);
         return row;
       };
-      const ledgerCatRow = (label, valueText) => {
+      const ledgerCatRow = (label, valueText, lowerLabel = false) => {
         const row = div("flex items-baseline gap-3 py-2");
-        const l = h("span", { class: "text-[13px] text-pd font-medium whitespace-nowrap" }); l.textContent = label;
+        const l = h("span", { class: "text-[14px] lg:text-[15px] text-pd font-medium whitespace-nowrap" }); l.textContent = label;
+        if (lowerLabel) l.style.textTransform = "lowercase";
         const dots = div("flex-1 border-b border-dotted border-pb/70");
-        const v = h("span", { class: CLS_FIG + " text-[15px] text-right" }); v.textContent = valueText;
+        const v = h("span", { class: CLS_FIG + " text-[15px] lg:text-[16px] text-right" }); v.textContent = valueText;
         row.append(l, dots, v);
         return row;
       };
 
-      const led = div("min-w-0");
-      const ledTitle = div("text-[13px] text-pm font-medium lg:text-right mb-1");
-      ledTitle.textContent = "Ringkasan keuangan";
+      const led = div("min-w-0 lg:border-l lg:border-pb/50 lg:pl-12");
+      const ledTitle = div("text-[15px] lg:text-[16px] text-pd font-medium lg:text-right mb-1");
+      ledTitle.textContent = "ringkasan keuangan";
       led.appendChild(ledTitle);
-      led.appendChild(ledgerRow("Dana dimiliki", totalDanaVal > 0 ? fmtRp(totalDanaVal) : "Rp 0", "var(--green)"));
-      led.appendChild(ledgerRow("Estimasi biaya", totalEst > 0 ? fmtRp(totalEst) : "Rp 0", "var(--pd)"));
-      led.appendChild(ledgerRow("Sisa", (diffVal < 0 ? "-" : "") + fmtRp(Math.abs(diffVal)), diffVal >= 0 ? "var(--green)" : "var(--red)"));
+      led.appendChild(ledgerRow("dana dimiliki", totalDanaVal > 0 ? fmtRp(totalDanaVal) : "Rp 0", "var(--pd)"));
+      led.appendChild(ledgerRow("budget dibutuhkan", totalEst > 0 ? fmtRp(totalEst) : "Rp 0", "var(--pd)"));
+      led.appendChild(ledgerRow("selisih / tersedia", (diffVal < 0 ? "- " : "+ ") + fmtRp(Math.abs(diffVal)), diffVal >= 0 ? "var(--green)" : "var(--red)", false));
 
-      const statusLine = div("flex flex-wrap items-center gap-x-2 gap-y-1 mt-3 text-[12px] font-medium");
-      const stDot = div("w-1.5 h-1.5 rounded-full shrink-0");
-      stDot.style.background = diffVal >= 0 ? "var(--green)" : "var(--red)";
-      const stLbl = h("span", {}, [diffVal >= 0 ? "Dana cukup" : "Dana belum cukup"]);
-      stLbl.style.color = diffVal >= 0 ? "var(--green)" : "var(--red)";
-      const stRight = h("span", { class: "text-pm" }, [`Terkumpul ${pct}% dari estimasi`]);
-      statusLine.append(stDot, stLbl, stRight);
-      led.appendChild(statusLine);
+      // One serif italic note under the ledger, computed from the real
+      // figures in the mockup's voice: state of the fund plus the gap as a
+      // percentage of the budget. Never invented, always from the data.
+      const note = div("font-['Cormorant_Garamond',serif] italic text-pm text-[17px] lg:text-[18px] mt-2");
+      if (totalEst > 0) {
+        const gapPct = Math.round(Math.abs(diffVal) / totalEst * 100);
+        note.textContent = diffVal >= 0
+          ? `dana cukup untuk memenuhi budget • kelebihan +${gapPct}%`
+          : `dana belum cukup untuk memenuhi budget • kurang ${gapPct}%`;
+      } else {
+        note.textContent = "estimasi biaya belum diatur";
+      }
+      led.appendChild(note);
 
-      const rincTitle = div("text-[13px] text-pm font-medium mt-6 mb-1");
-      rincTitle.textContent = "Rincian anggaran";
+      const rincTitle = div("text-[15px] lg:text-[16px] text-pd font-medium mt-8 mb-1");
+      rincTitle.textContent = "rincian anggaran";
       led.appendChild(rincTitle);
       const catRows = CATS.map(cat => [cat, catSum(cat, "estimasi")]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
       if (catRows.length) {
-        catRows.forEach(([cat, v]) => led.appendChild(ledgerCatRow(cat, fmtRp(v))));
+        catRows.forEach(([cat, v]) => led.appendChild(ledgerCatRow(cat, fmtRp(v), true)));
       } else {
         const e = div("text-[13px] text-pm py-2");
         e.textContent = "Belum ada rincian anggaran.";
         led.appendChild(e);
       }
 
-      const sdTitle = div("text-[13px] text-pm font-medium mt-6 mb-1");
-      sdTitle.textContent = "Sumber dana";
+      const sdTitle = div("text-[15px] lg:text-[16px] text-pd font-medium mt-8 mb-1");
+      sdTitle.textContent = "sumber dana";
       led.appendChild(sdTitle);
       if (d.dana && d.dana.length > 0) {
         d.dana.forEach(src => led.appendChild(ledgerCatRow(src.nama, fmtRp(src.jumlah))));

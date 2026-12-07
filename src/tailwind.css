@@ -133,7 +133,7 @@
   border: none;
   border-radius: 0;
   box-shadow: none;
-  margin-bottom: 28px;
+  margin-bottom: 40px;
 }
 
 /* Undo toasts (concept-c-001): stacked above the bottom nav, one per delete. */
@@ -190,11 +190,36 @@
   }
 }
 
+/* Masthead text nav (concept B fidelity): desktop only, because the
+   bottom nav already serves mobile. Plain CSS at the shell's own 900px
+   breakpoint: this project's Tailwind config uses an object screen, so
+   min-* variants do not generate. On mobile the badge keeps the center
+   of the top row; on desktop the nav takes the center and the badge
+   moves to the right end of the row. */
+.masthead-nav {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .masthead-nav {
+    display: flex;
+  }
+
+  .masthead-spacer {
+    display: none;
+  }
+
+  .masthead-badge {
+    flex: none;
+    justify-content: flex-end;
+  }
+}
+
 .wedding-title {
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(44px, 8.5vw, 84px);
+  font-size: clamp(52px, 8.6vw, 108px);
   font-weight: 500;
-  line-height: 1.05;
+  line-height: 1;
   text-align: center;
 }
 
@@ -265,6 +290,26 @@
 
   #header { grid-area: header; }
   #content { grid-area: content; }
+
+  /* Dashboard spread (concept B fidelity): on desktop the dashboard is a
+     full editorial spread like the mockup: no sidebar, one centered
+     column of at most 1120px, the masthead text nav in the hero does the
+     navigating. The sidebar returns on every other page. */
+  #app.dashboard-spread {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "header" "content";
+  }
+
+  #app.dashboard-spread #nav {
+    display: none;
+  }
+
+  #app.dashboard-spread #header,
+  #app.dashboard-spread #content {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+  }
 
   #nav {
     grid-area: nav;
