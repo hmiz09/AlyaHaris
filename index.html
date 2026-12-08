@@ -6,20 +6,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#131013" />
+  <meta name="theme-color" content="#070D1A" />
   <script>
-    (function () { try { var m = localStorage.getItem("ha_theme_mode"); if (m !== "light" && m !== "dark") { m = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; } document.documentElement.setAttribute("data-theme", m); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", m === "light" ? "#faf6f3" : "#131013"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); } })();
+    (function () { try { var m = localStorage.getItem("ha_theme_mode"); if (m !== "light" && m !== "dark") { m = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; } document.documentElement.setAttribute("data-theme", m); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", m === "light" ? "#E9EEF6" : "#070D1A"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); } })();
   </script>
   <title>Haris &amp; Alya</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/dist/tabler-icons.min.css" />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-conceptb2" />
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-aurora1" />
   
 </head>
 
 <body>
+  <div id="mesh" aria-hidden="true"></div>
   <div id="app">
     <header id="header"></header>
     <nav id="nav" aria-label="Navigasi utama"></nav>
@@ -146,17 +147,17 @@
     // Tailwind common class constants to minimize stylesheet blocks and duplication
     const CLS_CARD = "planner-card bg-surface border border-pb rounded-[16px] p-5 md:p-6 mb-5";
     const CLS_CARD_TITLE = "card-title text-[13px] md:text-sm text-pd/85 mb-4 flex items-center gap-2 font-medium";
-    const CLS_INP = "border border-pb rounded-[10px] p-[12px_16px] text-[16px] bg-surface text-pd w-full font-['DM_Sans',sans-serif] transition-colors duration-200 focus:outline-none focus:border-pk focus:bg-surface focus:ring-4 focus:ring-pk/10";
-    const CLS_INP_SM = "border border-pb rounded-[10px] p-[8px_12px] text-sm bg-surface text-pd w-full font-['DM_Sans',sans-serif] transition-colors duration-200 focus:outline-none focus:border-pk focus:bg-surface focus:ring-4 focus:ring-pk/10";
-    const CLS_BTN_PRIMARY = "border-none rounded-[10px] p-[12px_24px] text-sm font-medium cursor-pointer bg-pk text-on-accent flex items-center gap-2 font-['DM_Sans',sans-serif] min-h-[44px] justify-center transition-colors duration-200 appearance-none";
-    const CLS_BTN_SECONDARY = "border-none rounded-[10px] p-[12px_24px] text-sm font-medium cursor-pointer bg-pk/8 text-pk font-['DM_Sans',sans-serif] min-h-[44px] justify-center hover:bg-pk/12 transition-colors duration-200 appearance-none";
-    const CLS_BTN_GHOST = "border border-pb rounded-[10px] p-[8px_16px] text-[13px] font-medium cursor-pointer bg-surface text-pm flex items-center gap-1.5 font-['DM_Sans',sans-serif] min-h-[44px] hover:border-pm hover:bg-pl/50 hover:text-pk transition-colors duration-200 appearance-none";
-    const CLS_ICON_BTN = "inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[10px] border-none bg-transparent cursor-pointer text-pm hover:bg-pl/70 hover:text-pk transition-colors duration-200";
-    // One shared class for every figure in the app (concept-c-001): money,
-    // countdown, statistics. DM Sans tabular at weight 500, never the serif.
-    // Cormorant Garamond remains only for the couple's names, serif titles,
-    // and the wedding-day motif.
-    const CLS_FIG = "font-['DM_Sans',sans-serif] tabular-nums font-medium";
+    const CLS_INP = "border border-pb rounded-[14px] p-[12px_16px] text-[16px] bg-surface/60 text-pd w-full font-['Plus_Jakarta_Sans',sans-serif] transition-colors duration-200 focus:outline-none focus:border-pk focus:bg-surface focus:ring-4 focus:ring-pk/10";
+    const CLS_INP_SM = "border border-pb rounded-[14px] p-[8px_12px] text-sm bg-surface/60 text-pd w-full font-['Plus_Jakarta_Sans',sans-serif] transition-colors duration-200 focus:outline-none focus:border-pk focus:bg-surface focus:ring-4 focus:ring-pk/10";
+    const CLS_BTN_PRIMARY = "border-none rounded-full p-[12px_24px] text-sm font-semibold cursor-pointer bg-pk text-on-accent flex items-center gap-2 font-['Plus_Jakarta_Sans',sans-serif] min-h-[44px] justify-center transition-colors duration-200 appearance-none";
+    const CLS_BTN_SECONDARY = "border-none rounded-full p-[12px_24px] text-sm font-semibold cursor-pointer bg-pk/8 text-pk font-['Plus_Jakarta_Sans',sans-serif] min-h-[44px] justify-center hover:bg-pk/12 transition-colors duration-200 appearance-none";
+    const CLS_BTN_GHOST = "border border-pb rounded-full p-[8px_16px] text-[13px] font-medium cursor-pointer bg-surface/50 text-pm flex items-center gap-1.5 font-['Plus_Jakarta_Sans',sans-serif] min-h-[44px] hover:border-pm hover:bg-pl/50 hover:text-pk transition-colors duration-200 appearance-none";
+    const CLS_ICON_BTN = "inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full border-none bg-transparent cursor-pointer text-pm hover:bg-pl/70 hover:text-pk transition-colors duration-200";
+    // One shared class for every figure in the app: money, countdown,
+    // statistics. Plus Jakarta Sans tabular (aurora-001: the whole app,
+    // names included, speaks Jakarta now; figures at weight 500, display
+    // figures at 800 via their own classes).
+    const CLS_FIG = "font-['Plus_Jakarta_Sans',sans-serif] tabular-nums font-medium";
 
     // ── Computed ───────────────────────────────────────────────
     function countdown() {
@@ -166,17 +167,20 @@
       const d = Math.floor(diff / 86400000);
       return { days: d, weeks: Math.floor(d / 7), months: Math.floor(d / 30) };
     }
-    // Hero countdown (concept C): one giant day figure, hours and minutes
-    // as smaller tabular figures beside it. There is no seconds figure.
+    // Hero countdown (aurora-001): one giant bold-sans day figure in the
+    // glass hero, hours/minutes/seconds as small frosted cells under it.
+    // Seconds are refreshed by the single 1s tick at init, which only
+    // writes textContent of the cells that are on screen.
     function countdownParts() {
       const dt = state.data.info.date ? new Date(state.data.info.date + "T00:00:00") : null;
-      if (!dt || isNaN(dt)) return { days: "–", hours: "–", minutes: "–" };
+      if (!dt || isNaN(dt)) return { days: "–", hours: "–", minutes: "–", seconds: "–" };
       const diff = Math.max(0, dt - new Date());
       const days = Math.floor(diff / 86400000);
       const hours = Math.floor((diff % 86400000) / 3600000);
       const minutes = Math.floor((diff % 3600000) / 60000);
+      const seconds = Math.floor((diff % 60000) / 1000);
       const pad = n => String(n).padStart(2, "0");
-      return { days, hours: pad(hours), minutes: pad(minutes) };
+      return { days, hours: pad(hours), minutes: pad(minutes), seconds: pad(seconds) };
     }
     function displayDate() {
       if (!state.data.info.date) return "Tanggal belum diatur";
@@ -345,8 +349,15 @@
     // old code could survive untouched on one mode's branch and land as
     // unreadable dark text on the other mode's surfaces.
     function deriveAccent(base, light) {
-      const surface = light ? [255, 255, 255] : [36, 31, 36];
-      const bg = light ? [250, 246, 243] : [19, 16, 19];
+      // Aurora (aurora-001): the reference surfaces are the EFFECTIVE
+      // glass colors, worst case: the glass tint blended at its alpha
+      // over the strongest mesh blob the palette can put behind it.
+      // Light glass (white .68) over a dark accent blob still lands
+      // near [228,233,240]; dark glass ([19,29,49] .72) over a light
+      // accent blob lands near [41,54,84]. Checking against those keeps
+      // the AA guarantee honest on glass, not just on the old solids.
+      const surface = light ? [224, 228, 234] : [41, 54, 84];
+      const bg = light ? [233, 238, 246] : [7, 13, 26];
       const [h, s0, l0] = rgbToHsl(base);
       const s = Math.min(s0, 0.85);
       // --pk: lightness clamped into the mode's safe zone first, then walked
@@ -408,7 +419,7 @@
       document.documentElement.setAttribute("data-theme", themeMode);
       try { localStorage.setItem("ha_theme_mode", themeMode); } catch (e) { }
       const tc = document.querySelector('meta[name="theme-color"]');
-      if (tc) tc.setAttribute("content", themeMode === "light" ? "#faf6f3" : "#131013");
+      if (tc) tc.setAttribute("content", themeMode === "light" ? "#E9EEF6" : "#070D1A");
       applyAccent();
       if (loaded) renderHeader();
     }
@@ -733,12 +744,11 @@
       document.getElementById("app").classList.toggle("dashboard-spread", isDashboard);
 
       if (isDashboard) {
-        // Editorial hero (concept B, fidelity pass): no card. A lowercase
-        // text nav row opens the page like a magazine masthead, the
-        // couple's names sit directly on the page background at magazine
-        // scale, one quiet serif date line under them, then the palette
-        // ribbon as a triple segmented rule that closes the masthead. The
-        // countdown lives in the dashboard content, beside the ledger.
+        // Aurora hero (aurora-001): one big frosted glass card holds the
+        // whole masthead: the nav/badge row, the couple's names in
+        // Jakarta extrabold, one quiet date line, the palette strip, and
+        // the countdown (giant bold day figure + Jam/Menit/Detik cells).
+        // The dashboard spread shell (no desktop sidebar) is unchanged.
         hdr.className = "wedding-hero";
         const inner = div("w-full flex flex-col gap-2 md:gap-3");
 
@@ -751,7 +761,7 @@
         const mastNav = h("nav", { class: "masthead-nav flex-1 items-center justify-center", "aria-label": "Navigasi utama" });
         [["dashboard", "beranda"], ["checklist", "checklist"], ["budget", "budget"], ["tamu", "tamu"], ["vendor", "vendor"], ["dana", "dana"]].forEach(([page, label], i, arr) => {
           const link = h("button", {
-            class: "bg-transparent border-none cursor-pointer font-['DM_Sans',sans-serif] text-[13px] tracking-[0.14em] font-medium min-h-[44px] px-2 transition-colors duration-200 hover:text-pk",
+            class: "bg-transparent border-none cursor-pointer font-['Plus_Jakarta_Sans',sans-serif] text-[13px] tracking-[0.14em] font-medium min-h-[44px] px-2 transition-colors duration-200 hover:text-pk",
             onclick: () => navigate(page)
           }, [label]);
           link.style.color = page === state.page ? "var(--pd)" : "var(--pm)";
@@ -768,49 +778,71 @@
         topRow.append(topSpacer, mastNav, badgeWrap, themeToggleBtn());
         inner.appendChild(topRow);
 
+        // Kicker
+        const kicker = div("text-center text-[11px] font-bold tracking-[0.22em] uppercase text-pm");
+        kicker.style.marginTop = "clamp(14px, 2.5vw, 22px)";
+        kicker.textContent = "Menghitung hari";
+        inner.appendChild(kicker);
+
         // Title
         const title = h("h1", { class: "wedding-title" });
-        title.style.marginTop = "clamp(24px, 3.5vw, 40px)";
+        title.style.marginTop = "8px";
         title.textContent = "Haris & Alya";
         inner.appendChild(title);
 
-        // Meta line: date and location in one quiet serif line, in the
-        // mockup's own format (weekday, date, em dash, place), edit beside it
+        // Meta line: date and location in one quiet line, edit beside it
         const metaRow = div("flex items-center justify-center gap-1.5");
         metaRow.style.marginTop = "6px";
-        const metaText = h("span", { class: "font-['Cormorant_Garamond',serif] text-[18px] md:text-[20px] text-pm font-medium text-center" });
-        metaText.textContent = state.data.info.location ? `${displayDate()} — ${state.data.info.location}` : displayDate();
+        const metaText = h("span", { class: "font-['Plus_Jakarta_Sans',sans-serif] text-[14px] md:text-[15px] text-pm font-semibold text-center" });
+        metaText.textContent = state.data.info.location ? `${displayDate()} • ${state.data.info.location}` : displayDate();
         const editBtn = h("button", { onclick: () => openModal("info", { ...state.data.info }), class: "inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-transparent border-none cursor-pointer rounded-full hover:bg-pl", "aria-label": "Edit info pernikahan", title: "Edit info pernikahan" });
         editBtn.appendChild(icon("pencil", { fontSize: "14px", color: "var(--pm)" }));
         metaRow.append(metaText, editBtn);
         inner.appendChild(metaRow);
-        hdr.appendChild(inner);
 
-        // Signature: the palette ribbon as the masthead rule, a triple
-        // segmented rule in the mockup's form: three thin lines stacked,
-        // each segmented by the active palette's colors in order, spanning
-        // the full content column. Still dynamic, still nowhere else.
-        const band = div("flex flex-col gap-[2px]");
+        // Signature: the active palette as one segmented strip inside
+        // the hero, the same strip the palette card shows. Still dynamic.
+        const band = div("flex h-[10px] overflow-hidden rounded-full");
         band.id = "palette-ribbon";
         band.setAttribute("aria-hidden", "true");
-        band.style.margin = "clamp(22px, 3vw, 34px) 0 0";
+        band.style.margin = "18px 0 0";
         const palColors = (state.data.palette && state.data.palette.colors) || [];
-        for (let r = 0; r < 3; r++) {
-          const rowEl = div("flex h-[3px] overflow-hidden rounded-[2px]");
-          palColors.forEach(col => {
-            const seg = div("flex-1");
-            seg.style.background = col.hex;
-            rowEl.appendChild(seg);
-          });
-          band.appendChild(rowEl);
-        }
-        hdr.appendChild(band);
+        palColors.forEach(col => {
+          const seg = div("flex-1");
+          seg.style.background = col.hex;
+          band.appendChild(seg);
+        });
+        inner.appendChild(band);
+
+        // Countdown: giant bold day figure, then Jam/Menit/Detik cells.
+        const cd = countdownParts();
+        const cdWrap = div("text-center");
+        cdWrap.style.marginTop = "20px";
+        const cdNum = div("font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-pd leading-[0.95] tabular-nums");
+        cdNum.id = "countdown-days";
+        cdNum.style.fontSize = "clamp(84px, 17vw, 148px)";
+        cdNum.style.letterSpacing = "-0.04em";
+        cdNum.textContent = cd.days;
+        const cdUnit = div("text-[12px] font-bold tracking-[0.28em] uppercase text-pm mt-1.5");
+        cdUnit.textContent = state.data.info.date ? "hari lagi" : "tanggal belum diatur";
+        const cdRow = div("flex gap-2.5 justify-center flex-wrap");
+        cdRow.style.marginTop = "18px";
+        [["cd-h", cd.hours, "Jam"], ["cd-m", cd.minutes, "Menit"], ["cd-s", cd.seconds, "Detik"]].forEach(([id, val, label]) => {
+          const cell = div("cd-cell");
+          const b = h("b", { id }, [String(val)]);
+          const s = h("span", {}, [label]);
+          cell.append(b, s);
+          cdRow.appendChild(cell);
+        });
+        cdWrap.append(cdNum, cdUnit, cdRow);
+        inner.appendChild(cdWrap);
+        hdr.appendChild(inner);
       } else {
         // Compact header for other pages to save massive vertical space
         hdr.className = "page-header";
         const inner = div("max-w-4xl mx-auto w-full flex items-center justify-between gap-4");
 
-        const title = h("button", { class: "min-h-[44px] font-['Cormorant_Garamond',serif] italic text-2xl text-pd font-medium", onclick: () => navigate("dashboard") }, ["Haris & Alya"]);
+        const title = h("button", { class: "min-h-[44px] font-['Plus_Jakarta_Sans',sans-serif] text-[22px] text-pd font-extrabold tracking-[-0.02em]", onclick: () => navigate("dashboard") }, ["Haris & Alya"]);
 
         const badgeCol = div("flex items-center gap-1");
         badgeCol.appendChild(h("span", { id: "sync-badge", class: "inline-flex items-center gap-1.5 p-[4px_12px] rounded-full text-[11px] font-medium" }));
@@ -896,82 +928,85 @@
 
       const totalDanaVal = totalDana();
 
-      // 1. Editorial composition (concept B): asymmetric two columns.
-      // Left, the countdown as a magazine display figure: a giant serif
-      // day number (the one display-serif figure the direction allows),
-      // "hari lagi" under it, then the meta line and the hours/minutes as
-      // small tabular figures. Right, the finance summary as a hairline
-      // ledger, not boxes: the mockup's own rows (dana dimiliki / budget
-      // dibutuhkan / selisih / tersedia), one computed serif italic note,
-      // then "rincian anggaran" and "sumber dana" as dotted-leader rows
-      // in the same ledger. Same numbers and logic as the old cards.
-      const cd = countdownParts();
+      // 1. Finance (aurora-001): two glass cards. Left, the summary as
+      // the prototype draws it: a conic-gradient donut whose percentage
+      // is COMPUTED from the real figures (dana terkumpul / estimasi),
+      // with the three money rows beside it. Right, rincian anggaran
+      // and sumber dana as dotted-leader rows, plus the computed status
+      // note. Same numbers and logic as the old ledger.
       const diffVal = totalDanaVal - totalEst;
-      const dtShort = d.info.date ? new Date(d.info.date + "T00:00:00") : null;
-      const shortDate = dtShort && !isNaN(dtShort) ? dtShort.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "";
+      const fundPct = totalEst > 0 ? Math.round(totalDanaVal / totalEst * 100) : 0;
+      const fundPctCapped = Math.max(0, Math.min(100, fundPct));
 
-      const edSection = div("grid grid-cols-1 lg:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] gap-10 lg:gap-0 items-start mb-12");
+      const edSection = div("grid grid-cols-1 lg:grid-cols-2 gap-4 items-start");
 
-      const cdCol = div("min-w-0 lg:pr-12");
-      const cdLabel = div("text-[15px] lg:text-[16px] tracking-[0.08em] text-pm font-medium mb-3");
-      cdLabel.textContent = "hitungan mundur";
-      const cdNum = div("font-['Cormorant_Garamond',serif] font-medium text-pd leading-[0.95]");
-      cdNum.id = "countdown-days";
-      cdNum.style.fontSize = "clamp(120px, 18vw, 230px)";
-      cdNum.textContent = cd.days;
-      const cdUnit = div("text-[26px] lg:text-[34px] text-pd font-medium mt-3");
-      cdUnit.textContent = "hari lagi";
-      const cdMeta = div("text-[14px] lg:text-[15px] text-pm font-medium mt-4");
-      cdMeta.textContent = shortDate ? `menuju hari pernikahan • ${shortDate.toLowerCase()}` : "Tanggal belum diatur";
-      const cdSub = div("flex items-baseline gap-1.5 text-pm text-[13px] font-medium mt-1.5");
-      const cdH = h("span", { class: CLS_FIG + " text-[15px] text-pd" }); cdH.textContent = cd.hours;
-      const cdM = h("span", { class: CLS_FIG + " text-[15px] text-pd" }); cdM.textContent = cd.minutes;
-      cdSub.append(cdH, document.createTextNode("jam"), document.createTextNode("•"), cdM, document.createTextNode("menit"));
-      cdCol.append(cdLabel, cdNum, cdUnit, cdMeta, cdSub);
-      edSection.appendChild(cdCol);
+      const finCard = div(CLS_CARD);
+      const finTitleRow = div("flex items-center justify-between gap-3 mb-1");
+      const finTitle = div(CLS_CARD_TITLE); finTitle.style.marginBottom = "0";
+      finTitle.append(icon("wallet"), document.createTextNode("Ringkasan keuangan"));
+      const finLink = h("button", { class: "text-[12px] font-semibold text-pk hover:underline cursor-pointer bg-transparent border-none min-h-[36px] px-2", onclick: () => navigate("budget") }, ["Budget →"]);
+      finTitleRow.append(finTitle, finLink);
+      finCard.appendChild(finTitleRow);
+      const finSub = div("text-[12.5px] text-pm font-medium mb-4");
+      finSub.textContent = "Dana terkumpul dari target estimasi";
+      finCard.appendChild(finSub);
 
-      const ledgerRow = (label, valueText, color, withRule = true) => {
-        const row = div("flex items-baseline justify-between gap-4 py-3" + (withRule ? " border-b border-pb/50" : ""));
-        const l = h("span", { class: "text-[15px] lg:text-[16px] text-pd font-medium" }); l.textContent = label;
-        const v = h("span", { class: CLS_FIG + " text-[18px] lg:text-[20px] text-right" }); v.style.color = color; v.textContent = valueText;
+      const finBody = div("flex items-center gap-4 md:gap-5 flex-wrap");
+      const donut = div("fin-donut");
+      donut.style.width = "128px"; donut.style.height = "128px";
+      donut.style.background = `conic-gradient(var(--pk) 0 ${fundPctCapped}%, rgb(var(--pb-rgb) / 0.35) ${fundPctCapped}% 100%)`;
+      donut.setAttribute("role", "img");
+      donut.setAttribute("aria-label", `Dana terkumpul ${fundPct}% dari estimasi`);
+      const donutC = div("fin-donut-c");
+      const donutPct = div("font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-pd tabular-nums leading-none");
+      donutPct.style.fontSize = "26px";
+      donutPct.textContent = totalEst > 0 ? fundPct + "%" : "–";
+      const donutLbl = div("text-[10px] font-bold tracking-[0.1em] uppercase text-pm mt-1");
+      donutLbl.textContent = "Terkumpul";
+      donutC.append(donutPct, donutLbl);
+      donut.appendChild(donutC);
+      finBody.appendChild(donut);
+
+      const finRows = div("flex-1 min-w-[190px]");
+      const finRow = (label, valueText, color, last = false) => {
+        const row = div("flex items-baseline justify-between gap-3 py-2.5" + (last ? "" : " border-b border-dashed border-pb/50"));
+        const l = h("span", { class: "text-[13px] text-pm font-semibold" }); l.textContent = label;
+        const v = h("span", { class: CLS_FIG + " text-[15px] md:text-[16px] font-semibold text-right whitespace-nowrap" }); v.style.color = color; v.textContent = valueText;
         row.append(l, v);
         return row;
       };
+      finRows.appendChild(finRow("Dana dimiliki", totalDanaVal > 0 ? fmtRp(totalDanaVal) : "Rp 0", "var(--green)"));
+      finRows.appendChild(finRow("Estimasi biaya", totalEst > 0 ? fmtRp(totalEst) : "Rp 0", "var(--pd)"));
+      finRows.appendChild(finRow(diffVal >= 0 ? "Kelebihan" : "Masih kurang", (diffVal < 0 ? "- " : "+ ") + fmtRp(Math.abs(diffVal)), diffVal >= 0 ? "var(--green)" : "var(--red)", true));
+      finBody.appendChild(finRows);
+      finCard.appendChild(finBody);
+
+      const finNote = div("text-[12.5px] text-pm font-medium mt-4");
+      if (totalEst > 0) {
+        const gapPct = Math.round(Math.abs(diffVal) / totalEst * 100);
+        finNote.textContent = diffVal >= 0
+          ? `Terkumpul ${fundPct}% dari estimasi • Dana cukup, kelebihan ${gapPct}% dari budget.`
+          : `Terkumpul ${fundPct}% dari estimasi • Dana belum cukup, kurang ${gapPct}% dari budget.`;
+      } else {
+        finNote.textContent = "Estimasi biaya belum diatur.";
+      }
+      finCard.appendChild(finNote);
+      edSection.appendChild(finCard);
+
       const ledgerCatRow = (label, valueText, lowerLabel = false) => {
         const row = div("flex items-baseline gap-3 py-2");
-        const l = h("span", { class: "text-[14px] lg:text-[15px] text-pd font-medium whitespace-nowrap" }); l.textContent = label;
+        const l = h("span", { class: "text-[14px] text-pd font-medium whitespace-nowrap" }); l.textContent = label;
         if (lowerLabel) l.style.textTransform = "lowercase";
         const dots = div("flex-1 border-b border-dotted border-pb/70");
-        const v = h("span", { class: CLS_FIG + " text-[15px] lg:text-[16px] text-right" }); v.textContent = valueText;
+        const v = h("span", { class: CLS_FIG + " text-[14px] text-right" }); v.textContent = valueText;
         row.append(l, dots, v);
         return row;
       };
 
-      const led = div("min-w-0 lg:border-l lg:border-pb/50 lg:pl-12");
-      const ledTitle = div("text-[15px] lg:text-[16px] text-pd font-medium lg:text-right mb-1");
-      ledTitle.textContent = "ringkasan keuangan";
+      const led = div(CLS_CARD);
+      const ledTitle = div(CLS_CARD_TITLE);
+      ledTitle.append(icon("chart-bar"), document.createTextNode("Rincian anggaran"));
       led.appendChild(ledTitle);
-      led.appendChild(ledgerRow("dana dimiliki", totalDanaVal > 0 ? fmtRp(totalDanaVal) : "Rp 0", "var(--pd)"));
-      led.appendChild(ledgerRow("budget dibutuhkan", totalEst > 0 ? fmtRp(totalEst) : "Rp 0", "var(--pd)"));
-      led.appendChild(ledgerRow("selisih / tersedia", (diffVal < 0 ? "- " : "+ ") + fmtRp(Math.abs(diffVal)), diffVal >= 0 ? "var(--green)" : "var(--red)", false));
-
-      // One serif italic note under the ledger, computed from the real
-      // figures in the mockup's voice: state of the fund plus the gap as a
-      // percentage of the budget. Never invented, always from the data.
-      const note = div("font-['Cormorant_Garamond',serif] italic text-pm text-[17px] lg:text-[18px] mt-2");
-      if (totalEst > 0) {
-        const gapPct = Math.round(Math.abs(diffVal) / totalEst * 100);
-        note.textContent = diffVal >= 0
-          ? `dana cukup untuk memenuhi budget • kelebihan +${gapPct}%`
-          : `dana belum cukup untuk memenuhi budget • kurang ${gapPct}%`;
-      } else {
-        note.textContent = "estimasi biaya belum diatur";
-      }
-      led.appendChild(note);
-
-      const rincTitle = div("text-[15px] lg:text-[16px] text-pd font-medium mt-8 mb-1");
-      rincTitle.textContent = "rincian anggaran";
-      led.appendChild(rincTitle);
       const catRows = CATS.map(cat => [cat, catSum(cat, "estimasi")]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
       if (catRows.length) {
         catRows.forEach(([cat, v]) => led.appendChild(ledgerCatRow(cat, fmtRp(v), true)));
@@ -981,8 +1016,9 @@
         led.appendChild(e);
       }
 
-      const sdTitle = div("text-[15px] lg:text-[16px] text-pd font-medium mt-8 mb-1");
-      sdTitle.textContent = "sumber dana";
+      const sdTitle = div(CLS_CARD_TITLE);
+      sdTitle.style.marginTop = "20px";
+      sdTitle.append(icon("coins"), document.createTextNode("Sumber dana"));
       led.appendChild(sdTitle);
       if (d.dana && d.dana.length > 0) {
         d.dana.forEach(src => led.appendChild(ledgerCatRow(src.nama, fmtRp(src.jumlah))));
@@ -1039,7 +1075,7 @@
       });
       const bigDay = div("flex gap-3 items-center");
       const bigDot = div("tl-dot active"); bigDot.style.width = "14px"; bigDot.style.height = "14px"; bigDot.style.borderRadius = "50%"; bigDot.style.background = "var(--pk)";
-      const bigText = div("font-['Cormorant_Garamond',serif] italic text-[15px] text-pk font-medium"); bigText.textContent = "Hari Pernikahan";
+      const bigText = div("font-['Plus_Jakarta_Sans',sans-serif] text-[15px] text-pk font-medium"); bigText.textContent = "Hari Pernikahan";
       bigDay.append(bigDot, bigText);
       tlc.appendChild(bigDay);
 
@@ -1093,7 +1129,10 @@
       c.appendChild(edSection);
       c.appendChild(desktopGrid);
 
-      const quote = div("text-center font-['Cormorant_Garamond',serif] italic text-pm text-[15px] p-[12px_0_8px] font-medium");
+      // Footer quote sits on a small glass pill, never directly on the
+      // mesh: muted text over a raw blob peak is the one spot the
+      // contrast model cannot guarantee, so it gets glass like the rest.
+      const quote = div("glass-fill text-center font-['Plus_Jakarta_Sans',sans-serif] text-pm text-[13px] font-semibold rounded-full px-5 py-2.5 w-fit mx-auto mt-2");
       quote.textContent = "Haris & Alya, Makassar, Sulawesi Selatan";
       c.appendChild(quote);
     }
@@ -1227,7 +1266,7 @@
 
       const bigDay = div("flex gap-3 items-center pt-2.5");
       const dot = div("w-3.5 h-3.5 rounded-full bg-pk shrink-0");
-      const txt = div("font-['Cormorant_Garamond',serif] italic text-[15px] text-pk"); txt.textContent = "Hari Pernikahan";
+      const txt = div("font-['Plus_Jakarta_Sans',sans-serif] text-[15px] text-pk"); txt.textContent = "Hari Pernikahan";
       bigDay.append(dot, txt);
       card.appendChild(bigDay);
 
@@ -1347,7 +1386,7 @@
               meta.appendChild(h("span", { class: "text-[11px] text-pm" }, [`• ${g.table}`]));
             }
             nameCol.append(name, meta);
-            const rsvpSel = h("select", { class: "text-[12px] p-[8px_12px] min-h-[44px] rounded-[10px] font-medium border-none cursor-pointer transition-colors duration-200 font-['DM_Sans',sans-serif] appearance-none xs:text-[15px] xs:p-[8px_12px]", "aria-label": `Ubah RSVP ${g.name}` });
+            const rsvpSel = h("select", { class: "text-[12px] p-[8px_12px] min-h-[44px] rounded-[10px] font-medium border-none cursor-pointer transition-colors duration-200 font-['Plus_Jakarta_Sans',sans-serif] appearance-none xs:text-[15px] xs:p-[8px_12px]", "aria-label": `Ubah RSVP ${g.name}` });
             rsvpSel.style.cssText = `background:${RSVP_MAP[g.rsvp].bg};color:${RSVP_MAP[g.rsvp].color};`;
             [["confirmed", "✓ Hadir"], ["declined", "✗ Tidak"], ["pending", "? Belum"]].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; if (g.rsvp === v) o.selected = true; rsvpSel.appendChild(o); });
             rsvpSel.addEventListener("change", e => { g.rsvp = e.target.value; scheduleSave(); renderContent(); });
@@ -1478,7 +1517,7 @@
         const e = catSum(cat, "estimasi");
         const isActiveCat = state.activeCat === cat;
         const btn = h("button", {
-          class: `cat-tab p-[8px_16px] min-h-[44px] rounded-full text-[13px] font-medium cursor-pointer border border-pb bg-pl text-pd truncate shrink-0 font-['DM_Sans',sans-serif] transition-colors duration-200${isActiveCat ? " active" : ""}`,
+          class: `cat-tab p-[8px_16px] min-h-[44px] rounded-full text-[13px] font-medium cursor-pointer border border-pb bg-pl text-pd truncate shrink-0 font-['Plus_Jakarta_Sans',sans-serif] transition-colors duration-200${isActiveCat ? " active" : ""}`,
           "aria-label": `Buka kategori budget ${cat}`,
           onclick: () => { state.activeCat = cat; state.selectedBudgetIds = []; renderContent(); renderBulkActionBar(); }
         });
@@ -1697,7 +1736,7 @@
 
             if (hasMultipleOptions) {
               const sel = h("select");
-              sel.className = "max-w-[110px] truncate text-[11px] p-[2px_16px_2px_4px] border border-pb/60 rounded bg-surface text-pm font-['DM_Sans',sans-serif] appearance-none bg-no-repeat bg-[right_6px_center] cursor-pointer xs:max-w-[220px] xs:text-[11px] xs:p-[2px_18px_2px_6px]";
+              sel.className = "max-w-[110px] truncate text-[11px] p-[2px_16px_2px_4px] border border-pb/60 rounded bg-surface text-pm font-['Plus_Jakarta_Sans',sans-serif] appearance-none bg-no-repeat bg-[right_6px_center] cursor-pointer xs:max-w-[220px] xs:text-[11px] xs:p-[2px_18px_2px_6px]";
               sel.style.backgroundImage = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M1 1l3 3 3-3' stroke='%23c4849a' stroke-width='1' fill='none' stroke-linecap='round'/%3E%3C/svg%3E\")";
 
               optionsList.forEach(opt => {
@@ -2308,7 +2347,7 @@
         sub.style.color = lightBg ? c1 : c2;
         sub.textContent = "THE WEDDING OF";
 
-        const names = div("font-['Cormorant_Garamond',serif] italic text-[32px] md:text-[38px] font-medium leading-tight mb-1.5");
+        const names = div("font-['Plus_Jakarta_Sans',sans-serif] text-[32px] md:text-[38px] font-medium leading-tight mb-1.5");
         names.textContent = "Haris & Alya";
 
         const dt = div("text-[12px] font-medium opacity-80 mb-4");
@@ -2423,7 +2462,7 @@
 
       const titles = { info: "Edit Info Pernikahan", vendor: state.modalForm.id ? "Edit Vendor" : "Tambah Vendor", guest: state.modalForm.id ? "Edit Tamu" : "Tambah Tamu", tl: "Edit Milestone", dana: state.modalForm.id ? "Edit Sumber Dana" : "Tambah Sumber Dana", budget_options: "Kelola Opsi Vendor", lainnya_menu: "Menu Lainnya", inspirasi: state.modalForm.id ? "Edit Gambar Inspirasi" : "Tambah Gambar Inspirasi", image_preview: state.modalForm.title || "Preview Gambar", palette_color: state.modalForm.id ? "Edit Warna Palet" : "Tambah Warna Palet", text_prompt: state.modalForm.title || "Input", confirm_dialog: state.modalForm.title || "Konfirmasi" };
       const titleRow = div("flex items-center justify-between gap-3 p-[0_20px_14px] md:p-[18px_20px_14px] border-b border-pb mb-4");
-      const title = div("font-['Cormorant_Garamond',serif] italic text-2xl text-pd font-medium"); title.id = "dialog-title";
+      const title = div("font-['Plus_Jakarta_Sans',sans-serif] text-2xl text-pd font-medium"); title.id = "dialog-title";
       title.textContent = titles[state.modal] || "";
       const closeBtn = iconBtn("x", "Tutup modal", closeModal);
       titleRow.append(title, closeBtn);
@@ -3251,6 +3290,20 @@
 
     // ── Start ──────────────────────────────────────────────────
     load();
+
+    // Aurora countdown tick: ONE 1-second interval for the whole app,
+    // and it only writes textContent when the hero cells are on screen
+    // and the value actually changed. No layout, no re-render.
+    setInterval(() => {
+      const sEl = document.getElementById("cd-s");
+      if (!sEl) return;
+      const cd = countdownParts();
+      const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== String(v)) el.textContent = v; };
+      set("countdown-days", cd.days);
+      set("cd-h", cd.hours);
+      set("cd-m", cd.minutes);
+      set("cd-s", cd.seconds);
+    }, 1000);
   </script>
 </body>
 
