@@ -15,13 +15,14 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-aurora2" />
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-auroranav1" />
   
 </head>
 
 <body>
   <div id="mesh" aria-hidden="true"></div>
   <div id="app">
+    <div id="topbar"></div>
     <header id="header"></header>
     <nav id="nav" aria-label="Navigasi utama"></nav>
     <main id="content"></main>
@@ -421,7 +422,7 @@
       const tc = document.querySelector('meta[name="theme-color"]');
       if (tc) tc.setAttribute("content", themeMode === "light" ? "#E9EEF6" : "#070D1A");
       applyAccent();
-      if (loaded) renderHeader();
+      if (loaded) { renderTopbar(); renderHeader(); }
     }
     function themeToggleBtn() {
       const isLight = themeMode === "light";
@@ -810,6 +811,7 @@
     // ── Render ─────────────────────────────────────────────────
     function render() {
       applyAccent();
+      renderTopbar();
       renderHeader();
       renderContent();
       renderNav();
@@ -818,54 +820,90 @@
       else { const m = document.getElementById("modal-container"); if (m) m.remove(); }
     }
 
+    // ── Unified top navbar (aurora-nav-001) ────────────────────
+    // ONE glass bar on every page, replacing the old trio of desktop
+    // sidebar rail, compact page header, and the dashboard's in-hero
+    // masthead row. Brand left; from 1024px the pages ride as pills in
+    // the middle (below that the floating bottom pill nav serves and
+    // the pill row is hidden); the sync badge and theme toggle live at
+    // the right end — their single home now, so updateSyncBadge() and
+    // the toggle behave identically everywhere.
+    function renderTopbar() {
+      const bar = document.getElementById("topbar");
+      bar.replaceChildren();
+
+      const brand = h("button", {
+        class: "topbar-brand",
+        "aria-label": "Haris & Alya — ke dashboard",
+        onclick: () => navigate("dashboard")
+      });
+      const mono = div("topbar-mono");
+      mono.textContent = "HA";
+      brand.append(mono, h("span", { class: "topbar-name" }, ["Haris & Alya"]));
+      bar.appendChild(brand);
+
+      // Same targets as the bottom nav, "Lainnya" included: its sheet
+      // also holds Reset Data, so no destination may disappear here.
+      const menu = h("nav", { class: "topbar-menu", "aria-label": "Navigasi utama" });
+      [
+        ["dashboard", "layout-dashboard", "Home"],
+        ["checklist", "checklist", "Checklist"],
+        ["budget", "coins", "Budget"],
+        ["tamu", "users", "Tamu"],
+        ["timeline", "timeline", "Timeline"],
+        ["vendor", "building-store", "Vendor"],
+        ["dana", "wallet", "Dana"],
+        ["inspirasi", "photo", "Inspirasi"],
+        ["palette", "palette", "Palette"],
+        ["more", "dots", "Lainnya"]
+      ].forEach(([page, glyph, label]) => {
+        const pill = h("button", {
+          class: "topbar-pill",
+          "aria-label": page === "more" ? "Menu lainnya" : label,
+          onclick: () => page === "more" ? openModal("lainnya_menu") : navigate(page)
+        }, [icon(glyph), h("span", {}, [label])]);
+        if (page === "more") pill.setAttribute("aria-haspopup", "dialog");
+        if (state.page === page) pill.setAttribute("aria-current", "page");
+        menu.appendChild(pill);
+      });
+      bar.appendChild(menu);
+
+      const actions = div("topbar-actions");
+      actions.appendChild(h("span", { id: "sync-badge", class: "inline-flex items-center gap-1.5 p-[4px_12px] rounded-full text-[11px] font-medium" }));
+      actions.appendChild(themeToggleBtn());
+      bar.appendChild(actions);
+
+      updateSyncBadge();
+    }
+
     function renderHeader() {
       const hdr = document.getElementById("header");
       hdr.innerHTML = "";
 
-      const isDashboard = state.page === "dashboard";
-      // The dashboard is a full editorial spread on desktop: the app shell
-      // drops its sidebar there and the masthead text nav below takes over
-      // (fidelity pass, concept B). Other pages keep the sidebar shell.
-      document.getElementById("app").classList.toggle("dashboard-spread", isDashboard);
+      if (state.page !== "dashboard") {
+        // Inner pages carry no header card anymore: the unified top
+        // navbar above holds brand, navigation, badge and toggle on
+        // every page, and each inner page opens with its own pageHead
+        // inside the content.
+        hdr.className = "";
+        hdr.style.display = "none";
+        return;
+      }
 
-      if (isDashboard) {
-        // Aurora hero (aurora-001): one big frosted glass card holds the
-        // whole masthead: the nav/badge row, the couple's names in
-        // Jakarta extrabold, one quiet date line, the palette strip, and
-        // the countdown (giant bold day figure + Jam/Menit/Detik cells).
-        // The dashboard spread shell (no desktop sidebar) is unchanged.
-        hdr.className = "wedding-hero";
-        const inner = div("w-full flex flex-col gap-2 md:gap-3");
-
-        // Top row: on mobile the sync badge stays centered with the theme
-        // toggle at the right, as before. On desktop the masthead text nav
-        // takes the center and the badge + toggle sit small at the right
-        // end of the same row, out of the masthead's way.
-        const topRow = div("flex items-center");
-        const topSpacer = div("masthead-spacer w-[44px] shrink-0");
-        const mastNav = h("nav", { class: "masthead-nav flex-1 items-center justify-center", "aria-label": "Navigasi utama" });
-        [["dashboard", "beranda"], ["checklist", "checklist"], ["budget", "budget"], ["tamu", "tamu"], ["vendor", "vendor"], ["dana", "dana"]].forEach(([page, label], i, arr) => {
-          const link = h("button", {
-            class: "bg-transparent border-none cursor-pointer font-['Plus_Jakarta_Sans',sans-serif] text-[13px] tracking-[0.14em] font-medium min-h-[44px] px-2 transition-colors duration-200 hover:text-pk",
-            onclick: () => navigate(page)
-          }, [label]);
-          link.style.color = page === state.page ? "var(--pd)" : "var(--pm)";
-          if (page === state.page) link.setAttribute("aria-current", "page");
-          mastNav.appendChild(link);
-          if (i < arr.length - 1) {
-            const dot = h("span", { class: "text-pm text-[9px] select-none", "aria-hidden": "true" }, ["•"]);
-            mastNav.appendChild(dot);
-          }
-        });
-        const badgeWrap = div("masthead-badge flex-1 flex justify-center", [
-          h("span", { id: "sync-badge", class: "inline-flex items-center gap-1.5 p-[4px_12px] rounded-full text-[11px] font-medium" })
-        ]);
-        topRow.append(topSpacer, mastNav, badgeWrap, themeToggleBtn());
-        inner.appendChild(topRow);
+      // Aurora hero (aurora-001, trimmed by aurora-nav-001): one big
+      // frosted glass card — the couple's names in Jakarta extrabold,
+      // one quiet date line, the palette strip, and the countdown
+      // (giant bold day figure + Jam/Menit/Detik cells). The hero used
+      // to open with a nav/badge/toggle row; all three live in the top
+      // navbar now, so the hero starts directly at the kicker.
+      hdr.style.display = "";
+      hdr.className = "wedding-hero";
+      const inner = div("w-full flex flex-col gap-2 md:gap-3");
+      {
 
         // Kicker
         const kicker = div("text-center text-[11px] font-bold tracking-[0.22em] uppercase text-pm");
-        kicker.style.marginTop = "clamp(14px, 2.5vw, 22px)";
+        kicker.style.marginTop = "clamp(4px, 1.2vw, 10px)";
         kicker.textContent = "Menghitung hari";
         inner.appendChild(kicker);
 
@@ -922,22 +960,7 @@
         cdWrap.append(cdNum, cdUnit, cdRow);
         inner.appendChild(cdWrap);
         hdr.appendChild(inner);
-      } else {
-        // Compact header for other pages to save massive vertical space
-        hdr.className = "page-header";
-        const inner = div("max-w-4xl mx-auto w-full flex items-center justify-between gap-4");
-
-        const title = h("button", { class: "min-h-[44px] font-['Plus_Jakarta_Sans',sans-serif] text-[22px] text-pd font-extrabold tracking-[-0.02em]", onclick: () => navigate("dashboard") }, ["Haris & Alya"]);
-
-        const badgeCol = div("flex items-center gap-1");
-        badgeCol.appendChild(h("span", { id: "sync-badge", class: "inline-flex items-center gap-1.5 p-[4px_12px] rounded-full text-[11px] font-medium" }));
-        badgeCol.appendChild(themeToggleBtn());
-
-        inner.append(title, badgeCol);
-        hdr.appendChild(inner);
       }
-
-      updateSyncBadge();
     }
 
     function navigate(page) {

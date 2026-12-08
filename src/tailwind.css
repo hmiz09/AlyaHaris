@@ -86,7 +86,8 @@
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
     /* Mobile safety net (concept-c-001): no horizontal scroll, ever.
-       `clip` (not `hidden`) so the sticky desktop sidebar keeps working. */
+       `clip` (not `hidden`) so position: sticky (the top navbar)
+       keeps working. */
     overflow-x: clip;
   }
 
@@ -176,8 +177,135 @@ html[data-theme="dark"] #mesh {
   box-shadow: var(--card-shadow);
 }
 
-/* Aurora hero: the dashboard masthead is one big frosted card: nav row,
-   names, date, palette strip and the countdown all live inside it. */
+/* ── Unified top navbar (aurora-nav-001) ──────────────────────────
+   ONE sticky glass pill bar on every page, rendered by renderTopbar.
+   Below 1024px it is a slim bar — brand, sync badge, theme toggle —
+   and the floating bottom pill nav does the page switching. From
+   1024px the page pills appear in the middle and the bottom nav
+   retires (see the 1024px block further down). The old trio of
+   desktop sidebar rail, compact page header, and the dashboard's
+   in-hero masthead row is gone; this bar is their single successor. */
+#topbar {
+  position: sticky;
+  top: calc(8px + var(--safe-top));
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 16px;
+  padding: 6px 8px;
+  border: 1px solid var(--glass-stroke);
+  border-radius: 999px;
+  background: rgb(var(--glass-rgb) / var(--glass-alpha));
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: var(--card-shadow);
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  min-height: 44px;
+  padding: 2px 8px 2px 4px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pd);
+  cursor: pointer;
+  transition: background-color .15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Accent monogram: follows the palette accent like every other
+   accent surface, with on-accent letters. */
+.topbar-mono {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--pk);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* The wordmark yields first on narrow phones: monogram + badge +
+   toggle must always fit one row (the badge label is the longest
+   single element in the bar). */
+.topbar-name {
+  display: none;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+@media (min-width: 480px) {
+  .topbar-name {
+    display: block;
+  }
+}
+
+.topbar-menu {
+  display: none;
+}
+
+.topbar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  min-height: 40px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pm);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s cubic-bezier(0.22, 1, 0.36, 1), color .15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.topbar-pill i {
+  font-size: 16px;
+}
+
+.topbar-pill[aria-current="page"] {
+  background: var(--pk);
+  color: var(--on-accent);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  margin-left: auto;
+}
+
+@media (hover: hover) {
+  .topbar-brand:hover {
+    background: var(--pl);
+  }
+
+  .topbar-pill:not([aria-current="page"]):hover {
+    background: var(--pl);
+    color: var(--pk);
+  }
+}
+
+/* Aurora hero: the dashboard's one big frosted card: kicker, names,
+   date, palette strip and the countdown live inside it. Navigation,
+   badge and toggle moved out to the unified top navbar
+   (aurora-nav-001); the hero starts at the kicker. */
 #header.wedding-hero {
   padding: 16px 18px 22px;
   border: 1px solid var(--glass-stroke);
@@ -236,34 +364,9 @@ html[data-theme="dark"] #mesh {
   margin-top: 4px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   #toast-container {
     bottom: 24px;
-  }
-}
-
-/* Masthead text nav (concept B fidelity): desktop only, because the
-   bottom nav already serves mobile. Plain CSS at the shell's own 900px
-   breakpoint: this project's Tailwind config uses an object screen, so
-   min-* variants do not generate. On mobile the badge keeps the center
-   of the top row; on desktop the nav takes the center and the badge
-   moves to the right end of the row. */
-.masthead-nav {
-  display: none;
-}
-
-@media (min-width: 900px) {
-  .masthead-nav {
-    display: flex;
-  }
-
-  .masthead-spacer {
-    display: none;
-  }
-
-  .masthead-badge {
-    flex: none;
-    justify-content: flex-end;
   }
 }
 
@@ -328,10 +431,6 @@ html[data-theme="dark"] #mesh {
   display: grid;
   place-content: center;
   text-align: center;
-}
-
-.page-header {
-  padding: 4px 14px;
 }
 
 /* Aurora pages (aurora-pages-001): small glass-look chip WITHOUT its
@@ -426,68 +525,33 @@ html[data-theme="dark"] #mesh {
   }
 }
 
-@media (min-width: 900px) {
+/* Desktop shell (aurora-nav-001): from 1024px the app is one column
+   under the sticky top navbar — no sidebar grid, no dashboard spread.
+   The content gives back the bottom-nav space, the floating pill nav
+   retires, and the topbar's pill row appears. The pill row may scroll
+   sideways (scrollbar hidden) when the ten pills outgrow the bar at
+   exactly 1024px; it never wraps and never widens the page. */
+@media (min-width: 1024px) {
   #app {
     --nav-space: 0px;
-    display: grid;
-    grid-template-columns: 168px minmax(0, 1fr);
-    grid-template-areas: "nav header" "nav content";
-    grid-template-rows: auto 1fr;
-    column-gap: 20px;
-  }
-
-  #header { grid-area: header; }
-  #content { grid-area: content; }
-
-  /* Dashboard spread (concept B fidelity): on desktop the dashboard is a
-     full editorial spread like the mockup: no sidebar, one centered
-     column of at most 1120px, the masthead text nav in the hero does the
-     navigating. The sidebar returns on every other page. */
-  #app.dashboard-spread {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "header" "content";
-  }
-
-  #app.dashboard-spread #nav {
-    display: none;
-  }
-
-  #app.dashboard-spread #header,
-  #app.dashboard-spread #content {
-    width: 100%;
-    max-width: 1120px;
-    margin-inline: auto;
   }
 
   #nav {
-    grid-area: nav;
-    position: sticky;
-    top: var(--page-gutter);
-    inset: auto;
-    width: auto;
-    margin: 0;
-    align-self: start;
-    grid-template-columns: 1fr;
-    padding: 8px;
-    border: 1px solid var(--glass-stroke);
-    border-radius: 24px;
-    max-height: calc(100vh - var(--page-gutter) * 2);
-    overflow-y: auto;
+    display: none;
   }
 
-  .nav-tab {
+  .topbar-menu {
     display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 10px;
-    min-height: 48px;
-    padding-inline: 14px;
-    font-size: 13px;
+    align-items: center;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
-  .nav-tab.more-current {
-    background: transparent;
-    color: var(--pm);
+  .topbar-menu::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -671,25 +735,18 @@ html[data-theme="dark"] #mesh {
   color: var(--pk);
 }
 
-@media (min-width: 900px) {
-  .bulk-bar {
-    grid-column: 2;
-    width: 100%;
-  }
-}
-
 /* Aurora fallbacks: where backdrop-filter is unavailable, or the user
    asks the OS for reduced transparency, every glass surface falls back
    to the solid per-mode surface color. Contrast then matches the old
    solid theme exactly, and nothing turns see-through. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  #header, .planner-card, #nav, .dialog-sheet, .toast, .bulk-bar {
+  #topbar, #header, .planner-card, #nav, .dialog-sheet, .toast, .bulk-bar {
     background: var(--surface);
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  #header, .planner-card, #nav, .dialog-sheet, .toast, .bulk-bar {
+  #topbar, #header, .planner-card, #nav, .dialog-sheet, .toast, .bulk-bar {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
