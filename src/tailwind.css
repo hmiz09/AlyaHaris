@@ -334,6 +334,34 @@ html[data-theme="dark"] #mesh {
   padding: 4px 14px;
 }
 
+/* Aurora pages (aurora-pages-001): small glass-look chip WITHOUT its
+   own backdrop-filter (performance contract: blur lives only on the
+   large layers). A translucent glass tint + stroke reads as glass
+   over imagery at a fraction of the cost. */
+.glass-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(var(--glass-rgb) / 0.82);
+  border: 1px solid var(--glass-stroke);
+  color: var(--pd);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Budget summary figures: one line at any width. The font scales with
+   the viewport so "Rp 255.000.000" never wraps inside its column (the
+   old 3-box summary broke exactly there at 390px). The slope is sized
+   from the real geometry: the figure is ~6.97em wide, its column is
+   (100vw - 80px) / 3, so (4.6vw - 4px) keeps it inside at 360-430px. */
+.sum-fig {
+  white-space: nowrap;
+  font-size: clamp(12px, calc(4.6vw - 4px), 20px);
+  letter-spacing: -0.01em;
+}
+
 #content {
   min-width: 0;
 }

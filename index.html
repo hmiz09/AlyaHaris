@@ -15,7 +15,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-aurora1" />
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-aurora2" />
   
 </head>
 
@@ -102,7 +102,7 @@
       guestSearch: "",
       vendorFilter: "all",
       inspirasiFilter: "all",
-      inspirasiView: "table", // table|grid
+      inspirasiView: "grid", // grid|table (aurora-pages-001: ubin galeri jadi tampilan utama, tabel tetap ada sebagai mode daftar)
       editingCheckId: null,
       editingKuaId: null,
       modal: null, // null|setup|info|vendor|guest|tl|dana|inspirasi|image_preview|palette_color
@@ -696,6 +696,91 @@
       return wrap;
     }
 
+    // ── Aurora page composition (aurora-pages-001) ─────────────
+    // Every inner page now opens with the same head the Aurora
+    // prototype uses: a big Jakarta-800 page title, one live summary
+    // line computed from the data, and the page's primary action as an
+    // accent pill at the right of the title. The compact shell header
+    // (brand + sync badge + theme toggle) stays as app chrome above it.
+    function pageHead(title, summary, actions = []) {
+      const wrap = div("page-head flex items-end justify-between gap-3 mb-4");
+      const left = div("min-w-0");
+      const t = h("h2", { class: "font-['Plus_Jakarta_Sans',sans-serif] text-[26px] leading-[1.1] font-extrabold text-pd tracking-[-0.02em]" }, [title]);
+      left.appendChild(t);
+      if (summary) {
+        const s = div("text-[13px] text-pm font-medium mt-1");
+        s.textContent = summary;
+        left.appendChild(s);
+      }
+      wrap.appendChild(left);
+      if (actions.length) {
+        const right = div("flex items-center gap-2 shrink-0 pb-0.5");
+        actions.forEach(a => right.appendChild(a));
+        wrap.appendChild(right);
+      }
+      return wrap;
+    }
+
+    // CSS progress donut (same construction as the dashboard finance
+    // donut): a conic-gradient ring whose percentage is computed from
+    // the real figures, with the percentage in the solid center disc.
+    function donutEl(pct, subLabel, size = 104, cls = "") {
+      const capped = Math.max(0, Math.min(100, pct));
+      const donut = div("fin-donut " + cls);
+      donut.style.width = size + "px"; donut.style.height = size + "px";
+      donut.style.background = `conic-gradient(var(--pk) 0 ${capped}%, rgb(var(--pb-rgb) / 0.35) ${capped}% 100%)`;
+      donut.setAttribute("role", "img");
+      donut.setAttribute("aria-label", `${subLabel} ${pct}%`);
+      donut.dataset.pct = String(pct);
+      const center = div("fin-donut-c");
+      const pctEl = div("font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-pd tabular-nums leading-none");
+      pctEl.style.fontSize = Math.round(size * 0.21) + "px";
+      pctEl.textContent = pct + "%";
+      const lbl = div("text-[9.5px] font-bold tracking-[0.1em] uppercase text-pm mt-1");
+      lbl.textContent = subLabel;
+      center.append(pctEl, lbl);
+      donut.appendChild(center);
+      return donut;
+    }
+
+    // Small tinted status pill: colored text on its own tint, the same
+    // volume as the RSVP/VSTATUS colors used across the app.
+    function statusPill(text, color, bg) {
+      const pill = h("span", { class: "inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-[3px] rounded-full whitespace-nowrap" }, [text]);
+      pill.style.color = color;
+      pill.style.background = bg;
+      return pill;
+    }
+
+    // Guest avatar: initials on a tint of the side's color. Pihak
+    // colors: wanita rose, pria dusty blue, orang tua (keluarga) gold,
+    // lainnya neutral. Display only; the side data is untouched.
+    function sideAvatarColor(side) {
+      const s = String(side || "");
+      if (/orang tua/i.test(s)) return "#C8A97E";
+      if (/wanita/i.test(s)) return "#D48A9E";
+      if (/pria/i.test(s)) return "#7E9BB5";
+      return "#8A93A6";
+    }
+    function sideAvatar(name, side) {
+      const initials = String(name || "?").trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join("") || "?";
+      const av = div("w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-[14px] font-bold");
+      const col = sideAvatarColor(side);
+      av.style.background = col + "30";
+      av.style.color = col;
+      av.textContent = initials;
+      av.setAttribute("aria-hidden", "true");
+      return av;
+    }
+
+    // Compact figure for the budget category chips: "12,5 jt" style.
+    function fmtCompact(n) {
+      if (!n) return "";
+      if (n >= 1000000) return (n / 1000000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " jt";
+      if (n >= 1000) return Math.round(n / 1000) + " rb";
+      return String(n);
+    }
+
     // ── Sync badge ─────────────────────────────────────────────
     function updateSyncBadge() {
       const el = document.getElementById("sync-badge");
@@ -1144,16 +1229,37 @@
       const kuaDone = d.kua.filter(k => k.done).length;
       const kuaPct = d.kua.length ? Math.round(kuaDone / d.kua.length * 100) : 0;
 
+      // Aurora page head + one summary card with the combined donut.
+      // The two per-group progress bars are gone: the donut carries the
+      // progress for both lists, computed from the real done counts.
+      const allDone = tasksDone + kuaDone;
+      const allTotal = d.checklist.length + d.kua.length;
+      const allPct = allTotal ? Math.round(allDone / allTotal * 100) : 0;
+      c.appendChild(pageHead("Checklist", `${allDone} dari ${allTotal} selesai`));
+
+      const sum = div(CLS_CARD + " ck-summary");
+      const sumRow = div("flex items-center gap-4 md:gap-5 flex-wrap");
+      sumRow.appendChild(donutEl(allPct, "Selesai", 104, "ck-donut"));
+      const sumInfo = div("flex-1 min-w-[180px]");
+      const sumBig = div("font-['Plus_Jakarta_Sans',sans-serif] text-[22px] font-extrabold text-pd leading-tight");
+      sumBig.textContent = `${allDone} dari ${allTotal} selesai`;
+      const sumLeft = div("text-[13px] text-pm font-medium mt-0.5");
+      sumLeft.textContent = allTotal - allDone > 0 ? `Sisa ${allTotal - allDone} tugas lagi` : "Semua tugas selesai";
+      const sumBreak = div("text-[12.5px] text-pm font-medium mt-2.5");
+      sumBreak.textContent = `Persiapan ${tasksDone}/${d.checklist.length} • Dokumen KUA ${kuaDone}/${d.kua.length}`;
+      sumInfo.append(sumBig, sumLeft, sumBreak);
+      sumRow.appendChild(sumInfo);
+      sum.appendChild(sumRow);
+      c.appendChild(sum);
+
       // 1. Persiapan card
       const ck = div(CLS_CARD);
-      const ct = div("flex justify-between items-center mb-4");
+      const ct = div("flex justify-between items-center mb-3");
       const ctl = div(CLS_CARD_TITLE); ctl.style.marginBottom = "0";
       ctl.append(icon("checklist"), document.createTextNode(`Persiapan, ${tasksDone}/${d.checklist.length}`));
       const pct_lbl = div("text-[12px] text-pm font-medium"); pct_lbl.textContent = taskPct + "%";
       ct.append(ctl, pct_lbl);
       ck.appendChild(ct);
-      ck.appendChild(progBar(taskPct));
-      ck.appendChild(h("div", { class: "h-3" }));
 
       // Checklist items responsive grid
       const checklistGrid = div("grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-1.5");
@@ -1184,14 +1290,12 @@
 
       // 2. KUA card
       const kc = div(CLS_CARD);
-      const kct = div("flex justify-between items-center mb-4");
+      const kct = div("flex justify-between items-center mb-3");
       const kctl = div(CLS_CARD_TITLE); kctl.style.marginBottom = "0";
       kctl.append(icon("file-certificate"), document.createTextNode(`Dokumen KUA, ${kuaDone}/${d.kua.length}`));
       const kpct_lbl = div("text-[12px] text-pm font-medium"); kpct_lbl.textContent = kuaPct + "%";
       kct.append(kctl, kpct_lbl);
       kc.appendChild(kct);
-      kc.appendChild(progBar(kuaPct));
-      kc.appendChild(h("div", { class: "h-3" }));
 
       // KUA items responsive grid
       const kuaGrid = div("grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-1.5");
@@ -1220,7 +1324,7 @@
       const row = div("flex items-center gap-3 p-[12px_8px] rounded-[10px] transition-colors duration-150 min-h-[48px] active:bg-pl");
       const circle = h("button", {
         type: "button",
-        class: "w-[22px] h-[22px] rounded-full border-[1.5px] border-pb bg-surface flex items-center justify-center shrink-0 transition-colors duration-200 cursor-pointer p-0" + (item.done ? " bg-pk border-pk" : ""),
+        class: "w-[26px] h-[26px] rounded-full border-[1.5px] border-pb bg-surface flex items-center justify-center shrink-0 transition-colors duration-200 cursor-pointer p-0" + (item.done ? " bg-pk border-pk" : ""),
         "aria-label": (item.done ? "Tandai belum selesai: " : "Tandai selesai: ") + item.text,
         "aria-pressed": String(!!item.done),
         onclick: onToggle
@@ -1240,34 +1344,71 @@
     }
 
     // ── Timeline ───────────────────────────────────────────────
+    // Month labels are free text ("Mar 2027", "Juni 2027"...). A small
+    // ID/EN parser derives a display status (Selesai / Berikutnya /
+    // Terjadwal) from the label vs. the current month; unparseable
+    // labels simply get no pill. Display only: data is untouched.
+    function parseMonthLabel(str) {
+      const names = { jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5, jul: 6, agu: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11 };
+      const m = String(str || "").toLowerCase().match(/([a-z]+)\D+(\d{4})/);
+      if (!m) return null;
+      const mon = names[m[1].slice(0, 3)];
+      if (mon === undefined) return null;
+      return { year: Number(m[2]), month: mon };
+    }
+
     function renderTimeline(c) {
       const d = state.data;
+      c.appendChild(pageHead("Timeline", `${d.timeline.length} milestone menuju hari pernikahan`));
       const card = div(CLS_CARD);
       const ct = div(CLS_CARD_TITLE); ct.append(icon("timeline"), document.createTextNode("Milestone Pernikahan"));
       card.appendChild(ct);
 
+      const now = new Date();
+      const nowKey = now.getFullYear() * 12 + now.getMonth();
+      const parsed = d.timeline.map(t => parseMonthLabel(t.month));
+      const firstUpcoming = parsed.findIndex(p => p && (p.year * 12 + p.month) >= nowKey);
+
       d.timeline.forEach((t, i) => {
-        const row = div("flex gap-3 py-2 border-b border-pb items-start");
-        const left = div("flex flex-col items-center w-3");
-        const dot = div("w-3 h-3 rounded-full bg-surface border-2 border-pb shrink-0 mt-1" + (i === 0 ? " bg-pk border-pk" : ""));
-        left.appendChild(dot);
-        if (i < d.timeline.length - 1) { const ln = div("w-[2px] bg-pb flex-1 min-h-[24px] mt-1"); left.appendChild(ln); }
-        const right = div("flex-1");
-        const mo = div("text-[11px] text-pm"); mo.textContent = t.month;
-        const tk = div("text-[13px] text-pd font-medium"); tk.textContent = t.task;
-        right.append(mo, tk);
-        const acts = div("flex gap-1.5 ml-auto pl-2 shrink-0");
+        const p = parsed[i];
+        let status = null;
+        if (p) {
+          const key = p.year * 12 + p.month;
+          if (key < nowKey) status = ["Selesai", "var(--green)", "var(--green-bg)"];
+          else if (i === firstUpcoming) status = ["Berikutnya", "var(--pk)", "var(--pl)"];
+          else status = ["Terjadwal", "var(--pm)", "var(--pl)"];
+        }
+        const done = !!status && status[0] === "Selesai";
+
+        const row = div("flex gap-3 items-stretch");
+        const rail = div("flex flex-col items-center w-[14px] shrink-0");
+        const dot = div("w-[13px] h-[13px] rounded-full shrink-0 mt-[18px] border-2 " + (done || i === firstUpcoming ? "bg-pk border-pk" : "bg-surface border-pb"));
+        rail.appendChild(dot);
+        if (i < d.timeline.length - 1) { const ln = div("w-[2px] bg-pb/60 flex-1 mt-1 rounded-full"); rail.appendChild(ln); }
+
+        const block = div("tl-card flex-1 min-w-0 rounded-[14px] border border-pb/40 bg-pl/40 p-3 mb-3");
+        const head = div("flex items-start gap-2");
+        const texts = div("flex-1 min-w-0");
+        const mo = div("text-[11px] font-bold tracking-[0.08em] uppercase text-pk"); mo.textContent = t.month;
+        const tk = div("text-[14.5px] text-pd font-semibold leading-snug mt-0.5"); tk.textContent = t.task;
+        texts.append(mo, tk);
+        if (status) texts.appendChild(h("div", { class: "mt-1.5" }, [statusPill(status[0], status[1], status[2])]));
+        const acts = div("flex gap-0.5 shrink-0 -mr-1.5 -mt-1.5");
         const editBtn = iconBtn("pencil", `Edit milestone ${t.task}`, () => openModal("tl", { ...t }));
         const delBtn = iconBtn("trash", `Hapus milestone ${t.task}`, () => deleteWithUndo({ getList: () => state.data.timeline, setList: v => state.data.timeline = v, id: t.id, label: `Milestone ${t.task}` }), "var(--pm)");
         acts.append(editBtn, delBtn);
-        row.append(left, right, acts);
+        head.append(texts, acts);
+        block.appendChild(head);
+        row.append(rail, block);
         card.appendChild(row);
       });
 
-      const bigDay = div("flex gap-3 items-center pt-2.5");
+      const bigDay = div("flex gap-3 items-center");
+      const railB = div("w-[14px] flex justify-center shrink-0");
       const dot = div("w-3.5 h-3.5 rounded-full bg-pk shrink-0");
-      const txt = div("font-['Plus_Jakarta_Sans',sans-serif] text-[15px] text-pk"); txt.textContent = "Hari Pernikahan";
-      bigDay.append(dot, txt);
+      railB.appendChild(dot);
+      const txt = div("font-['Plus_Jakarta_Sans',sans-serif] text-[15px] font-semibold text-pk"); txt.textContent = "Hari Pernikahan";
+      bigDay.append(railB, txt);
       card.appendChild(bigDay);
 
       // Add new
@@ -1290,25 +1431,27 @@
       const gPend = d.guests.filter(g => g.rsvp === "pending").length;
       const gTotal = d.guests.length;
 
-      const sg = div("grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4");
-      [[gTotal, "Total", "var(--pk)"], [gConf, "Hadir", "var(--green)"], [gDec, "Menolak", "var(--red)"], [gPend, "Belum", "var(--orange)"]].forEach(([v, l, cl]) => {
-        const sc = div("bg-surface border border-pb rounded-[16px] p-3 text-center");
-        const num = div(CLS_FIG + " text-[22px] leading-none"); num.style.color = cl; num.textContent = v;
-        const lbl = div("text-[11px] text-pm mt-1 font-medium"); lbl.textContent = l;
-        sc.append(num, lbl); sg.appendChild(sc);
-      });
-      c.appendChild(sg);
-
-      const card = div(CLS_CARD);
-      const topRow = div("flex justify-between items-center mb-3");
-      const ttl = div(CLS_CARD_TITLE); ttl.style.marginBottom = "0";
-      const ttlText = document.createTextNode(`Daftar Tamu (${gTotal})`);
-      ttl.append(icon("users"), ttlText);
+      // Aurora page head: the Tambah action lives here now, and the
+      // four stat tiles became ONE glass strip with hairline dividers.
       const defaultSide = state.guestSideFilter !== "all" ? state.guestSideFilter : SIDES[0];
       const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("guest", { id: "", name: "", side: defaultSide, rsvp: "pending", table: "", notes: "" }) });
       addBtn.append(icon("plus"), document.createTextNode("Tambah"));
-      topRow.append(ttl, addBtn);
-      card.appendChild(topRow);
+      c.appendChild(pageHead("Tamu", `${gTotal} tamu • ${gConf} hadir`, [addBtn]));
+
+      const strip = div(CLS_CARD + " guest-strip flex items-stretch");
+      [[gTotal, "Total", "var(--pk)"], [gConf, "Hadir", "var(--green)"], [gDec, "Menolak", "var(--red)"], [gPend, "Belum", "var(--orange)"]].forEach(([v, l, cl], idx) => {
+        const cell = div("flex-1 text-center min-w-0" + (idx > 0 ? " border-l border-pb/50" : ""));
+        const num = div(CLS_FIG + " text-[24px] leading-none font-semibold"); num.style.color = cl; num.textContent = v;
+        const lbl = div("text-[11px] text-pm mt-1.5 font-medium"); lbl.textContent = l;
+        cell.append(num, lbl); strip.appendChild(cell);
+      });
+      c.appendChild(strip);
+
+      const card = div(CLS_CARD);
+      const ttl = div(CLS_CARD_TITLE);
+      const ttlText = document.createTextNode(`Daftar Tamu (${gTotal})`);
+      ttl.append(icon("users"), ttlText);
+      card.appendChild(ttl);
 
       // Search
       const srch = h("input", { type: "text", class: CLS_INP, placeholder: "Cari nama tamu...", value: state.guestSearch });
@@ -1372,29 +1515,28 @@
           empty.innerHTML = `<i class="ti ti-users" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>${gTotal === 0 ? "Belum ada tamu. Tambahkan di atas." : "Tidak ada tamu yang cocok dengan filter."}`;
           list.appendChild(empty);
         } else {
-          const hdr = div("grid grid-cols-[minmax(0,1fr)_auto_92px] gap-2 text-[11px] text-pm pb-1.5 border-b border-pb mb-0.5");
-          ["Nama", "RSVP", ""].forEach(txt => { const s = document.createElement("span"); s.textContent = txt; hdr.appendChild(s); });
-          list.appendChild(hdr);
           filtered.forEach(g => {
-            const row = div("grid grid-cols-[minmax(0,1fr)_auto_92px] gap-2 items-center py-3 border-b border-pb");
-            const nameCol = div("min-w-0 break-words");
-            const name = div("text-[13px] text-pd font-medium"); name.textContent = g.name;
+            // Card row: initial avatar tinted by side, name + side,
+            // the RSVP select restyled as a colored pill, actions.
+            const row = div("guest-row flex items-center gap-3 py-3 border-b border-pb/50");
+            const nameCol = div("flex-1 min-w-0");
+            const name = div("text-[14px] text-pd font-semibold break-words"); name.textContent = g.name;
             const meta = div("flex flex-wrap items-center gap-1.5 mt-0.5");
-            const side = h("span", { class: "text-[11px] text-pm font-medium" }, [g.side]);
+            const side = h("span", { class: "text-[11.5px] text-pm font-medium" }, [g.side]);
             meta.appendChild(side);
             if (g.table) {
-              meta.appendChild(h("span", { class: "text-[11px] text-pm" }, [`• ${g.table}`]));
+              meta.appendChild(h("span", { class: "text-[11.5px] text-pm" }, [`• ${g.table}`]));
             }
             nameCol.append(name, meta);
-            const rsvpSel = h("select", { class: "text-[12px] p-[8px_12px] min-h-[44px] rounded-[10px] font-medium border-none cursor-pointer transition-colors duration-200 font-['Plus_Jakarta_Sans',sans-serif] appearance-none xs:text-[15px] xs:p-[8px_12px]", "aria-label": `Ubah RSVP ${g.name}` });
+            const rsvpSel = h("select", { class: "text-[12px] p-[8px_12px] min-h-[44px] rounded-full font-semibold border-none cursor-pointer transition-colors duration-200 font-['Plus_Jakarta_Sans',sans-serif] appearance-none xs:text-[15px] xs:p-[8px_12px]", "aria-label": `Ubah RSVP ${g.name}` });
             rsvpSel.style.cssText = `background:${RSVP_MAP[g.rsvp].bg};color:${RSVP_MAP[g.rsvp].color};`;
             [["confirmed", "✓ Hadir"], ["declined", "✗ Tidak"], ["pending", "? Belum"]].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; if (g.rsvp === v) o.selected = true; rsvpSel.appendChild(o); });
             rsvpSel.addEventListener("change", e => { g.rsvp = e.target.value; scheduleSave(); renderContent(); });
-            const acts = div("flex gap-1");
+            const acts = div("flex gap-0.5 shrink-0");
             const eb = iconBtn("pencil", `Edit tamu ${g.name}`, () => openModal("guest", { ...g }));
             const db = iconBtn("trash", `Hapus tamu ${g.name}`, () => deleteWithUndo({ getList: () => state.data.guests, setList: v => state.data.guests = v, id: g.id, label: `Tamu ${g.name}` }), "var(--pm)");
             acts.append(eb, db);
-            row.append(nameCol, rsvpSel, acts);
+            row.append(sideAvatar(g.name, g.side), nameCol, rsvpSel, acts);
             list.appendChild(row);
           });
         }
@@ -1407,19 +1549,20 @@
     // ── Vendor ─────────────────────────────────────────────────
     function renderVendor(c) {
       const vendors = state.data.vendors || [];
-      const card = div(CLS_CARD);
-      const topRow = div("flex justify-between items-center mb-3");
-      const ttl = div(CLS_CARD_TITLE); ttl.style.marginBottom = "0";
       const filtered = state.vendorFilter === "all"
         ? vendors
         : vendors.filter(v => (v.event || "Nikah") === state.vendorFilter);
-      const countText = state.vendorFilter === "all" ? `${vendors.length}` : `${filtered.length}/${vendors.length}`;
-      ttl.append(icon("building-store"), document.createTextNode(`Vendor (${countText})`));
+      const confCount = vendors.filter(v => v.status === "confirmed").length;
       const defaultEvent = state.vendorFilter !== "all" ? state.vendorFilter : "Nikah";
       const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("vendor", { id: "", name: "", type: "", event: defaultEvent, status: "pending", contact: "" }) });
       addBtn.append(icon("plus"), document.createTextNode("Tambah"));
-      topRow.append(ttl, addBtn);
-      card.appendChild(topRow);
+      c.appendChild(pageHead("Vendor", `${vendors.length} vendor • ${confCount} confirmed`, [addBtn]));
+
+      const card = div(CLS_CARD);
+      const ttl = div(CLS_CARD_TITLE);
+      const countText = state.vendorFilter === "all" ? `${vendors.length}` : `${filtered.length}/${vendors.length}`;
+      ttl.append(icon("building-store"), document.createTextNode(`Vendor (${countText})`));
+      card.appendChild(ttl);
 
       // Filter Acara (Prewedding, Nikah, Lamaran)
       const filters = div("flex gap-1.5 overflow-x-auto pb-1.5 mb-3");
@@ -1441,83 +1584,93 @@
         empty.innerHTML = `<i class="ti ti-building-store" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>${vendors.length === 0 ? "Belum ada vendor." : `Belum ada vendor untuk ${state.vendorFilter}.`}`;
         card.appendChild(empty);
       } else {
-        const tableWrap = div("overflow-x-auto");
-        const tbl = h("table", { class: "w-full border-collapse text-left" });
-        const thead = h("thead", {}, [
-          h("tr", { class: "border-b border-pb text-[11px] text-pm" }, [
-            h("th", { class: "py-2 pr-3 font-medium" }, ["Vendor"]),
-            h("th", { class: "py-2 px-2 font-medium hidden sm:table-cell" }, ["Acara"]),
-            h("th", { class: "py-2 px-2 font-medium hidden md:table-cell" }, ["Kategori"]),
-            h("th", { class: "py-2 px-2 font-medium" }, ["Status"]),
-            h("th", { class: "py-2 pl-2 text-right font-medium" }, ["Aksi"])
-          ])
-        ]);
-        const tbody = h("tbody");
+        // Individual vendor cards (grid 2 kolom di desktop), bukan
+        // tabel: nama besar, kategori & acara kecil, pill status,
+        // kontak, dan aksi edit/hapus yang sama seperti sebelumnya.
+        const grid = div("grid grid-cols-1 sm:grid-cols-2 gap-3 vendor-grid");
         filtered.forEach(v => {
           const ev = v.event || "Nikah";
-          const tr = h("tr", { class: "border-b border-pb/60 hover:bg-pl/30 transition-colors" });
-
-          const tdName = h("td", { class: "py-3 pr-3 align-middle" });
-          const nameEl = div("text-[14px] font-medium text-pd"); nameEl.textContent = v.name;
-          tdName.appendChild(nameEl);
-          const subMeta = div("flex flex-wrap items-center gap-1.5 mt-0.5 text-[12px] text-pm");
-          const evMobile = h("span", { class: "sm:hidden text-[11px] text-pm font-medium" }, [ev]);
-          subMeta.appendChild(evMobile);
-          if (v.type) {
-            const typeMob = h("span", { class: "md:hidden" }, [v.type]);
-            subMeta.appendChild(typeMob);
-          }
-          if (v.contact) {
-            const ct = h("span", { class: "inline-flex items-center gap-1" });
-            ct.append(icon("phone", { fontSize: "14px" }), document.createTextNode(v.contact));
-            subMeta.appendChild(ct);
-          }
-          if (subMeta.children.length > 0) tdName.appendChild(subMeta);
-
-          const tdEvent = h("td", { class: "py-3 px-2 align-middle hidden sm:table-cell whitespace-nowrap" }, [
-            h("span", { class: "text-[11px] text-pm font-medium" }, [ev])
-          ]);
-
-          const tdType = h("td", { class: "py-3 px-2 align-middle hidden md:table-cell text-[13px] text-pm" }, [v.type || "–"]);
-
-          const badge = h("span", { class: "inline-flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap" });
-          const badgeDot = h("span", { class: "w-1.5 h-1.5 rounded-full shrink-0" }); badgeDot.style.background = VSTATUS[v.status].color;
-          const badgeLbl = h("span", {}, [VSTATUS[v.status].label]); badgeLbl.style.color = VSTATUS[v.status].color;
-          badge.append(badgeDot, badgeLbl);
-          const tdStatus = h("td", { class: "py-3 px-2 align-middle whitespace-nowrap" }, [badge]);
-
-          const acts = div("flex justify-end gap-0.5");
+          const vcard = div("vendor-card rounded-[16px] border border-pb/50 bg-pl/30 p-4 flex flex-col gap-2");
+          const head = div("flex items-start gap-2");
+          const nameEl = div("flex-1 min-w-0 text-[16px] font-bold text-pd leading-snug break-words"); nameEl.textContent = v.name;
+          const acts = div("flex gap-0.5 shrink-0 -mr-2 -mt-2");
           const eb = iconBtn("pencil", `Edit vendor ${v.name}`, () => openModal("vendor", { ...v, event: ev }));
           const db = iconBtn("trash", `Hapus vendor ${v.name}`, () => deleteWithUndo({ getList: () => state.data.vendors, setList: v => state.data.vendors = v, id: v.id, label: `Vendor ${v.name}` }), "var(--pm)");
           acts.append(eb, db);
-          const tdActs = h("td", { class: "py-3 pl-2 align-middle whitespace-nowrap" }, [acts]);
+          head.append(nameEl, acts);
+          vcard.appendChild(head);
 
-          tr.append(tdName, tdEvent, tdType, tdStatus, tdActs);
-          tbody.appendChild(tr);
+          const meta = div("text-[12.5px] text-pm font-medium");
+          meta.textContent = [v.type, ev].filter(Boolean).join(" • ") || ev;
+          vcard.appendChild(meta);
+
+          const badge = statusPill(VSTATUS[v.status].label, VSTATUS[v.status].color, VSTATUS[v.status].bg);
+          const badgeRow = div("flex items-center gap-2");
+          badgeRow.appendChild(badge);
+          vcard.appendChild(badgeRow);
+
+          if (v.contact) {
+            const ct = div("flex items-center gap-1.5 text-[13px] text-pm font-medium mt-auto pt-1");
+            ct.append(icon("phone", { fontSize: "14px" }), document.createTextNode(v.contact));
+            vcard.appendChild(ct);
+          }
+          grid.appendChild(vcard);
         });
-        tbl.append(thead, tbody);
-        tableWrap.appendChild(tbl);
-        card.appendChild(tableWrap);
+        card.appendChild(grid);
       }
       c.appendChild(card);
     }
 
     // ── Budget ─────────────────────────────────────────────────
     function renderBudget(c) {
-      // Export button row
-      const expRow = div("flex justify-between items-center mb-3");
-      const expTitle = div("text-[12px] md:text-[13px] font-medium text-pd/80"); expTitle.textContent = "Anggaran Pernikahan";
-      const expBtn = h("button", { class: CLS_BTN_GHOST, "aria-label": "Export data ke XLSX", onclick: exportXlsx }); expBtn.append(icon("download"), document.createTextNode("Export"));
-      expRow.append(expTitle, expBtn);
-      c.appendChild(expRow);
+      // Aurora page head: big title, live total summary, Export pill.
+      const totE = totalOf("estimasi");
+      const totH = totalOf("harga");
+      const totD = totalOf("dibayar");
+      const expBtn = h("button", { class: CLS_BTN_PRIMARY, "aria-label": "Export data ke XLSX", onclick: exportXlsx }); expBtn.append(icon("download"), document.createTextNode("Export"));
+      c.appendChild(pageHead("Budget", `${fmtRp(totE)} • ${CATS.length} kategori`, [expBtn]));
 
-      // Cat tabs
-      const tabs = div("flex flex-wrap gap-2 mb-4");
+      // Summary card: payment donut + total estimasi besar + the three
+      // figures side by side. Percentages are computed from the data:
+      // pembayaran = dibayar / harga asli (fallback: / estimasi).
+      const payBase = totH > 0 ? totH : totE;
+      const payPct = payBase > 0 ? Math.round(totD / payBase * 100) : 0;
+      const sumCard = div(CLS_CARD + " budget-summary");
+      const sumTitle = div(CLS_CARD_TITLE);
+      sumTitle.append(icon("wallet"), document.createTextNode("Ringkasan Budget"));
+      sumCard.appendChild(sumTitle);
+      const sumRow = div("flex items-center gap-4 md:gap-5 flex-wrap");
+      sumRow.appendChild(donutEl(payPct, "Terbayar", 104, "budget-donut"));
+      const sumInfo = div("flex-1 min-w-[170px]");
+      const sumLbl = div("text-[12px] text-pm font-semibold");
+      sumLbl.textContent = "Total estimasi semua kategori";
+      const sumBig = div(CLS_FIG + " font-extrabold text-pd leading-tight whitespace-nowrap");
+      sumBig.style.fontSize = "clamp(24px, 6vw, 32px)";
+      sumBig.textContent = fmtRp(totE);
+      const sumNote = div("text-[12.5px] text-pm font-medium mt-1");
+      sumNote.textContent = totH > 0
+        ? `Terbayar ${payPct}% dari harga asli • Sisa ${fmtRp(Math.max(0, totH - totD))}`
+        : "Belum ada harga asli yang tercatat.";
+      sumInfo.append(sumLbl, sumBig, sumNote);
+      sumRow.appendChild(sumInfo);
+      sumCard.appendChild(sumRow);
+      const sumFigs = div("grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-pb/40");
+      [["Estimasi", totE, "var(--pd)"], ["Harga Asli", totH, "var(--pm)"], ["Dibayar", totD, "var(--green)"]].forEach(([l, v, color]) => {
+        const cell = div("min-w-0");
+        const lbl = div("text-[11px] text-pm font-semibold mb-1"); lbl.textContent = l;
+        const val = div(CLS_FIG + " sum-fig font-bold leading-none"); val.style.color = color; val.textContent = v > 0 ? fmtRp(v) : "–";
+        cell.append(lbl, val); sumFigs.appendChild(cell);
+      });
+      sumCard.appendChild(sumFigs);
+      c.appendChild(sumCard);
+
+      // Cat tabs: horizontal scroll, name + compact nominal per chip.
+      const tabs = div("flex gap-2 mb-4 overflow-x-auto pb-1 -mx-1 px-1");
       CATS.forEach(cat => {
         const e = catSum(cat, "estimasi");
         const isActiveCat = state.activeCat === cat;
         const btn = h("button", {
-          class: `cat-tab p-[8px_16px] min-h-[44px] rounded-full text-[13px] font-medium cursor-pointer border border-pb bg-pl text-pd truncate shrink-0 font-['Plus_Jakarta_Sans',sans-serif] transition-colors duration-200${isActiveCat ? " active" : ""}`,
+          class: `cat-tab p-[8px_16px] min-h-[44px] rounded-full text-[13px] font-medium cursor-pointer border border-pb bg-pl text-pd whitespace-nowrap shrink-0 font-['Plus_Jakarta_Sans',sans-serif] transition-colors duration-200${isActiveCat ? " active" : ""}`,
           "aria-label": `Buka kategori budget ${cat}`,
           onclick: () => { state.activeCat = cat; state.selectedBudgetIds = []; renderContent(); renderBulkActionBar(); }
         });
@@ -1527,15 +1680,20 @@
           btn.style.color = "var(--pk)";
           btn.style.boxShadow = "inset 0 0 0 1px rgba(220,75,118,0.2)";
         }
-        btn.textContent = cat + (e > 0 ? ` ${(e / 1000000).toFixed(1)}M` : "");
+        btn.appendChild(document.createTextNode(cat));
+        if (e > 0) {
+          const amt = h("span", { class: "opacity-70 font-semibold" }, [` • ${fmtCompact(e)}`]);
+          btn.appendChild(amt);
+        }
         tabs.appendChild(btn);
       });
       c.appendChild(tabs);
 
       // Items card
       const card = div(CLS_CARD);
-      const topRow = div("flex justify-between items-center mb-3");
-      const ttl = div(CLS_CARD_TITLE); ttl.style.marginBottom = "0"; ttl.append(icon("tag"), document.createTextNode(state.activeCat));
+      const topRow = div("flex justify-between items-center mb-2");
+      const ttl = div("flex items-center gap-2 font-['Plus_Jakarta_Sans',sans-serif] text-[20px] font-extrabold text-pd tracking-[-0.01em]");
+      ttl.append(icon("tag", { fontSize: "20px", color: "var(--pk)" }), document.createTextNode(state.activeCat));
       const addSubcatBtn = h("button", { class: CLS_BTN_GHOST, onclick: () => {
         openPromptModal({
           title: "Sub-Kategori Baru",
@@ -1553,26 +1711,35 @@
       addSubcatBtn.append(icon("folder-plus", { fontSize: "14px" }), document.createTextNode("Sub-Kategori"));
       topRow.append(ttl, addSubcatBtn); card.appendChild(topRow);
 
-      // 3-box summary for active category
+      // Category figures (aurora-pages-001): the old 3-box summary is
+      // gone — its fixed boxes wrapped "Rp 255.000.000" onto two lines
+      // at 390px. Now: label above, ONE big single-line total figure
+      // (clamp-scaled, nowrap), then the payment progress bar with its
+      // caption and the Lunas/Sisa pill.
       const catE = catSum(state.activeCat, "estimasi");
       const catHg = catSum(state.activeCat, "harga");
       const catDb = catSum(state.activeCat, "dibayar");
       const catSisa = catHg - catDb;
-      const boxes3 = div("grid grid-cols-3 gap-3 mb-4");
-      [["Estimasi", catE, "var(--pk)", "bg-pl/50"], ["Harga Asli", catHg, "var(--pm)", "bg-pl/50"], ["Dibayar", catDb, "var(--green)", "bg-green-bg/70"]].forEach(([l, v, color, bgClass]) => {
-        const box = div(`${bgClass} border border-pb/45 rounded-[12px] p-[12px_8px] text-center`);
-        const lbl = div("text-[11px] text-pd/70 mb-1.5 font-medium"); lbl.textContent = l;
-        const val = div(CLS_FIG + " leading-none text-[18px] md:text-[20px]"); val.style.color = color; val.textContent = v > 0 ? fmtRp(v) : "–";
-        box.append(lbl, val); boxes3.appendChild(box);
-      });
-      card.appendChild(boxes3);
+      const catFigLbl = div("text-[11.5px] text-pm font-semibold");
+      catFigLbl.textContent = "Total estimasi kategori";
+      const catFig = div(CLS_FIG + " cat-total-fig font-extrabold text-pd leading-tight whitespace-nowrap");
+      catFig.style.fontSize = "clamp(24px, 6vw, 30px)";
+      catFig.textContent = catE > 0 ? fmtRp(catE) : "–";
+      card.append(catFigLbl, catFig);
+      const catPayPct = catHg > 0 ? Math.round(catDb / catHg * 100) : 0;
+      const progWrap = div("mt-3 mb-2");
+      progWrap.appendChild(progBar(catPayPct, "var(--green)", "h-[8px]"));
+      card.appendChild(progWrap);
+      const capRow = div("flex items-center justify-between gap-2 mb-3 flex-wrap");
+      const cap = div("text-[12px] text-pm font-medium");
+      cap.textContent = catHg > 0 ? `Terbayar ${fmtRp(catDb)} dari ${fmtRp(catHg)} • ${catPayPct}%` : "Belum ada harga asli di kategori ini.";
+      capRow.appendChild(cap);
       if (catHg > 0) {
-        const sisaRow = div("flex justify-end mb-3 -mt-1.5");
-        const sisaPill = div("text-[11px] font-medium");
-        sisaPill.style.color = catSisa <= 0 ? "var(--green)" : "var(--orange)";
-        sisaPill.textContent = catSisa <= 0 ? "✓ Lunas" : `Sisa ${fmtRp(catSisa)}`;
-        sisaRow.appendChild(sisaPill); card.appendChild(sisaRow);
+        capRow.appendChild(catSisa <= 0
+          ? statusPill("✓ Lunas", "var(--green)", "var(--green-bg)")
+          : statusPill(`Sisa ${fmtRp(catSisa)}`, "var(--orange)", "var(--orange-bg)"));
       }
+      card.appendChild(capRow);
       const divider = div("h-[0.5px] bg-pb mb-3");
       card.appendChild(divider);
 
@@ -1683,10 +1850,7 @@
 
           if (isCollapsed) return; // skip rendering items if collapsed
 
-          const scroll = div("overflow-x-auto");
-          const hdr = div("budget-grid budget-head text-xs text-pm font-medium pb-3 border-b border-pb");
-          ["", "Item", "Estimasi", "Harga Asli", "Dibayar", ""].forEach((txt, i) => { const s = document.createElement("span"); s.textContent = txt; if (i > 1 && i < 5) s.style.textAlign = "right"; hdr.appendChild(s); });
-          scroll.appendChild(hdr);
+          const list = div("budget-items");
 
           scItems.forEach(item => {
             const isSelected = (state.selectedBudgetIds || []).includes(item.id);
@@ -1703,42 +1867,51 @@
               renderBulkActionBar();
             });
 
-            const row = div("budget-grid py-3 border-b border-pb");
-            const nameCol = div("budget-name flex flex-col gap-0.5");
+            // Clean row (aurora-pages-001): name + estimasi figure on
+            // the first line; status pill, vendor option and the
+            // harga/dibayar pair as one quiet meta line underneath.
+            // The old inline price inputs are gone from the main view:
+            // editing the three figures happens in the budget_options
+            // modal, whose vendor-option fields carry estimasi /
+            // harga / dibayar and save them back onto the item. The
+            // name, the figure and the pencil all open that modal.
+            const row = div("budget-item flex gap-1.5 py-3 border-b border-pb/50 items-start");
+            const main = div("flex-1 min-w-0");
 
-            const nameRow = div("flex items-center gap-1.5 cursor-pointer", [], { role: "button", tabindex: "0", "aria-label": `Kelola item ${item.name}` });
+            const nameRow = div("flex items-baseline gap-2 cursor-pointer", [], { role: "button", tabindex: "0", "aria-label": `Kelola item ${item.name}` });
             nameRow.addEventListener("click", () => openModal("budget_options", { item, cat: state.activeCat }));
             nameRow.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal("budget_options", { item, cat: state.activeCat }); } });
-
-            const name = div("text-[14px] md:text-[15px] text-pd font-medium break-words"); name.textContent = item.name;
-            nameRow.appendChild(name);
-
-            const chevronIcon = icon("chevron-right", { fontSize: "14px", color: "var(--pm)" });
-            chevronIcon.className = "ti ti-chevron-right shrink-0";
-            nameRow.appendChild(chevronIcon);
-
+            const name = div("flex-1 min-w-0 text-[14.5px] text-pd font-semibold break-words"); name.textContent = item.name;
+            const estFig = div(CLS_FIG + " text-[15px] font-bold whitespace-nowrap shrink-0");
+            estFig.textContent = Number(item.estimasi) ? fmtRp(Number(item.estimasi)) : "–";
+            nameRow.append(name, estFig);
             if (item.link) {
-              const lk = h("a", { href: item.link, target: "_blank", class: "inline-flex items-center text-pm no-underline shrink-0" });
+              const lk = h("a", { href: item.link, target: "_blank", class: "inline-flex items-center text-pm no-underline shrink-0 self-center" });
               lk.appendChild(icon("shopping-cart", { fontSize: "14px" }));
               lk.addEventListener("click", e => e.stopPropagation());
               nameRow.appendChild(lk);
             }
-            nameCol.appendChild(nameRow);
+            main.appendChild(nameRow);
 
-            // Check if item has actual custom vendor options
+            // Vendor options keep their exact behavior: a select when
+            // there are several, a quiet label for one custom vendor.
             const optionsList = item.options || [];
             const hasMultipleOptions = optionsList.length > 1;
             const activeOpt = optionsList.find(o => o.id === item.activeOptionId) || optionsList[0];
             const isDefaultName = name => !name || name === "Vendor Utama" || /^Vendor Baru \d+$/.test(name);
             const hasSingleCustomVendor = optionsList.length === 1 && activeOpt && !isDefaultName(activeOpt.name);
 
-            const metaRow = div("flex items-center gap-1.5 flex-wrap mt-0.5");
+            const metaRow = div("flex items-center gap-1.5 flex-wrap mt-1.5");
+            const hg = Number(item.harga) || 0, db = Number(item.dibayar) || 0;
+            if (hg > 0 && db >= hg) metaRow.appendChild(statusPill("✓ Lunas", "var(--green)", "var(--green-bg)"));
+            else if (hg > 0 && db > 0) metaRow.appendChild(statusPill(`DP • Sisa ${fmtRp(hg - db)}`, "var(--orange)", "var(--orange-bg)"));
+            else if (hg > 0) metaRow.appendChild(statusPill("Belum dibayar", "var(--orange)", "var(--orange-bg)"));
+            else metaRow.appendChild(statusPill("Belum ada harga", "var(--pm)", "var(--pl)"));
 
             if (hasMultipleOptions) {
               const sel = h("select");
               sel.className = "max-w-[110px] truncate text-[11px] p-[2px_16px_2px_4px] border border-pb/60 rounded bg-surface text-pm font-['Plus_Jakarta_Sans',sans-serif] appearance-none bg-no-repeat bg-[right_6px_center] cursor-pointer xs:max-w-[220px] xs:text-[11px] xs:p-[2px_18px_2px_6px]";
               sel.style.backgroundImage = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M1 1l3 3 3-3' stroke='%23c4849a' stroke-width='1' fill='none' stroke-linecap='round'/%3E%3C/svg%3E\")";
-
               optionsList.forEach(opt => {
                 const o = document.createElement("option");
                 o.value = opt.id;
@@ -1746,7 +1919,6 @@
                 if (item.activeOptionId === opt.id) o.selected = true;
                 sel.appendChild(o);
               });
-
               sel.addEventListener("change", e => {
                 const optId = e.target.value;
                 const selectedOpt = item.options.find(o => o.id === optId);
@@ -1766,107 +1938,43 @@
               metaRow.appendChild(vLabel);
             }
 
-            const showSisa = Number(item.harga) > 0 && Number(item.dibayar) > 0;
-            if ((hasMultipleOptions || hasSingleCustomVendor) && showSisa) {
-              const dot = h("span", { class: "text-[11px] text-pb" });
-              dot.textContent = "•";
-              metaRow.appendChild(dot);
-            }
+            const pairTxt = h("span", { class: "text-[11.5px] text-pm font-medium" });
+            pairTxt.textContent = `Harga ${hg ? fmtRp(hg) : "–"} • Dibayar ${db ? fmtRp(db) : "–"}`;
+            metaRow.appendChild(pairTxt);
+            main.appendChild(metaRow);
 
-            if (showSisa) {
-              const sisa = (Number(item.harga) || 0) - (Number(item.dibayar) || 0);
-              const sPill = h("span", { class: "text-[11px] font-medium" });
-              sPill.style.color = sisa > 0 ? "var(--orange)" : "var(--green)";
-              sPill.textContent = sisa > 0 ? `Sisa: ${fmtRp(sisa)}` : "✓ Lunas";
-              metaRow.appendChild(sPill);
-            }
-
-            if (metaRow.children.length > 0) {
-              nameCol.appendChild(metaRow);
-            }
-
-            ["estimasi", "harga", "dibayar"].forEach(f => {
-              const fieldLbl = { estimasi: "Estimasi", harga: "Harga asli", dibayar: "Dibayar" }[f];
-              const val = item[f] ? Number(item[f]) : 0;
-              const colorMap = { estimasi: "var(--pd)", harga: "var(--pm)", dibayar: "var(--green)" };
-
-              const display = h("button", {
-                class: "text-sm font-medium tabular-nums text-right cursor-pointer px-2 rounded-lg block w-full min-h-[44px] border border-pb hover:bg-pl",
-                "aria-label": `Edit ${fieldLbl} ${item.name}`
-              });
-              display.style.color = colorMap[f];
-              display.textContent = val ? Number(val).toLocaleString("id-ID") : "–";
-              if (f === "dibayar" && Number(item.harga) > 0 && Number(item.dibayar) >= Number(item.harga)) {
-                display.style.background = "var(--green-bg)";
-              }
-
-              display.addEventListener("click", () => {
-                const inp = h("input", { type: "text", inputmode: "numeric", class: "text-right text-sm p-[6px_8px] w-full min-h-[44px] bg-surface border border-pk rounded-lg", "aria-label": fieldLbl, value: val ? Number(val).toLocaleString("id-ID") : "", placeholder: "0" });
-                wrap.replaceChild(inp, display);
-                bindThousandsInput(inp);
-                inp.focus();
-                inp.select();
-
-                const commit = () => {
-                  const newVal = Number(digitsOnly(inp.value)) || 0;
-                  item[f] = newVal;
-                  if (item.options && item.options.length > 0) {
-                    const activeOpt = item.options.find(o => o.id === item.activeOptionId);
-                    if (activeOpt) activeOpt[f] = newVal;
-                  }
-                  scheduleSave();
-                  renderContent();
-                };
-                inp.addEventListener("blur", commit);
-                inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } });
-              });
-
-              const wrap = div("budget-price", [
-                h("span", { class: "budget-price-label" }, [fieldLbl]),
-                display
-              ]);
-              row.appendChild(wrap);
-            });
-
+            const acts = div("flex gap-0.5 shrink-0 -mt-1");
+            const eb = iconBtn("pencil", `Edit item ${item.name}`, () => openModal("budget_options", { item, cat: state.activeCat }));
             const del = h("button", { onclick: () => deleteWithUndo({ getList: () => state.data.budget[state.activeCat] || [], setList: v => state.data.budget[state.activeCat] = v, id: item.id, label: `Item ${item.name}` }) });
             del.className = CLS_ICON_BTN + " budget-delete";
             del.setAttribute("aria-label", `Hapus item ${item.name}`);
             del.title = `Hapus item ${item.name}`;
             del.appendChild(icon("trash", { fontSize: "18px", color: "var(--pm)" }));
-            row.prepend(nameCol);
-            row.prepend(chk);
-            row.appendChild(del);
-            scroll.appendChild(row);
+            acts.append(eb, del);
 
-            const sisa = (Number(item.harga) || 0) - (Number(item.dibayar) || 0);
-            if (Number(item.harga) > 0 && Number(item.dibayar) > 0) {
-              const sl2 = div("text-sm text-right pt-[3px] font-medium xs:hidden");
-              sl2.style.color = sisa > 0 ? "var(--orange)" : "var(--green)";
-              sl2.textContent = sisa > 0 ? `Sisa: ${fmtRp(sisa)}` : "✓ Lunas";
-              sl2.style.minWidth = "340px";
-              scroll.appendChild(sl2);
-            }
+            row.append(chk, main, acts);
+            list.appendChild(row);
           });
 
-          card.appendChild(scroll);
+          card.appendChild(list);
         }); // end subcats.forEach
 
-        // Grand Total for category
-        const scroll2 = div("overflow-x-auto");
-        const tot = div("grid grid-cols-[2.2fr_1fr_1fr_1fr_28px] gap-1.5 pt-2.5 text-[13px] font-medium min-w-[560px] xs:flex xs:flex-col xs:gap-0 xs:min-w-0 xs:p-3 xs:bg-pl xs:rounded-[12px]");
-        const tl = h("span", { class: "text-pd xs:border-b xs:border-pd/10 xs:pb-1.5 xs:mb-1" }); tl.textContent = "Total";
-        ["estimasi", "harga", "dibayar"].forEach((f, i) => {
-          const s = h("span", { class: "text-right tabular-nums xs:flex xs:justify-between xs:text-right xs:py-1" });
-          s.textContent = fmtRp(catSum(state.activeCat, f));
-          s.style.color = ["var(--pk)", "var(--pm)", "var(--green)"][i];
-          const labelName = ["Estimasi", "Harga_Asli", "Dibayar"][i];
-          s.className += ` xs:before:content-['${labelName}'] xs:before:font-medium xs:before:text-pm xs:before:text-[11px]`;
-          tot.appendChild(s);
+        // Grand total for the category as dotted-leader ledger rows:
+        // label left, figure right-aligned, always a single line.
+        const tot = div("budget-total mt-3 pt-3 border-t border-pb/50");
+        const totTitle = div("text-[12px] text-pm font-semibold mb-1"); totTitle.textContent = `Total ${state.activeCat}`;
+        tot.appendChild(totTitle);
+        [["Estimasi", "estimasi", "var(--pd)"], ["Harga Asli", "harga", "var(--pm)"], ["Dibayar", "dibayar", "var(--green)"]].forEach(([label, f, color]) => {
+          const row = div("flex items-baseline gap-3 py-1.5");
+          const l = h("span", { class: "text-[13px] text-pm font-medium whitespace-nowrap" }, [label]);
+          const dots = div("flex-1 border-b border-dotted border-pb/70");
+          const v = h("span", { class: CLS_FIG + " text-[14px] font-bold whitespace-nowrap" });
+          v.style.color = color;
+          v.textContent = fmtRp(catSum(state.activeCat, f));
+          row.append(l, dots, v);
+          tot.appendChild(row);
         });
-        tot.prepend(tl);
-        const dummy = h("span", { class: "xs:hidden" }); tot.appendChild(dummy);
-        scroll2.appendChild(tot);
-        card.appendChild(scroll2);
+        card.appendChild(tot);
       }
 
       // Add item
@@ -1932,6 +2040,11 @@
       const selisihE = totalD - totalE;
       const selisihH = totalD - totalH;
 
+      // Aurora page head: Tambah lives here, next to the title.
+      const headAddBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("dana", { id: "", nama: "", jumlah: "", keterangan: "" }) });
+      headAddBtn.append(icon("plus"), document.createTextNode("Tambah"));
+      c.appendChild(pageHead("Dana", `${fmtRp(totalD)} terkumpul • ${dana.length} sumber`, [headAddBtn]));
+
       // Header summary
       const sumCard = div(CLS_CARD);
       const sumTitle = div("text-[13px] text-pm mb-3 font-medium"); sumTitle.textContent = "Ringkasan Keuangan";
@@ -1981,28 +2094,20 @@
       }
       c.appendChild(sumCard);
 
-      // Uang list card
+      // Uang list card: clean rows (nama sumber, catatan kecil,
+      // nominal rata kanan aksen hijau, aksi edit/hapus).
       const listCard = div(CLS_CARD);
-      const topRow = div("flex justify-between items-center mb-3");
-      const ttl = div(CLS_CARD_TITLE); ttl.style.marginBottom = "0";
+      const ttl = div(CLS_CARD_TITLE);
       ttl.innerHTML = `<i class="ti ti-coins"></i> Sumber Dana (${dana.length})`;
-      const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("dana", { id: "", nama: "", jumlah: "", keterangan: "" }) });
-      addBtn.append(icon("plus"), document.createTextNode("Tambah"));
-      topRow.append(ttl, addBtn);
-      listCard.appendChild(topRow);
+      listCard.appendChild(ttl);
 
       if (!dana.length) {
         const empty = div("text-center p-8 text-pm text-[14px]");
         empty.innerHTML = `<i class="ti ti-coins" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>Belum ada dana. Tambahkan sumber uang kamu.`;
         listCard.appendChild(empty);
       } else {
-        // Header
-        const hdr = div("grid grid-cols-[1fr_auto_auto] gap-2 text-[13px] text-pm font-medium pb-1.5 border-b border-pb");
-        ["Sumber", "Jumlah", ""].forEach(t => { const s = document.createElement("span"); s.textContent = t; hdr.appendChild(s); });
-        listCard.appendChild(hdr);
-
         dana.forEach((item, idx) => {
-          const row = div("grid grid-cols-[1fr_auto_auto] gap-2 items-center py-3 border-b border-pb");
+          const row = div("grid grid-cols-[1fr_auto_auto] gap-2 items-center py-3.5 border-b border-pb/50");
           const nameCol = div("");
           const nm = div("text-[15px] font-medium text-pd"); nm.textContent = item.nama;
           nameCol.appendChild(nm);
@@ -2062,15 +2167,21 @@
         ? items
         : items.filter(i => (i.category || "Lainnya") === state.inspirasiFilter);
 
+      // Aurora page head: Tambah di sini; kartu di bawah memegang
+      // judul + toggle Galeri/Tabel saja.
+      const defaultCat = state.inspirasiFilter !== "all" ? state.inspirasiFilter : INSPIRASI_CATS[0];
+      const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("inspirasi", { id: "", title: "", category: defaultCat, imageUrl: "", sourceUrl: "", notes: "" }) });
+      addBtn.append(icon("plus"), document.createTextNode("Tambah"));
+      c.appendChild(pageHead("Inspirasi", `${items.length} gambar inspirasi`, [addBtn]));
+
       const card = div(CLS_CARD);
       const topRow = div("flex flex-wrap justify-between items-center gap-2 mb-3");
       const ttl = div(CLS_CARD_TITLE); ttl.style.marginBottom = "0";
       const cntTxt = state.inspirasiFilter === "all" ? `${items.length}` : `${filtered.length}/${items.length}`;
-      ttl.append(icon("photo"), document.createTextNode(`Tabel Gambar Inspirasi (${cntTxt})`));
+      ttl.append(icon("photo"), document.createTextNode(`Gambar Inspirasi (${cntTxt})`));
 
-      const topActions = div("flex items-center gap-2");
-      const viewToggle = div("inline-flex rounded-[10px] border border-pb overflow-hidden bg-pl/50");
-      [["table", "table", "Tabel"], ["grid", "layout-grid", "Galeri"]].forEach(([mode, ic, lbl]) => {
+      const viewToggle = div("inline-flex rounded-full border border-pb overflow-hidden bg-pl/50");
+      [["grid", "layout-grid", "Galeri"], ["table", "table", "Tabel"]].forEach(([mode, ic, lbl]) => {
         const active = state.inspirasiView === mode;
         const b = h("button", {
           class: `inline-flex items-center gap-1 px-3 min-h-[40px] text-[12px] font-medium border-none cursor-pointer transition-colors ${active ? "bg-pk text-on-accent" : "bg-transparent text-pm hover:text-pd"}`,
@@ -2080,11 +2191,7 @@
         viewToggle.appendChild(b);
       });
 
-      const defaultCat = state.inspirasiFilter !== "all" ? state.inspirasiFilter : INSPIRASI_CATS[0];
-      const addBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("inspirasi", { id: "", title: "", category: defaultCat, imageUrl: "", sourceUrl: "", notes: "" }) });
-      addBtn.append(icon("plus"), document.createTextNode("Tambah"));
-      topActions.append(viewToggle, addBtn);
-      topRow.append(ttl, topActions);
+      topRow.append(ttl, viewToggle);
       card.appendChild(topRow);
 
       // Category filter pills
@@ -2107,32 +2214,40 @@
         empty.innerHTML = `<i class="ti ti-photo" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>${items.length === 0 ? "Belum ada gambar inspirasi. Tambahkan referensi dekorasi, baju, atau prewedding di atas." : `Belum ada inspirasi untuk kategori ${state.inspirasiFilter}.`}`;
         card.appendChild(empty);
       } else if (state.inspirasiView === "grid") {
-        const grid = div("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5");
+        // Tile grid (aurora-pages-001): 2 kolom di mobile, ubin rasio
+        // 4:5 radius 20, pill kategori kaca melayang di atas gambar.
+        // Klik gambar tetap membuka preview, aksi tetap lengkap.
+        const grid = div("grid grid-cols-2 md:grid-cols-3 gap-3 insp-grid");
         filtered.forEach(item => {
-          const tile = div("rounded-[12px] border border-pb bg-pl/30 overflow-hidden flex flex-col");
-          const media = makeThumbEl(item, "w-full h-48 rounded-none border-0 border-b border-pb");
-          const body = div("p-3 flex-1 flex flex-col gap-1.5");
-          const catPill = h("span", { class: "self-start text-[11px] font-medium text-pm" }, [item.category || "Lainnya"]);
-          const titleEl = div("text-[14px] font-medium text-pd leading-snug"); titleEl.textContent = item.title;
-          body.append(catPill, titleEl);
+          const tile = div("insp-tile rounded-[20px] border border-pb/50 bg-pl/30 overflow-hidden flex flex-col");
+          const mediaWrap = div("relative w-full aspect-[4/5] shrink-0");
+          const media = makeThumbEl(item, "absolute inset-0 w-full h-full rounded-none border-0");
+          mediaWrap.appendChild(media);
+          const catPill = h("span", { class: "glass-chip absolute top-2 left-2 z-10" }, [item.category || "Lainnya"]);
+          mediaWrap.appendChild(catPill);
+          tile.appendChild(mediaWrap);
+          const body = div("p-3 flex-1 flex flex-col gap-1");
+          const titleEl = div("text-[13.5px] font-semibold text-pd leading-snug break-words"); titleEl.textContent = item.title;
+          body.appendChild(titleEl);
           if (item.notes) {
             const nt = div("text-[12px] text-pm line-clamp-2"); nt.textContent = item.notes;
             body.appendChild(nt);
           }
-          const foot = div("flex items-center justify-between pt-2 mt-auto border-t border-pb/50");
+          const foot = div("flex items-center justify-between pt-1.5 mt-auto");
           const srcWrap = div("min-w-0");
           if (item.sourceUrl) {
             const lk = h("a", { href: item.sourceUrl, target: "_blank", rel: "noopener noreferrer", class: "inline-flex items-center gap-1 text-[12px] text-pk font-medium hover:underline" }, [icon("external-link", { fontSize: "13px" }), "Sumber"]);
             srcWrap.appendChild(lk);
           }
-          const acts = div("flex gap-0.5");
+          const acts = div("flex gap-0.5 -mr-2 -mb-1");
           acts.append(
+            iconBtn("eye", `Lihat gambar ${item.title}`, () => openModal("image_preview", { ...item })),
             iconBtn("pencil", `Edit inspirasi ${item.title}`, () => openModal("inspirasi", { ...item })),
             iconBtn("trash", `Hapus inspirasi ${item.title}`, () => deleteWithUndo({ getList: () => state.data.inspirasi, setList: v => state.data.inspirasi = v, id: item.id, label: `Inspirasi ${item.title}` }), "var(--pm)")
           );
           foot.append(srcWrap, acts);
           body.appendChild(foot);
-          tile.append(media, body);
+          tile.appendChild(body);
           grid.appendChild(tile);
         });
         card.appendChild(grid);
@@ -2228,6 +2343,8 @@
       }
       const pal = state.data.palette;
 
+      c.appendChild(pageHead("Palette", `${pal.colors.length} warna • tema ${pal.name || "kustom"}`));
+
       // 1. Active Wedding Color Palette Card
       const card = div(CLS_CARD);
       const topRow = div("flex flex-wrap justify-between items-center gap-2 mb-3");
@@ -2278,11 +2395,14 @@
         });
         card.appendChild(strip);
 
-        // Detailed swatches grid
+        // Detailed swatches grid: big color cards. The active web
+        // color carries an accent ring + label; every other color
+        // gets a clear accent pill "Jadikan warna web" (same handler
+        // and aria-label as the old brush icon button).
         const grid = div("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3");
         pal.colors.forEach(col => {
-          const swCard = div("rounded-[12px] border border-pb bg-pl/35 overflow-hidden flex flex-col");
-          const swatchTop = div("h-20 relative flex items-end justify-between p-3");
+          const swCard = div("swatch-card rounded-[16px] border border-pb bg-pl/35 overflow-hidden flex flex-col");
+          const swatchTop = div("h-24 relative flex items-end justify-between p-3");
           swatchTop.style.background = col.hex;
           const light = isLightHex(col.hex);
           const hexBtn = h("button", {
@@ -2295,25 +2415,38 @@
           swatchTop.appendChild(hexBtn);
 
           const isWebColor = (pal.themeHex || "").toLowerCase() === (col.hex || "").toLowerCase();
-          if (isWebColor) swCard.style.borderColor = "var(--pk)";
-          const swBody = div("p-3 flex items-center justify-between gap-2");
+          if (isWebColor) {
+            swCard.style.borderColor = "var(--pk)";
+            swCard.style.boxShadow = "0 0 0 2px var(--pk)";
+          }
+          const swBody = div("p-3.5 flex flex-col gap-2.5");
           const swInfo = div("min-w-0");
-          const swName = div("text-[14px] font-medium text-pd truncate"); swName.textContent = col.name;
+          const swName = div("text-[15px] font-bold text-pd truncate"); swName.textContent = col.name;
           const swRole = div("text-[12px] text-pm truncate mt-0.5"); swRole.textContent = col.role || "Aksen Pernikahan";
           swInfo.append(swName, swRole);
-          if (isWebColor) {
-            const activeLbl = div("text-[11px] text-pk font-medium mt-1");
-            activeLbl.textContent = "Warna web saat ini";
-            swInfo.appendChild(activeLbl);
-          }
+          swBody.appendChild(swInfo);
 
-          const acts = div("flex gap-0.5 shrink-0");
-          acts.append(
-            iconBtn("brush", `Jadikan ${col.name} sebagai warna web`, () => { pal.themeHex = col.hex; applyAccent(); scheduleSave(); renderContent(); }, "var(--pm)"),
+          const actRow = div("flex items-center gap-1");
+          if (isWebColor) {
+            const activeLbl = div("inline-flex items-center gap-1.5 text-[12px] text-pk font-bold");
+            activeLbl.append(icon("check", { fontSize: "14px", color: "var(--pk)" }), document.createTextNode("Warna web saat ini"));
+            actRow.appendChild(activeLbl);
+          } else {
+            const webBtn = h("button", {
+              class: "inline-flex items-center gap-1.5 rounded-full px-3.5 min-h-[38px] text-[12px] font-bold border-none cursor-pointer bg-pk text-on-accent transition-colors duration-200",
+              "aria-label": `Jadikan ${col.name} sebagai warna web`,
+              onclick: () => { pal.themeHex = col.hex; applyAccent(); scheduleSave(); renderContent(); }
+            });
+            webBtn.append(icon("brush", { fontSize: "14px" }), document.createTextNode("Jadikan warna web"));
+            actRow.appendChild(webBtn);
+          }
+          const spacer = div("flex-1");
+          actRow.appendChild(spacer);
+          actRow.append(
             iconBtn("pencil", `Edit warna ${col.name}`, () => openModal("palette_color", { ...col })),
             iconBtn("trash", `Hapus warna ${col.name}`, () => deleteWithUndo({ getList: () => state.data.palette.colors, setList: v => state.data.palette.colors = v, id: col.id, label: `Warna ${col.name}` }), "var(--pm)")
           );
-          swBody.append(swInfo, acts);
+          swBody.appendChild(actRow);
           swCard.append(swatchTop, swBody);
           grid.appendChild(swCard);
         });
@@ -2371,13 +2504,24 @@
       presetTtl.append(icon("layout-grid"), document.createTextNode("Inspirasi Preset Color Palette"));
       presetCard.appendChild(presetTtl);
 
-      const pGrid = div("grid grid-cols-1 md:grid-cols-2 gap-3");
+      const pGrid = div("grid grid-cols-1 md:grid-cols-2 gap-3.5");
       PALETTE_PRESETS.forEach(preset => {
-        const box = div("rounded-[12px] border border-pb bg-pl/30 p-3.5 flex flex-col gap-3");
-        const hdr = div("flex items-center justify-between gap-2");
-        const nm = div("text-[14px] font-medium text-pd"); nm.textContent = preset.name;
+        // Preset card: wide color bar on top, name + hex list below,
+        // one clear accent pill to apply (same confirm flow as before).
+        const box = div("preset-card rounded-[18px] border border-pb/50 bg-pl/30 overflow-hidden flex flex-col");
+        const miniStrip = div("flex h-12 shrink-0");
+        preset.colors.forEach(col => {
+          const s = div("flex-1");
+          s.style.background = col.hex;
+          s.title = `${col.name} (${col.hex})`;
+          miniStrip.appendChild(s);
+        });
+        const body = div("p-4 flex flex-col gap-2 flex-1");
+        const nm = div("text-[15px] font-bold text-pd"); nm.textContent = preset.name;
+        const tags = div("text-[11.5px] text-pm font-medium leading-relaxed");
+        tags.textContent = preset.colors.map(x => `${x.name} ${x.hex}`).join(" • ");
         const useBtn = h("button", {
-          class: CLS_BTN_GHOST + " min-h-[36px] py-1.5 px-3 text-[12px]",
+          class: CLS_BTN_PRIMARY + " mt-auto min-h-[40px] py-2 px-4 text-[12.5px] w-full",
           onclick: () => {
             openConfirmModal({
               title: "Gunakan Preset Palet",
@@ -2395,21 +2539,9 @@
               }
             });
           }
-        }, ["Gunakan"]);
-        hdr.append(nm, useBtn);
-
-        const miniStrip = div("flex rounded-[12px] overflow-hidden h-9 border border-pb/50");
-        preset.colors.forEach(col => {
-          const s = div("flex-1");
-          s.style.background = col.hex;
-          s.title = `${col.name} (${col.hex})`;
-          miniStrip.appendChild(s);
-        });
-
-        const tags = div("text-[11px] text-pm");
-        tags.textContent = preset.colors.map(x => x.name).join(" • ");
-
-        box.append(hdr, miniStrip, tags);
+        }, ["Gunakan Preset"]);
+        body.append(nm, tags, useBtn);
+        box.append(miniStrip, body);
         pGrid.appendChild(box);
       });
       presetCard.appendChild(pGrid);

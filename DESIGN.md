@@ -21,6 +21,7 @@ Direction set by the Aurora Glass build (aurora-001, 2026-12-08): a total visual
 - Radii grow up: cards 22, hero 26, header 24, sheet 24, inputs 14, buttons and chips are pills. Spacing stays on the 4px scale.
 - Motion: named transitions only (colors, opacity, transform), one easing curve `cubic-bezier(0.22, 1, 0.36, 1)`, 150-200ms. The only loops are the sync spinner while a save is in flight and the countdown's single 1-second tick, which writes textContent of the hero cells only when they are on screen and the value changed.
 - What did NOT change: sync v2 and Code.gs, all render/data logic, filters, modals, export, undo deletes, the modal input package, the theme system, and the dashboard-spread shell on desktop.
+- Inner pages restructured (aurora-pages-001, 2026-12-08): the aurora-001 pass had only re-skinned them; now every inner page is composed in the Aurora language. Each opens with a `pageHead` (Jakarta-800 title, one live summary line from the data, the primary action as an accent pill). Checklist progress is one combined CSS donut in a summary card, its rows keep 26px accent check circles. Budget is a payment donut + big single-line figures up top, horizontal category chips with compact nominals, clean item rows (status pill + meta line) whose three figures are edited in the existing budget-options modal, and dotted-leader category totals; the old 3-box category summary that wrapped "Rp 255.000.000" at 390px is gone. Tamu stats are one glass strip with hairline dividers and its rows carry side-tinted initial avatars. Timeline is a rail of milestone blocks with a display-only derived status. Vendor is a card grid, not a table (vendors have no price in the data model, so contact is the prominent row). Inspirasi's main view is the 4:5 tile grid with a glass-chip category label; the table survives as the list mode. Palette colors are big cards with an accent ring on the active web color and a labeled "Jadikan warna web" pill on the rest. Markup and CSS only: every handler, filter, modal, and data flow is the one from before.
 
 ## Decision log (one line each, R-31)
 
@@ -67,6 +68,10 @@ Direction set by the Aurora Glass build (aurora-001, 2026-12-08): a total visual
 | One 1s interval that only writes changed countdown text | Seconds must tick like the prototype, but a re-render per second would tax the whole page; three textContent writes are nearly free |
 | Cormorant and DM Sans retired; Plus Jakarta Sans everywhere | The Aurora voice is one grotesk at several weights; keeping a serif for names would anchor the redesign to the old identity |
 | Footer quote rides a glass pill | It was the one muted text sitting directly on the mesh, the single spot the contrast model cannot cover |
+| Inner pages restructured to the Aurora composition (aurora-pages-001) | The owner was right that aurora-001 only re-skinned them; a shared page head, summary donuts, and per-page compositions bring the structure, not just the surface, into the chosen direction |
+| Budget item figures edited in the modal, not inline inputs | The prototype's item rows are clean (name, status, one figure); the three figures keep a full editor in the budget-options modal instead of three boxed inputs per row |
+| Inspirasi tile grid is the main view, table demoted to a list mode | The prototype sells inspiration as imagery; the table stays because it is the better bulk-editing surface, one tap away |
+| Timeline status derived from the month label, never stored | The data has no status field and inventing one would change the model; a parser over the free-text label gives the display its Selesai/Berikutnya/Terjadwal without touching saved data |
 
 ## Sync design (summary, details in Code.gs header)
 
