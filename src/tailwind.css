@@ -77,12 +77,19 @@
 
   html {
     min-width: 0;
+    min-height: 100%;
+    min-height: 100dvh;
     background: var(--bg);
     accent-color: var(--pk);
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply text-pd text-sm font-['Plus_Jakarta_Sans',sans-serif] antialiased;
+    @apply text-pd text-sm antialiased;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100%;
+    min-height: 100dvh;
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
     /* Mobile safety net (concept-c-001): no horizontal scroll, ever.
@@ -123,9 +130,14 @@
 #mesh {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100lvh;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
   background:
     radial-gradient(480px 480px at 10% 6%, rgb(var(--pk-rgb) / 0.26), transparent 70%),
     radial-gradient(520px 520px at 90% 20%, rgb(var(--accent-end-rgb) / 0.24), transparent 70%),
@@ -201,6 +213,9 @@ html[data-theme="dark"] #mesh {
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   backdrop-filter: blur(14px) saturate(150%);
   box-shadow: var(--card-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateZ(0);
 }
 
 .topbar-brand {
@@ -274,7 +289,20 @@ html[data-theme="dark"] #mesh {
   transition: background-color .15s cubic-bezier(0.22, 1, 0.36, 1), color .15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.topbar-pill i {
+.ti {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.topbar-pill i, .topbar-pill .ti {
   font-size: 16px;
 }
 
@@ -371,7 +399,7 @@ html[data-theme="dark"] #mesh {
 }
 
 .wedding-title {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: clamp(38px, 6.4vw, 58px);
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -484,6 +512,9 @@ html[data-theme="dark"] #mesh {
   -webkit-backdrop-filter: blur(16px) saturate(150%);
   backdrop-filter: blur(16px) saturate(150%);
   box-shadow: var(--bulk-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateZ(0);
 }
 
 .nav-tab {
@@ -500,7 +531,7 @@ html[data-theme="dark"] #mesh {
   transition: background-color .15s cubic-bezier(0.22, 1, 0.36, 1), color .15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nav-tab i {
+.nav-tab i, .nav-tab .ti {
   font-size: 19px;
 }
 
@@ -564,6 +595,7 @@ html[data-theme="dark"] #mesh {
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   backdrop-filter: blur(14px) saturate(150%);
   box-shadow: var(--card-shadow);
+  contain: layout style;
 }
 
 .planner-card .ti {
@@ -754,5 +786,23 @@ html[data-theme="dark"] #mesh {
 
   #mesh {
     opacity: 0.35;
+  }
+}
+
+@media (max-width: 768px) {
+  .planner-card {
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(140%);
+  }
+}
+
+.insp-tile {
+  content-visibility: auto;
+  contain-intrinsic-size: 180px 280px;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  #app {
+    padding-top: calc(10px + var(--safe-top));
   }
 }

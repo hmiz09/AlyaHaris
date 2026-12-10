@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="g" cx="25%" cy="20%" r="85%">
+      <stop offset="0%" stop-color="#D48A9E" stop-opacity="0.45"/>
+      <stop offset="60%" stop-color="#1E2A42" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#070D1A"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#070D1A"/>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <text x="32" y="40" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-weight="800" font-size="24" letter-spacing="-1" fill="#EDF2FA">HA</text>
+</svg>

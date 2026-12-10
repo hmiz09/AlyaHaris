@@ -4,22 +4,84 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Haris &amp; Alya" />
   <meta name="theme-color" content="#070D1A" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="dns-prefetch" href="https://script.google.com" />
   <script>
     (function () { try { var m = localStorage.getItem("ha_theme_mode"); if (m !== "light" && m !== "dark") { m = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; } document.documentElement.setAttribute("data-theme", m); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", m === "light" ? "#E9EEF6" : "#070D1A"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); } })();
   </script>
   <title>Haris &amp; Alya</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.44.0/dist/tabler-icons.min.css" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet" />
-  <link rel="stylesheet" href="assets/tailwind.css?v=20261208-auroranav1" />
+    rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261210-perf1" />
   
 </head>
 
 <body>
+  <svg id="ti-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="ti-alert-triangle" viewBox="0 0 24 24"><path d="M12 9v4" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /><path d="M12 16h.01" /></symbol>
+    <symbol id="ti-brush" viewBox="0 0 24 24"><path d="M3 21v-4a4 4 0 1 1 4 4h-4" /><path d="M21 3a16 16 0 0 0 -12.8 10.2" /><path d="M21 3a16 16 0 0 1 -10.2 12.8" /><path d="M10.6 9a9 9 0 0 1 4.4 4.4" /></symbol>
+    <symbol id="ti-building-store" viewBox="0 0 24 24"><path d="M3 21l18 0" /><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4" /><path d="M5 21l0 -10.15" /><path d="M19 21l0 -10.15" /><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4" /></symbol>
+    <symbol id="ti-bulb" viewBox="0 0 24 24"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7" /><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3" /><path d="M9.7 17l4.6 0" /></symbol>
+    <symbol id="ti-calendar-event" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12" /><path d="M16 3l0 4" /><path d="M8 3l0 4" /><path d="M4 11l16 0" /><path d="M8 15h2v2h-2l0 -2" /></symbol>
+    <symbol id="ti-chart-bar" viewBox="0 0 24 24"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" /><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" /><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" /><path d="M4 20h14" /></symbol>
+    <symbol id="ti-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10" /></symbol>
+    <symbol id="ti-checklist" viewBox="0 0 24 24"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /><path d="M9 8h4" /><path d="M9 12h2" /></symbol>
+    <symbol id="ti-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6" /></symbol>
+    <symbol id="ti-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6" /></symbol>
+    <symbol id="ti-cloud-check" viewBox="0 0 24 24"><path d="M11 18.004h-4.343c-2.572 -.004 -4.657 -2.011 -4.657 -4.487c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.388 0 2.585 .82 3.138 2.007" /><path d="M15 19l2 2l4 -4" /></symbol>
+    <symbol id="ti-cloud-upload" viewBox="0 0 24 24"><path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" /><path d="M9 15l3 -3l3 3" /><path d="M12 12l0 9" /></symbol>
+    <symbol id="ti-cloud-x" viewBox="0 0 24 24"><path d="M13 18.004h-6.343c-2.572 -.004 -4.657 -2.011 -4.657 -4.487c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.37 0 2.556 .8 3.117 1.964" /><path d="M22 22l-5 -5" /><path d="M17 22l5 -5" /></symbol>
+    <symbol id="ti-coins" viewBox="0 0 24 24"><path d="M9 14c0 1.657 2.686 3 6 3s6 -1.343 6 -3s-2.686 -3 -6 -3s-6 1.343 -6 3" /><path d="M9 14v4c0 1.656 2.686 3 6 3s6 -1.344 6 -3v-4" /><path d="M3 6c0 1.072 1.144 2.062 3 2.598s4.144 .536 6 0c1.856 -.536 3 -1.526 3 -2.598c0 -1.072 -1.144 -2.062 -3 -2.598s-4.144 -.536 -6 0c-1.856 .536 -3 1.526 -3 2.598" /><path d="M3 6v10c0 .888 .772 1.45 2 2" /><path d="M3 11c0 .888 .772 1.45 2 2" /></symbol>
+    <symbol id="ti-color-swatch" viewBox="0 0 24 24"><path d="M19 3h-4a2 2 0 0 0 -2 2v12a4 4 0 0 0 8 0v-12a2 2 0 0 0 -2 -2" /><path d="M13 7.35l-2 -2a2 2 0 0 0 -2.828 0l-2.828 2.828a2 2 0 0 0 0 2.828l9 9" /><path d="M7.3 13h-2.3a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h12" /><path d="M17 17l0 .01" /></symbol>
+    <symbol id="ti-device-floppy" viewBox="0 0 24 24"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" /><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M14 4l0 4l-6 0l0 -4" /></symbol>
+    <symbol id="ti-dots" viewBox="0 0 24 24"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+    <symbol id="ti-download" viewBox="0 0 24 24"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 11l5 5l5 -5" /><path d="M12 4l0 12" /></symbol>
+    <symbol id="ti-external-link" viewBox="0 0 24 24"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" /></symbol>
+    <symbol id="ti-eye" viewBox="0 0 24 24"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></symbol>
+    <symbol id="ti-file-certificate" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 8v-3a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5" /><path d="M3 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M4.5 17l-1.5 5l3 -1.5l3 1.5l-1.5 -5" /></symbol>
+    <symbol id="ti-folder-plus" viewBox="0 0 24 24"><path d="M12 19h-7a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v3.5" /><path d="M16 19h6" /><path d="M19 16v6" /></symbol>
+    <symbol id="ti-inbox" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12" /><path d="M4 13h3l3 3h4l3 -3h3" /></symbol>
+    <symbol id="ti-info-circle" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></symbol>
+    <symbol id="ti-layout-dashboard" viewBox="0 0 24 24"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" /><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /></symbol>
+    <symbol id="ti-layout-grid" viewBox="0 0 24 24"><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /></symbol>
+    <symbol id="ti-maximize" viewBox="0 0 24 24"><path d="M4 8v-2a2 2 0 0 1 2 -2h2" /><path d="M4 16v2a2 2 0 0 0 2 2h2" /><path d="M16 4h2a2 2 0 0 1 2 2v2" /><path d="M16 20h2a2 2 0 0 0 2 -2v-2" /></symbol>
+    <symbol id="ti-minimize" viewBox="0 0 24 24"><path d="M15 19v-2a2 2 0 0 1 2 -2h2" /><path d="M15 5v2a2 2 0 0 0 2 2h2" /><path d="M5 15h2a2 2 0 0 1 2 2v2" /><path d="M5 9h2a2 2 0 0 0 2 -2v-2" /></symbol>
+    <symbol id="ti-moon" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" /></symbol>
+    <symbol id="ti-palette" viewBox="0 0 24 24"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /><path d="M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+    <symbol id="ti-pencil" viewBox="0 0 24 24"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" /></symbol>
+    <symbol id="ti-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2" /></symbol>
+    <symbol id="ti-photo" viewBox="0 0 24 24"><path d="M15 8h.01" /><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12" /><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5" /><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3" /></symbol>
+    <symbol id="ti-photo-off" viewBox="0 0 24 24"><path d="M15 8h.01" /><path d="M7 3h11a3 3 0 0 1 3 3v11m-.856 3.099a2.991 2.991 0 0 1 -2.144 .901h-12a3 3 0 0 1 -3 -3v-12c0 -.845 .349 -1.608 .91 -2.153" /><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5" /><path d="M16.33 12.338c.574 -.054 1.155 .166 1.67 .662l3 3" /><path d="M3 3l18 18" /></symbol>
+    <symbol id="ti-plus" viewBox="0 0 24 24"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></symbol>
+    <symbol id="ti-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></symbol>
+    <symbol id="ti-share" viewBox="0 0 24 24"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M8.7 10.7l6.6 -3.4" /><path d="M8.7 13.3l6.6 3.4" /></symbol>
+    <symbol id="ti-shopping-cart" viewBox="0 0 24 24"><path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M17 17h-11v-14h-2" /><path d="M6 5l14 1l-1 7h-13" /></symbol>
+    <symbol id="ti-square" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14" /></symbol>
+    <symbol id="ti-square-check-filled" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M18.333 2c1.96 0 3.56 1.537 3.662 3.472l.005 .195v12.666c0 1.96 -1.537 3.56 -3.472 3.662l-.195 .005h-12.666a3.667 3.667 0 0 1 -3.662 -3.472l-.005 -.195v-12.666c0 -1.96 1.537 -3.56 3.472 -3.662l.195 -.005h12.666zm-2.626 7.293a1 1 0 0 0 -1.414 0l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.32 1.497l2 2l.094 .083a1 1 0 0 0 1.32 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z" /></g></symbol>
+    <symbol id="ti-square-minus" viewBox="0 0 24 24"><path d="M9 12h6" /><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14" /></symbol>
+    <symbol id="ti-square-plus" viewBox="0 0 24 24"><path d="M9 12h6" /><path d="M12 9v6" /><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14" /></symbol>
+    <symbol id="ti-sun" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /></symbol>
+    <symbol id="ti-table" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14" /><path d="M3 10h18" /><path d="M10 3v18" /></symbol>
+    <symbol id="ti-tag" viewBox="0 0 24 24"><path d="M6.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3" /></symbol>
+    <symbol id="ti-timeline" viewBox="0 0 24 24"><path d="M4 16l6 -7l5 5l5 -6" /><path d="M14 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M9 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M3 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M19 8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+    <symbol id="ti-trash" viewBox="0 0 24 24"><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol>
+    <symbol id="ti-upload" viewBox="0 0 24 24"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 9l5 -5l5 5" /><path d="M12 4l0 12" /></symbol>
+    <symbol id="ti-users" viewBox="0 0 24 24"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></symbol>
+    <symbol id="ti-wallet" viewBox="0 0 24 24"><path d="M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12" /><path d="M20 12v4h-4a2 2 0 0 1 0 -4h4" /></symbol>
+    <symbol id="ti-x" viewBox="0 0 24 24"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></symbol>
+  </svg>
   <div id="mesh" aria-hidden="true"></div>
   <div id="app">
     <div id="topbar"></div>
@@ -395,12 +457,17 @@
       const pb = mixRgb(surface, pk, light ? 0.26 : 0.38);
       return { pk, end, onAccent, pm, pl, pb, surface, bg };
     }
+    let lastAccentKey = "";
     function applyAccent() {
       const root = document.documentElement.style;
       // Single source of truth: the attribute the CSS keys on.
       const light = document.documentElement.getAttribute("data-theme") === "light";
       themeMode = light ? "light" : "dark";
-      const base = hexToRgb(currentThemeHex()) || [212, 138, 158];
+      const hex = currentThemeHex();
+      const accentKey = `${light}:${hex.toLowerCase()}`;
+      if (accentKey === lastAccentKey) return;
+      lastAccentKey = accentKey;
+      const base = hexToRgb(hex) || [212, 138, 158];
       let d = deriveAccent(base, light);
       // Safety net: if anything still fails AA, fall back to this mode's
       // built-in dusty pink accent and derive from that instead. There is no
@@ -435,6 +502,60 @@
       btn.appendChild(icon(isLight ? "moon" : "sun", { fontSize: "18px", color: "var(--pm)" }));
       return btn;
     }
+
+    // ── Mobile Fullscreen & PWA Install ────────────────────────
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+    const isStandaloneMode = () => Boolean(
+      (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches)) ||
+      window.navigator.standalone === true
+    );
+    const canNativeFullscreen = () => Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    const isNativeFullscreen = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    async function toggleFullscreen() {
+      if (canNativeFullscreen()) {
+        try {
+          if (isNativeFullscreen()) {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) await exit.call(document);
+          } else {
+            const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+            if (req) await req.call(document.documentElement);
+          }
+          return;
+        } catch (e) { /* Fallback to guide modal if browser blocks fullscreen */ }
+      }
+      openModal("fullscreen_guide");
+    }
+    function updateFullscreenBtn() {
+      const btn = document.getElementById("fullscreen-btn");
+      if (!btn) return;
+      const fs = isNativeFullscreen();
+      const label = fs ? "Keluar dari layar penuh" : (canNativeFullscreen() ? "Layar penuh" : "Cara layar penuh di HP");
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("aria-pressed", String(fs));
+      btn.title = label;
+      btn.replaceChildren(icon(fs ? "minimize" : "maximize", { fontSize: "18px", color: "var(--pm)" }));
+    }
+    function fullscreenBtn() {
+      const fs = isNativeFullscreen();
+      const label = fs ? "Keluar dari layar penuh" : (canNativeFullscreen() ? "Layar penuh" : "Cara layar penuh di HP");
+      const btn = h("button", {
+        id: "fullscreen-btn",
+        class: CLS_ICON_BTN,
+        "aria-label": label,
+        "aria-pressed": String(fs),
+        title: label,
+        onclick: toggleFullscreen
+      });
+      btn.appendChild(icon(fs ? "minimize" : "maximize", { fontSize: "18px", color: "var(--pm)" }));
+      return btn;
+    }
+    document.addEventListener("fullscreenchange", updateFullscreenBtn);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenBtn);
 
     // ── Persist ────────────────────────────────────────────────
     function mergeData(d) {
@@ -582,12 +703,23 @@
             if (authFailed) openTokenPrompt();
             return;
           }
+          let changed = false;
           if (parsed && Object.keys(parsed).length > 0) {
+            const prevLocal = JSON.stringify(state.data);
             applyRemoteData(parsed);
-            try { localStorage.setItem("ha_data_v7", JSON.stringify(state.data)); } catch (e) { }
+            const nextLocal = JSON.stringify(state.data);
+            changed = nextLocal !== prevLocal;
+            if (changed) {
+              try { localStorage.setItem("ha_data_v7", nextLocal); } catch (e) { }
+            }
           }
           state.syncStatus = "synced";
-          render();
+          if (changed) {
+            render();
+          } else {
+            updateSyncBadge();
+            document.querySelectorAll(".sync-banner").forEach(el => el.remove());
+          }
           return;
         } catch (e) { /* Apps Script cold start: retry with a longer pause */ }
       }
@@ -681,7 +813,23 @@
       return el;
     };
     const div = (cls, children = [], attrs = {}) => h("div", { class: cls, ...attrs }, children);
-    const icon = (name, extra = {}) => { const i = document.createElement("i"); i.className = `ti ti-${name}`; Object.assign(i.style, extra); return i; };
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const icon = (name, extra = {}) => {
+      const clean = String(name || "").replace(/^ti-/, "");
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("class", `ti ti-${clean}`);
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      const use = document.createElementNS(SVG_NS, "use");
+      use.setAttribute("href", `#ti-${clean}`);
+      svg.appendChild(use);
+      Object.assign(svg.style, extra);
+      return svg;
+    };
+    const iconHtml = (name, cls = "", style = "") => {
+      const clean = String(name || "").replace(/^ti-/, "");
+      return `<svg class="ti ti-${clean}${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true"${style ? ` style="${style}"` : ""}><use href="#ti-${clean}"></use></svg>`;
+    };
     const iconBtn = (name, label, onclick, color = "var(--pm)") => {
       const btn = h("button", { class: CLS_ICON_BTN, "aria-label": label, title: label, onclick });
       btn.appendChild(icon(name, { fontSize: "18px", color }));
@@ -799,7 +947,9 @@
       const c = cfg[state.syncStatus] || cfg.nourl;
       el.style.background = c.bg; el.style.color = c.color;
       el.title = c.title || "";
-      el.innerHTML = `<i class="ti ${c.icon || "ti-device-floppy"}${c.spin ? " spin" : ""}"></i> ${c.label}`;
+      const icEl = icon(c.icon || "device-floppy");
+      if (c.spin) icEl.classList.add("spin");
+      el.replaceChildren(icEl, document.createTextNode(" " + c.label));
       const clickable = authFailed || state.syncStatus === "error" || state.syncStatus === "unverified";
       el.style.cursor = clickable ? "pointer" : "default";
       el.onclick = clickable ? onSyncBadgeClick : null;
@@ -870,6 +1020,7 @@
 
       const actions = div("topbar-actions");
       actions.appendChild(h("span", { id: "sync-badge", class: "inline-flex items-center gap-1.5 p-[4px_12px] rounded-full text-[11px] font-medium" }));
+      if (!isStandaloneMode()) actions.appendChild(fullscreenBtn());
       actions.appendChild(themeToggleBtn());
       bar.appendChild(actions);
 
@@ -999,7 +1150,7 @@
     }
 
     function syncBanner(text, withActions) {
-      const bar = div("flex flex-wrap items-center gap-2 mb-4 p-3 rounded-[10px] border border-pb bg-pl/60 text-[13px] text-pm font-medium");
+      const bar = div("sync-banner flex flex-wrap items-center gap-2 mb-4 p-3 rounded-[10px] border border-pb bg-pl/60 text-[13px] text-pm font-medium");
       bar.appendChild(document.createTextNode(text));
       if (withActions) {
         const retry = h("button", { class: CLS_BTN_GHOST, onclick: () => load() }, ["Coba lagi"]);
@@ -1286,19 +1437,21 @@
 
       // Checklist items responsive grid
       const checklistGrid = div("grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-1.5");
+      const checklistFrag = document.createDocumentFragment();
       d.checklist.forEach(item => {
         if (state.editingCheckId === item.id) {
           const inp = h("input", { type: "text", class: CLS_INP_SM, value: item.text });
           inp.style.marginBottom = "4px";
           inp.addEventListener("blur", () => { if (inp.value.trim()) item.text = inp.value.trim(); state.editingCheckId = null; scheduleSave(); renderContent(); });
           inp.addEventListener("keydown", e => { if (e.key === "Enter") { if (inp.value.trim()) item.text = inp.value.trim(); state.editingCheckId = null; scheduleSave(); renderContent(); } if (e.key === "Escape") { state.editingCheckId = null; renderContent(); } });
-          checklistGrid.appendChild(inp);
+          checklistFrag.appendChild(inp);
           setTimeout(() => inp.focus(), 50);
         } else {
           const row = makeCheckRow(item, () => { item.done = !item.done; scheduleSave(); renderContent(); }, () => { state.editingCheckId = item.id; renderContent(); }, () => deleteWithUndo({ getList: () => state.data.checklist, setList: v => state.data.checklist = v, id: item.id, label: `Tugas ${item.text}` }));
-          checklistGrid.appendChild(row);
+          checklistFrag.appendChild(row);
         }
       });
+      checklistGrid.appendChild(checklistFrag);
       ck.appendChild(checklistGrid);
 
       // Add task row (takes full width)
@@ -1322,22 +1475,24 @@
 
       // KUA items responsive grid
       const kuaGrid = div("grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-1.5");
+      const kuaFrag = document.createDocumentFragment();
       d.kua.forEach(item => {
         if (state.editingKuaId === item.id) {
           const inp = h("input", { type: "text", class: CLS_INP_SM, value: item.text });
           inp.addEventListener("blur", () => { if (inp.value.trim()) item.text = inp.value.trim(); state.editingKuaId = null; scheduleSave(); renderContent(); });
           inp.addEventListener("keydown", e => { if (e.key === "Enter") { if (inp.value.trim()) item.text = inp.value.trim(); state.editingKuaId = null; scheduleSave(); renderContent(); } });
-          kuaGrid.appendChild(inp);
+          kuaFrag.appendChild(inp);
           setTimeout(() => inp.focus(), 50);
         } else {
           const row = makeCheckRow(item, () => { item.done = !item.done; scheduleSave(); renderContent(); }, () => { state.editingKuaId = item.id; renderContent(); }, null);
-          kuaGrid.appendChild(row);
+          kuaFrag.appendChild(row);
         }
       });
+      kuaGrid.appendChild(kuaFrag);
       kc.appendChild(kuaGrid);
 
       const note = div("bg-pl/50 border border-pb/30 rounded-[10px] p-3 text-xs text-pm mt-3 flex items-center gap-1.5");
-      note.innerHTML = `<i class="ti ti-info-circle"></i> Klik ikon pensil untuk edit. Konfirmasi ke KUA setempat.`;
+      note.innerHTML = `${iconHtml("info-circle")} Klik ikon pensil untuk edit. Konfirmasi ke KUA setempat.`;
       kc.appendChild(note);
 
       c.append(ck, kc);
@@ -1392,6 +1547,7 @@
       const parsed = d.timeline.map(t => parseMonthLabel(t.month));
       const firstUpcoming = parsed.findIndex(p => p && (p.year * 12 + p.month) >= nowKey);
 
+      const tlFrag = document.createDocumentFragment();
       d.timeline.forEach((t, i) => {
         const p = parsed[i];
         let status = null;
@@ -1423,8 +1579,9 @@
         head.append(texts, acts);
         block.appendChild(head);
         row.append(rail, block);
-        card.appendChild(row);
+        tlFrag.appendChild(row);
       });
+      card.appendChild(tlFrag);
 
       const bigDay = div("flex gap-3 items-center");
       const railB = div("w-[14px] flex justify-center shrink-0");
@@ -1480,7 +1637,12 @@
       const srch = h("input", { type: "text", class: CLS_INP, placeholder: "Cari nama tamu...", value: state.guestSearch });
       srch.style.marginBottom = "10px";
       srch.setAttribute("aria-label", "Cari nama tamu");
-      srch.addEventListener("input", e => { state.guestSearch = e.target.value; renderGuestList(); });
+      let searchTimer = null;
+      srch.addEventListener("input", e => {
+        state.guestSearch = e.target.value;
+        if (searchTimer) clearTimeout(searchTimer);
+        searchTimer = setTimeout(renderGuestList, 80);
+      });
       card.appendChild(srch);
 
       // Filter Pihak (5 pilihan + Semua)
@@ -1535,9 +1697,10 @@
 
         if (filtered.length === 0) {
           const empty = div("text-center p-8 text-pm text-[13px]");
-          empty.innerHTML = `<i class="ti ti-users" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>${gTotal === 0 ? "Belum ada tamu. Tambahkan di atas." : "Tidak ada tamu yang cocok dengan filter."}`;
+          empty.innerHTML = `${iconHtml("users", "", "font-size:28px;display:block;margin:0 auto 8px;color:var(--pb)")}${gTotal === 0 ? "Belum ada tamu. Tambahkan di atas." : "Tidak ada tamu yang cocok dengan filter."}`;
           list.appendChild(empty);
         } else {
+          const guestFrag = document.createDocumentFragment();
           filtered.forEach(g => {
             // Card row: initial avatar tinted by side, name + side,
             // the RSVP select restyled as a colored pill, actions.
@@ -1560,8 +1723,9 @@
             const db = iconBtn("trash", `Hapus tamu ${g.name}`, () => deleteWithUndo({ getList: () => state.data.guests, setList: v => state.data.guests = v, id: g.id, label: `Tamu ${g.name}` }), "var(--pm)");
             acts.append(eb, db);
             row.append(sideAvatar(g.name, g.side), nameCol, rsvpSel, acts);
-            list.appendChild(row);
+            guestFrag.appendChild(row);
           });
+          list.appendChild(guestFrag);
         }
       }
       updateFilters();
@@ -1604,13 +1768,14 @@
 
       if (!filtered.length) {
         const empty = div("text-center p-8 text-pm text-[13px]");
-        empty.innerHTML = `<i class="ti ti-building-store" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>${vendors.length === 0 ? "Belum ada vendor." : `Belum ada vendor untuk ${state.vendorFilter}.`}`;
+        empty.innerHTML = `${iconHtml("building-store", "", "font-size:28px;display:block;margin:0 auto 8px;color:var(--pb)")}${vendors.length === 0 ? "Belum ada vendor." : `Belum ada vendor untuk ${state.vendorFilter}.`}`;
         card.appendChild(empty);
       } else {
         // Individual vendor cards (grid 2 kolom di desktop), bukan
         // tabel: nama besar, kategori & acara kecil, pill status,
         // kontak, dan aksi edit/hapus yang sama seperti sebelumnya.
         const grid = div("grid grid-cols-1 sm:grid-cols-2 gap-3 vendor-grid");
+        const vendorFrag = document.createDocumentFragment();
         filtered.forEach(v => {
           const ev = v.event || "Nikah";
           const vcard = div("vendor-card rounded-[16px] border border-pb/50 bg-pl/30 p-4 flex flex-col gap-2");
@@ -1637,8 +1802,9 @@
             ct.append(icon("phone", { fontSize: "14px" }), document.createTextNode(v.contact));
             vcard.appendChild(ct);
           }
-          grid.appendChild(vcard);
+          vendorFrag.appendChild(vcard);
         });
+        grid.appendChild(vendorFrag);
         card.appendChild(grid);
       }
       c.appendChild(card);
@@ -1769,7 +1935,7 @@
       const allItems = state.data.budget[state.activeCat] || [];
       if (!allItems.length) {
         const empty = div("text-center p-6 text-pm text-[13px]");
-        empty.innerHTML = `<i class="ti ti-inbox" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>Belum ada item. Tambahkan di bawah.`;
+        empty.innerHTML = `${iconHtml("inbox", "", "font-size:28px;display:block;margin:0 auto 8px;color:var(--pb)")}Belum ada item. Tambahkan di bawah.`;
         card.appendChild(empty);
       } else {
         const subcats = getSubcats(state.activeCat);
@@ -1874,6 +2040,7 @@
           if (isCollapsed) return; // skip rendering items if collapsed
 
           const list = div("budget-items");
+          const budgetFrag = document.createDocumentFragment();
 
           scItems.forEach(item => {
             const isSelected = (state.selectedBudgetIds || []).includes(item.id);
@@ -1976,9 +2143,10 @@
             acts.append(eb, del);
 
             row.append(chk, main, acts);
-            list.appendChild(row);
+            budgetFrag.appendChild(row);
           });
 
+          list.appendChild(budgetFrag);
           card.appendChild(list);
         }); // end subcats.forEach
 
@@ -2076,7 +2244,7 @@
       // Big number: total dana
       const bigRow = div("text-center mb-4 pb-3.5 border-b border-pb");
       const bigLabel = div("text-[13px] text-pm mb-1 flex items-center justify-center gap-1.5 font-medium");
-      bigLabel.innerHTML = `<i class="ti ti-wallet" style="font-size:14px"></i> Total Dana Tersedia`;
+      bigLabel.innerHTML = `${iconHtml("wallet", "", "font-size:14px")} Total Dana Tersedia`;
       const bigNum = div(CLS_FIG + " text-[34px] text-green leading-none"); bigNum.textContent = totalD > 0 ? fmtRp(totalD) : "Rp 0";
       bigRow.append(bigLabel, bigNum);
       sumCard.appendChild(bigRow);
@@ -2121,14 +2289,15 @@
       // nominal rata kanan aksen hijau, aksi edit/hapus).
       const listCard = div(CLS_CARD);
       const ttl = div(CLS_CARD_TITLE);
-      ttl.innerHTML = `<i class="ti ti-coins"></i> Sumber Dana (${dana.length})`;
+      ttl.innerHTML = `${iconHtml("coins")} Sumber Dana (${dana.length})`;
       listCard.appendChild(ttl);
 
       if (!dana.length) {
         const empty = div("text-center p-8 text-pm text-[14px]");
-        empty.innerHTML = `<i class="ti ti-coins" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>Belum ada dana. Tambahkan sumber uang kamu.`;
+        empty.innerHTML = `${iconHtml("coins", "", "font-size:28px;display:block;margin:0 auto 8px;color:var(--pb)")}Belum ada dana. Tambahkan sumber uang kamu.`;
         listCard.appendChild(empty);
       } else {
+        const danaFrag = document.createDocumentFragment();
         dana.forEach((item, idx) => {
           const row = div("grid grid-cols-[1fr_auto_auto] gap-2 items-center py-3.5 border-b border-pb/50");
           const nameCol = div("");
@@ -2141,8 +2310,9 @@
           const db = iconBtn("trash", `Hapus dana ${item.nama}`, () => deleteWithUndo({ getList: () => state.data.dana, setList: v => state.data.dana = v, id: item.id, label: `Dana ${item.nama}` }), "var(--pm)");
           acts.append(eb, db);
           row.append(nameCol, jml, acts);
-          listCard.appendChild(row);
+          danaFrag.appendChild(row);
         });
+        listCard.appendChild(danaFrag);
 
         // Total row
         const totRow = div("flex justify-between items-center pt-3 mt-0.5 font-medium");
@@ -2156,7 +2326,7 @@
       // Tips card
       const tips = div(CLS_CARD);
       tips.className = CLS_CARD + " bg-pl border border-pb";
-      tips.innerHTML = `<div class="text-[13px] text-pm leading-relaxed"><strong class="text-pd flex items-center gap-1.5 mb-1.5"><i class="ti ti-bulb"></i> Tips sumber dana</strong>
+      tips.innerHTML = `<div class="text-[13px] text-pm leading-relaxed"><strong class="text-pd flex items-center gap-1.5 mb-1.5">${iconHtml("bulb")} Tips sumber dana</strong>
   Tabungan berdua<br>
   Uang dari orang tua / keluarga<br>
   Sumbangan / amplop lamaran<br>
@@ -2173,7 +2343,7 @@
         onclick: () => openModal("image_preview", { ...item })
       });
       if (item.imageUrl) {
-        const img = h("img", { src: item.imageUrl, alt: item.title, width: "480", height: "480", class: "w-full h-full object-cover" });
+        const img = h("img", { src: item.imageUrl, alt: item.title, width: "480", height: "480", loading: "lazy", decoding: "async", fetchpriority: "low", class: "w-full h-full object-cover" });
         img.onerror = () => {
           wrap.replaceChildren(icon("photo-off", { fontSize: "20px", color: "var(--pm)" }));
         };
@@ -2234,13 +2404,14 @@
 
       if (!filtered.length) {
         const empty = div("text-center p-8 text-pm text-[13px]");
-        empty.innerHTML = `<i class="ti ti-photo" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>${items.length === 0 ? "Belum ada gambar inspirasi. Tambahkan referensi dekorasi, baju, atau prewedding di atas." : `Belum ada inspirasi untuk kategori ${state.inspirasiFilter}.`}`;
+        empty.innerHTML = `${iconHtml("photo", "", "font-size:28px;display:block;margin:0 auto 8px;color:var(--pb)")}${items.length === 0 ? "Belum ada gambar inspirasi. Tambahkan referensi dekorasi, baju, atau prewedding di atas." : `Belum ada inspirasi untuk kategori ${state.inspirasiFilter}.`}`;
         card.appendChild(empty);
       } else if (state.inspirasiView === "grid") {
         // Tile grid (aurora-pages-001): 2 kolom di mobile, ubin rasio
         // 4:5 radius 20, pill kategori kaca melayang di atas gambar.
         // Klik gambar tetap membuka preview, aksi tetap lengkap.
         const grid = div("grid grid-cols-2 md:grid-cols-3 gap-3 insp-grid");
+        const inspGridFrag = document.createDocumentFragment();
         filtered.forEach(item => {
           const tile = div("insp-tile rounded-[20px] border border-pb/50 bg-pl/30 overflow-hidden flex flex-col");
           const mediaWrap = div("relative w-full aspect-[4/5] shrink-0");
@@ -2271,8 +2442,9 @@
           foot.append(srcWrap, acts);
           body.appendChild(foot);
           tile.appendChild(body);
-          grid.appendChild(tile);
+          inspGridFrag.appendChild(tile);
         });
+        grid.appendChild(inspGridFrag);
         card.appendChild(grid);
       } else {
         const tableWrap = div("overflow-x-auto");
@@ -2287,6 +2459,7 @@
           ])
         ]);
         const tbody = h("tbody");
+        const inspTblFrag = document.createDocumentFragment();
         filtered.forEach(item => {
           const tr = h("tr", { class: "border-b border-pb/60 hover:bg-pl/30 transition-colors" });
 
@@ -2326,8 +2499,9 @@
           const tdActs = h("td", { class: "py-3 pl-2 align-middle whitespace-nowrap" }, [acts]);
 
           tr.append(tdImg, tdInfo, tdCat, tdSrc, tdActs);
-          tbody.appendChild(tr);
+          inspTblFrag.appendChild(tr);
         });
+        tbody.appendChild(inspTblFrag);
         tbl.append(thead, tbody);
         tableWrap.appendChild(tbl);
         card.appendChild(tableWrap);
@@ -2397,7 +2571,7 @@
 
       if (pal.colors.length === 0) {
         const empty = div("text-center p-8 text-pm text-[13px]");
-        empty.innerHTML = `<i class="ti ti-palette" style="font-size:28px;display:block;margin-bottom:8px;color:var(--pb)"></i>Belum ada warna. Tambah warna custom atau pilih preset di bawah.`;
+        empty.innerHTML = `${iconHtml("palette", "", "font-size:28px;display:block;margin:0 auto 8px;color:var(--pb)")}Belum ada warna. Tambah warna custom atau pilih preset di bawah.`;
         card.appendChild(empty);
       } else {
         // Full harmony color strip
@@ -2489,7 +2663,7 @@
 
         const prevCard = div(CLS_CARD);
         const prevTtl = div(CLS_CARD_TITLE);
-        prevTtl.append(icon("swatch"), document.createTextNode("Preview Kombinasi Tema"));
+        prevTtl.append(icon("color-swatch"), document.createTextNode("Preview Kombinasi Tema"));
         prevCard.appendChild(prevTtl);
 
         const mockup = div("rounded-[12px] p-6 text-center border border-pb/60 relative overflow-hidden");
@@ -2615,7 +2789,7 @@
       const handle = div("w-9 h-1.5 bg-pb rounded-full my-3 mx-auto md:hidden");
       sheet.appendChild(handle);
 
-      const titles = { info: "Edit Info Pernikahan", vendor: state.modalForm.id ? "Edit Vendor" : "Tambah Vendor", guest: state.modalForm.id ? "Edit Tamu" : "Tambah Tamu", tl: "Edit Milestone", dana: state.modalForm.id ? "Edit Sumber Dana" : "Tambah Sumber Dana", budget_options: "Kelola Opsi Vendor", lainnya_menu: "Menu Lainnya", inspirasi: state.modalForm.id ? "Edit Gambar Inspirasi" : "Tambah Gambar Inspirasi", image_preview: state.modalForm.title || "Preview Gambar", palette_color: state.modalForm.id ? "Edit Warna Palet" : "Tambah Warna Palet", text_prompt: state.modalForm.title || "Input", confirm_dialog: state.modalForm.title || "Konfirmasi" };
+      const titles = { info: "Edit Info Pernikahan", vendor: state.modalForm.id ? "Edit Vendor" : "Tambah Vendor", guest: state.modalForm.id ? "Edit Tamu" : "Tambah Tamu", tl: "Edit Milestone", dana: state.modalForm.id ? "Edit Sumber Dana" : "Tambah Sumber Dana", budget_options: "Kelola Opsi Vendor", lainnya_menu: "Menu Lainnya", fullscreen_guide: "Mode Layar Penuh di HP", inspirasi: state.modalForm.id ? "Edit Gambar Inspirasi" : "Tambah Gambar Inspirasi", image_preview: state.modalForm.title || "Preview Gambar", palette_color: state.modalForm.id ? "Edit Warna Palet" : "Tambah Warna Palet", text_prompt: state.modalForm.title || "Input", confirm_dialog: state.modalForm.title || "Konfirmasi" };
       const titleRow = div("flex items-center justify-between gap-3 p-[0_20px_14px] md:p-[18px_20px_14px] border-b border-pb mb-4");
       const title = div("font-['Plus_Jakarta_Sans',sans-serif] text-2xl text-pd font-medium"); title.id = "dialog-title";
       title.textContent = titles[state.modal] || "";
@@ -2632,6 +2806,7 @@
       else if (state.modal === "dana") renderDanaModal(body);
       else if (state.modal === "budget_options") renderBudgetOptionsModal(body);
       else if (state.modal === "lainnya_menu") renderLainnyaMenuModal(body);
+      else if (state.modal === "fullscreen_guide") renderFullscreenGuideModal(body);
       else if (state.modal === "inspirasi") renderInspirasiModal(body);
       else if (state.modal === "image_preview") renderImagePreviewModal(body);
       else if (state.modal === "palette_color") renderPaletteColorModal(body);
@@ -2907,7 +3082,7 @@
       const item = state.modalForm;
       if (item.imageUrl) {
         const frame = div("rounded-[12px] overflow-hidden border border-pb bg-pl/40 mb-3 flex items-center justify-center max-h-[60vh]");
-        const img = h("img", { src: item.imageUrl, alt: item.title || "Inspirasi", width: "1200", height: "900", style: { aspectRatio: "4 / 3" }, class: "w-full max-h-[60vh] object-contain" });
+        const img = h("img", { src: item.imageUrl, alt: item.title || "Inspirasi", width: "1200", height: "900", decoding: "async", style: { aspectRatio: "4 / 3" }, class: "w-full max-h-[60vh] object-contain" });
         frame.appendChild(img);
         body.appendChild(frame);
       }
@@ -3004,6 +3179,53 @@
       const cancelBtn = h("button", { class: CLS_BTN_SECONDARY, onclick: closeModal }); cancelBtn.textContent = "Batal";
       row.append(confirmBtn, cancelBtn);
       body.appendChild(row);
+    }
+
+    function renderFullscreenGuideModal(body) {
+      const intro = div("text-[13.5px] text-pm leading-relaxed mb-4");
+      intro.textContent = "Pasang Haris & Alya ke layar utama HP agar terbuka layar penuh (tanpa bar browser), super cepat, dan tetap bisa dibuka saat offline.";
+      body.appendChild(intro);
+
+      if (deferredInstallPrompt) {
+        const installBtn = h("button", {
+          class: CLS_BTN_PRIMARY + " w-full mb-4",
+          onclick: async () => {
+            try {
+              deferredInstallPrompt.prompt();
+              await deferredInstallPrompt.userChoice;
+              deferredInstallPrompt = null;
+              closeModal();
+            } catch (e) { }
+          }
+        }, [icon("download", { fontSize: "18px" }), document.createTextNode("Pasang Aplikasi Sekarang")]);
+        body.appendChild(installBtn);
+      }
+
+      const cards = div("space-y-3 mb-4");
+
+      const iosCard = div("p-3.5 rounded-[14px] border border-pb bg-pl/45");
+      const iosTitle = div("text-[13.5px] font-bold text-pd flex items-center gap-2 mb-1.5");
+      iosTitle.append(icon("share", { fontSize: "16px", color: "var(--pk)" }), document.createTextNode("iPhone / iPad (Safari)"));
+      const iosSteps = h("ol", { class: "text-[13px] text-pm space-y-1 pl-4 list-decimal leading-snug" }, [
+        h("li", {}, ["Ketuk tombol Bagikan (Share) di bar Safari."]),
+        h("li", {}, ["Pilih \"Tambahkan ke Layar Utama\" (Add to Home Screen), lalu buka ikon HA dari Home Screen."])
+      ]);
+      iosCard.append(iosTitle, iosSteps);
+
+      const andCard = div("p-3.5 rounded-[14px] border border-pb bg-pl/45");
+      const andTitle = div("text-[13.5px] font-bold text-pd flex items-center gap-2 mb-1.5");
+      andTitle.append(icon("dots", { fontSize: "16px", color: "var(--pk)" }), document.createTextNode("Android (Chrome)"));
+      const andSteps = h("ol", { class: "text-[13px] text-pm space-y-1 pl-4 list-decimal leading-snug" }, [
+        h("li", {}, ["Ketuk ikon layar penuh di pojok kanan atas untuk fullscreen langsung, atau"]),
+        h("li", {}, ["Ketuk menu ⋮ di Chrome lalu pilih \"Tambahkan ke layar utama\" / \"Install app\"."])
+      ]);
+      andCard.append(andTitle, andSteps);
+
+      cards.append(iosCard, andCard);
+      body.appendChild(cards);
+
+      const closeFull = h("button", { class: CLS_BTN_SECONDARY + " w-full", onclick: closeModal }, ["Mengerti"]);
+      body.appendChild(closeFull);
     }
 
     // ── Export XLSX ────────────────────────────────────────────
@@ -3302,12 +3524,17 @@
         { page: "dana", label: "Dana", icon: "wallet", color: "var(--pm)", bg: "var(--pl)" },
         { page: "inspirasi", label: "Inspirasi", icon: "photo", color: "var(--pm)", bg: "var(--pl)" },
         { page: "palette", label: "Color Palette", icon: "palette", color: "var(--pm)", bg: "var(--pl)" },
+        ...(!isStandaloneMode() ? [{ label: deferredInstallPrompt ? "Pasang App" : "Layar Penuh", icon: "maximize", color: "var(--pk)", bg: "var(--pl)", action: "fullscreen_guide" }] : []),
         { label: "Reset Data Contoh", icon: "refresh", color: "var(--red)", bg: "var(--red-bg)", action: "reset" }
       ];
 
       menuItems.forEach(item => {
         const box = h("button", {
           onclick: () => {
+            if (item.action === "fullscreen_guide") {
+              toggleFullscreen();
+              return;
+            }
             if (item.action === "reset") {
               openConfirmModal({
                 title: "Reset Data Contoh",
@@ -3335,9 +3562,7 @@
         box.style.background = item.bg;
         box.style.color = item.color;
 
-        const ic = document.createElement("i");
-        ic.className = `ti ti-${item.icon}`;
-        ic.style.fontSize = "28px";
+        const ic = icon(item.icon, { fontSize: "28px" });
 
         const lbl = div("text-[13px] font-medium text-pd");
         lbl.textContent = item.label;
@@ -3447,9 +3672,9 @@
     load();
 
     // Aurora countdown tick: ONE 1-second interval for the whole app,
-    // and it only writes textContent when the hero cells are on screen
-    // and the value actually changed. No layout, no re-render.
-    setInterval(() => {
+    // paused whenever the tab is hidden or away from the dashboard, and
+    // it only writes textContent when the value actually changed.
+    function tickCountdown() {
       const sEl = document.getElementById("cd-s");
       if (!sEl) return;
       const cd = countdownParts();
@@ -3458,7 +3683,20 @@
       set("cd-h", cd.hours);
       set("cd-m", cd.minutes);
       set("cd-s", cd.seconds);
+    }
+    setInterval(() => {
+      if (document.hidden || state.page !== "dashboard") return;
+      tickCountdown();
     }, 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && state.page === "dashboard") tickCountdown();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+      });
+    }
   </script>
 </body>
 
