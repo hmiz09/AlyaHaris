@@ -43,7 +43,7 @@
     --card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
     --bulk-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.65);
     --backdrop: rgba(4, 8, 16, 0.7);
-    --nav-height: 76px;
+    --nav-height: 64px;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -158,13 +158,13 @@ html[data-theme="dark"] #mesh {
 #app {
   position: relative;
   z-index: 1;
-  --page-gutter: clamp(12px, 3vw, 32px);
+  --page-gutter: clamp(10px, 2.2vw, 22px);
   --nav-space: calc(var(--nav-height) + var(--safe-bottom));
-  width: min(100%, 1260px);
+  width: min(100%, 1040px);
   margin-inline: auto;
   padding: calc(var(--page-gutter) + var(--safe-top))
     calc(var(--page-gutter) + var(--safe-right))
-    calc(var(--nav-space) + 16px)
+    calc(var(--nav-space) + 12px)
     calc(var(--page-gutter) + var(--safe-left));
 }
 
@@ -203,10 +203,10 @@ html[data-theme="dark"] #mesh {
   z-index: 90;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
-  margin-bottom: 16px;
-  padding: 6px 8px;
+  margin-bottom: 12px;
+  padding: 4px 6px;
   border: 1px solid var(--glass-stroke);
   border-radius: 999px;
   background: rgb(var(--glass-rgb) / var(--glass-alpha));
@@ -221,9 +221,9 @@ html[data-theme="dark"] #mesh {
 .topbar-brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   flex: none;
-  min-height: 44px;
+  min-height: 40px;
   padding: 2px 8px 2px 4px;
   border: none;
   border-radius: 999px;
@@ -238,13 +238,13 @@ html[data-theme="dark"] #mesh {
 .topbar-mono {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   flex: none;
   border-radius: 50%;
   background: var(--pk);
   color: var(--on-accent);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.02em;
 }
@@ -275,14 +275,14 @@ html[data-theme="dark"] #mesh {
   align-items: center;
   gap: 5px;
   flex: none;
-  min-height: 40px;
+  min-height: 36px;
   padding: 0 8px;
   border: none;
   border-radius: 999px;
   background: transparent;
   color: var(--pm);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -499,13 +499,13 @@ html[data-theme="dark"] #mesh {
 #nav {
   position: fixed;
   z-index: 100;
-  inset: auto 0 calc(10px + var(--safe-bottom));
+  inset: auto 0 calc(8px + var(--safe-bottom));
   width: min(560px, calc(100% - 20px - var(--safe-left) - var(--safe-right)));
   margin-inline: auto;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 3px;
-  padding: 6px;
+  padding: 4px;
   border: 1px solid var(--glass-stroke);
   border-radius: 999px;
   background: rgb(var(--glass-rgb) / 0.78);
@@ -522,17 +522,17 @@ html[data-theme="dark"] #mesh {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-height: 52px;
+  gap: 2px;
+  min-height: 46px;
   border-radius: 999px;
   color: var(--pm);
-  font-size: clamp(11px, 2.6vw, 12px);
+  font-size: 11px;
   font-weight: 600;
   transition: background-color .15s cubic-bezier(0.22, 1, 0.36, 1), color .15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-tab i, .nav-tab .ti {
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .nav-tab[aria-current="page"] {
@@ -588,10 +588,10 @@ html[data-theme="dark"] #mesh {
 
 .planner-card {
   min-width: 0;
-  padding: clamp(16px, 3vw, 24px);
+  padding: clamp(12px, 2vw, 18px);
   background: rgb(var(--glass-rgb) / var(--glass-alpha));
   border-color: var(--glass-stroke);
-  border-radius: 22px;
+  border-radius: 20px;
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   backdrop-filter: blur(14px) saturate(150%);
   box-shadow: var(--card-shadow);
@@ -627,8 +627,8 @@ html[data-theme="dark"] #mesh {
 
 .guest-filter {
   flex-shrink: 0;
-  min-height: 44px;
-  padding-inline: 14px;
+  min-height: 36px;
+  padding-inline: 12px;
   border: 1px solid var(--pb);
   border-radius: 999px;
   background: rgb(var(--glass-rgb) / 0.45);
