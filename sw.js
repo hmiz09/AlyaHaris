@@ -1,10 +1,10 @@
-const CACHE_NAME = "ha-planner-v5";
+const CACHE_NAME = "ha-planner-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./config.js",
   "./manifest.webmanifest",
-  "./assets/tailwind.css?v=20261211-compact3",
+  "./assets/tailwind.css?v=20261211-compact4",
   "./assets/favicon.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",

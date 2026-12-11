@@ -24,7 +24,7 @@
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="assets/tailwind.css?v=20261211-compact3" />
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261211-compact4" />
   
 </head>
 
@@ -275,7 +275,7 @@
       if (!item || !Array.isArray(item.options) || item.options.length === 0) return;
       const opt = item.options.find(o => o.id === item.activeOptionId) || item.options[0];
       if (opt) {
-        opt.harga = Number(item.harga) || 0;
+        opt.harga = Number(item.dibayar) || 0;
         opt.dibayar = Number(item.dibayar) || 0;
       }
     }
@@ -1212,7 +1212,6 @@
       const vConfirmed = d.vendors.filter(v => v.status === "confirmed").length;
       const totalEst = totalOf("estimasi");
       const totalDibayar = totalOf("dibayar");
-      const totalHarga = totalOf("harga");
 
       const totalDanaVal = totalDana();
 
@@ -1880,14 +1879,12 @@
     function renderBudget(c) {
       // Aurora page head: big title, live total summary, Export pill.
       const totE = totalOf("estimasi");
-      const totH = totalOf("harga");
       const totD = totalOf("dibayar");
       const expBtn = h("button", { class: CLS_BTN_PRIMARY, "aria-label": "Export data ke XLSX", onclick: exportXlsx }); expBtn.append(icon("download"), document.createTextNode("Export"));
       c.appendChild(pageHead("Budget", "", [expBtn]));
 
       // 1-Strip Budget Summary: collapsible on mobile, horizontal strip on PC
-      const payBase = totH > 0 ? totH : totE;
-      const payPct = payBase > 0 ? Math.round(totD / payBase * 100) : 0;
+      const payPct = totE > 0 ? Math.round(totD / totE * 100) : (totD > 0 ? 100 : 0);
       const sumCard = div(CLS_CARD + " budget-summary");
 
       const mobToggle = h("button", {
@@ -1899,7 +1896,7 @@
       const mobLeft = div("flex items-center gap-2 min-w-0");
       const mobPctPill = h("span", { class: "px-2 py-0.5 rounded-full text-[11px] font-bold bg-pk text-on-accent tabular-nums shrink-0" }, [`${payPct}%`]);
       const mobTxt = h("span", { class: "text-[12.5px] font-semibold text-pd truncate" }, [
-        payBase > 0 ? `${fmtCompact(totD) || "Rp 0"} / ${fmtCompact(payBase) || "Rp 0"}` : `${fmtCompact(totE) || "Rp 0"}`
+        `${fmtCompact(totD) || "Rp 0"} / ${fmtCompact(totE) || "Rp 0"}`
       ]);
       mobLeft.append(mobPctPill, mobTxt);
       mobToggle.append(mobLeft, icon(state.budgetSummaryOpen ? "chevron-down" : "chevron-right", { fontSize: "16px", color: "var(--pm)" }));
@@ -1908,16 +1905,16 @@
       const sumBody = div((state.budgetSummaryOpen ? "flex mt-2.5 pt-2.5 border-t border-pb/40 " : "hidden ") + "md:flex items-center justify-between gap-4 flex-wrap");
       const sumLeft = div("flex items-center gap-3");
       sumLeft.appendChild(donutEl(payPct, "", 68, "budget-donut"));
-      if (totH > 0) {
+      if (totE > 0) {
         const sumMeta = div("min-w-0");
-        sumMeta.appendChild(totD >= totH
+        sumMeta.appendChild(totD >= totE
           ? statusPill("✓ Lunas", "var(--green)", "var(--green-bg)")
-          : div("text-[13px] font-bold text-pd", [`Sisa ${fmtRp(totH - totD)}`]));
+          : div("text-[13px] font-bold text-pd", [`Sisa ${fmtRp(totE - totD)}`]));
         sumLeft.appendChild(sumMeta);
       }
 
-      const sumFigs = div("grid grid-cols-3 gap-3 sm:gap-5 flex-1 md:max-w-[460px]");
-      [["Estimasi", totE, "var(--pd)"], ["Harga Asli", totH, "var(--pm)"], ["Dibayar", totD, "var(--green)"]].forEach(([l, v, color]) => {
+      const sumFigs = div("grid grid-cols-2 gap-4 sm:gap-6 flex-1 md:max-w-[340px]");
+      [["Estimasi", totE, "var(--pd)"], ["Dibayar", totD, "var(--green)"]].forEach(([l, v, color]) => {
         const cell = div("min-w-0");
         const lbl = div("text-[11px] text-pm font-semibold mb-0.5"); lbl.textContent = l;
         const val = div(CLS_FIG + " sum-fig font-bold leading-none"); val.style.color = color; val.textContent = v > 0 ? fmtRp(v) : "–";
@@ -2041,26 +2038,25 @@
 
       // Compact category totals & progress strip
       const catE = catSum(state.activeCat, "estimasi");
-      const catHg = catSum(state.activeCat, "harga");
       const catDb = catSum(state.activeCat, "dibayar");
-      const catSisa = catHg - catDb;
-      const catPayPct = catHg > 0 ? Math.round(catDb / catHg * 100) : 0;
+      const catSisa = Math.max(0, catE - catDb);
+      const catPayPct = catE > 0 ? Math.round(catDb / catE * 100) : (catDb > 0 ? 100 : 0);
 
-      if (catE > 0 || catHg > 0) {
+      if (catE > 0 || catDb > 0) {
         const catStatsRow = div("flex items-center justify-between gap-2 flex-wrap mb-2 text-[12px]");
         if (catE > 0) {
           catStatsRow.appendChild(h("strong", { class: CLS_FIG + " text-[15px] font-extrabold text-pd" }, [fmtRp(catE)]));
         }
-        if (catHg > 0) {
+        if (catDb > 0) {
           const rightMeta = div("flex items-center gap-2 flex-wrap ml-auto");
-          rightMeta.appendChild(h("span", { class: "text-pm font-medium" }, [`${fmtRp(catDb)} / ${fmtRp(catHg)} (${catPayPct}%)`]));
-          rightMeta.appendChild(catSisa <= 0
+          rightMeta.appendChild(h("span", { class: "text-pm font-medium" }, [`${fmtRp(catDb)} (${catPayPct}%)`]));
+          rightMeta.appendChild(catDb >= catE
             ? statusPill("✓ Lunas", "var(--green)", "var(--green-bg)")
             : statusPill(`Sisa ${fmtRp(catSisa)}`, "var(--orange)", "var(--orange-bg)"));
           catStatsRow.appendChild(rightMeta);
         }
         card.appendChild(catStatsRow);
-        if (catHg > 0) {
+        if (catDb > 0) {
           const progWrap = div("mb-3");
           progWrap.appendChild(progBar(catPayPct, "var(--green)", "h-[6px]"));
           card.appendChild(progWrap);
@@ -2174,13 +2170,12 @@
           if (isCollapsed) return; // skip rendering items if collapsed
 
           const list = div("budget-items");
-          const colHdr = div("hidden md:grid md:grid-cols-[34px_minmax(0,1fr)_126px_96px_96px_96px_72px] gap-2 items-center px-1 pb-1.5 mb-0.5 border-b border-pb/60 text-[11px] font-semibold text-pm");
+          const colHdr = div("hidden md:grid md:grid-cols-[34px_minmax(0,1fr)_136px_110px_110px_72px] gap-2 items-center px-1 pb-1.5 mb-0.5 border-b border-pb/60 text-[11px] font-semibold text-pm");
           colHdr.append(
             h("span", {}, [""]),
             h("span", {}, ["Item"]),
             h("span", {}, ["Status"]),
             h("span", { class: "text-right" }, ["Estimasi"]),
-            h("span", { class: "text-right" }, ["Harga Asli"]),
             h("span", { class: "text-right" }, ["Dibayar"]),
             h("span", { class: "text-right" }, ["Aksi"])
           );
@@ -2202,7 +2197,7 @@
               renderBulkActionBar();
             });
 
-            const row = div("budget-item flex gap-1.5 py-2 md:grid md:grid-cols-[34px_minmax(0,1fr)_126px_96px_96px_96px_72px] md:gap-2 md:items-center border-b border-pb/45 items-start");
+            const row = div("budget-item flex gap-1.5 py-2 md:grid md:grid-cols-[34px_minmax(0,1fr)_136px_110px_110px_72px] md:gap-2 md:items-center border-b border-pb/45 items-start");
             const main = div("flex-1 min-w-0");
 
             const nameRow = div("flex items-baseline gap-2");
@@ -2264,11 +2259,10 @@
             const isDefaultName = name => !name || name === "Vendor Utama" || /^Vendor Baru \d+$/.test(name);
             const hasSingleCustomVendor = optionsList.length === 1 && activeOpt && !isDefaultName(activeOpt.name);
 
-            const hg = Number(item.harga) || 0, db = Number(item.dibayar) || 0;
-            let statusText = "Belum harga", statusColor = "var(--pm)", statusBg = "var(--pl)";
-            if (hg > 0 && db >= hg) { statusText = "✓ Lunas"; statusColor = "var(--green)"; statusBg = "var(--green-bg)"; }
-            else if (hg > 0 && db > 0) { statusText = `DP • Sisa ${fmtCompact(hg - db) || fmtRp(hg - db)}`; statusColor = "var(--orange)"; statusBg = "var(--orange-bg)"; }
-            else if (hg > 0) { statusText = "Belum bayar"; statusColor = "var(--orange)"; statusBg = "var(--orange-bg)"; }
+            const estVal = Number(item.estimasi) || 0, db = Number(item.dibayar) || 0;
+            let statusText = "Belum bayar", statusColor = "var(--pm)", statusBg = "var(--pl)";
+            if (db > 0 && (estVal === 0 || db >= estVal)) { statusText = "✓ Lunas"; statusColor = "var(--green)"; statusBg = "var(--green-bg)"; }
+            else if (db > 0 && db < estVal) { statusText = `DP • Sisa ${fmtCompact(estVal - db) || fmtRp(estVal - db)}`; statusColor = "var(--orange)"; statusBg = "var(--orange-bg)"; }
 
             const makePayPill = () => {
               const p = h("button", {
@@ -2325,7 +2319,7 @@
               class: "text-[11px] text-pm font-medium bg-transparent border-none p-0 cursor-pointer hover:text-pd transition-colors text-left",
               "aria-label": `Atur pembayaran ${item.name}`,
               onclick: () => openModal("budget_pay", { item, cat: state.activeCat })
-            }, [`Harga ${hg ? fmtRp(hg) : "–"} • Dibayar ${db ? fmtRp(db) : "–"}`]);
+            }, [`Dibayar ${db ? fmtRp(db) : "–"}`]);
             mobMetaRow.appendChild(pairBtn);
             main.appendChild(mobMetaRow);
 
@@ -2341,20 +2335,12 @@
             const pcStatusCell = div("hidden md:flex md:items-center");
             pcStatusCell.appendChild(makePayPill());
 
-            const estVal = Number(item.estimasi) || 0;
             const pcEstCell = h("button", {
               type: "button",
               class: CLS_FIG + " hidden md:block text-right text-[13px] font-medium text-pm bg-transparent border-none p-0 cursor-pointer hover:text-pk truncate",
               title: "Kelola detail & opsi vendor",
               onclick: () => openModal("budget_options", { item, cat: state.activeCat })
             }, [estVal ? fmtRp(estVal) : "–"]);
-
-            const pcHargaCell = h("button", {
-              type: "button",
-              class: CLS_FIG + " hidden md:block text-right text-[13px] font-medium text-pd bg-transparent border-none p-0 cursor-pointer hover:text-pk truncate",
-              title: "Atur Harga Asli",
-              onclick: () => openModal("budget_pay", { item, cat: state.activeCat })
-            }, [hg ? fmtRp(hg) : "–"]);
 
             const pcDibayarCell = h("button", {
               type: "button",
@@ -2373,7 +2359,7 @@
             del.appendChild(icon("trash", { fontSize: "17px", color: "var(--pm)" }));
             acts.append(eb, del);
 
-            row.append(chk, main, pcStatusCell, pcEstCell, pcHargaCell, pcDibayarCell, acts);
+            row.append(chk, main, pcStatusCell, pcEstCell, pcDibayarCell, acts);
             budgetFrag.appendChild(row);
           });
 
@@ -2385,7 +2371,7 @@
         const tot = div("budget-total mt-2.5 pt-2.5 border-t border-pb/50");
         const totTitle = div("text-[12px] text-pm font-semibold mb-1"); totTitle.textContent = `Total ${state.activeCat}`;
         tot.appendChild(totTitle);
-        [["Estimasi", "estimasi", "var(--pd)"], ["Harga Asli", "harga", "var(--pm)"], ["Dibayar", "dibayar", "var(--green)"]].forEach(([label, f, color]) => {
+        [["Estimasi", "estimasi", "var(--pd)"], ["Dibayar", "dibayar", "var(--green)"]].forEach(([label, f, color]) => {
           const row = div("flex items-baseline gap-3 py-1");
           const l = h("span", { class: "text-[12.5px] text-pm font-medium whitespace-nowrap" }, [label]);
           const dots = div("flex-1 border-b border-dotted border-pb/70");
@@ -2406,9 +2392,9 @@
       const dana = state.data.dana || [];
       const totalD = totalDana();
       const totalE = totalOf("estimasi");
-      const totalH = totalOf("harga");
+      const totalDibayar = totalOf("dibayar");
       const selisihE = totalD - totalE;
-      const selisihH = totalD - totalH;
+      const sisaDana = totalD - totalDibayar;
 
       // Aurora page head: Tambah lives here, next to the title.
       const headAddBtn = h("button", { class: CLS_BTN_PRIMARY, onclick: () => openModal("dana", { id: "", nama: "", jumlah: "", keterangan: "" }) });
@@ -2428,11 +2414,11 @@
       bigRow.append(bigLabel, bigNum);
       sumCard.appendChild(bigRow);
 
-      // 2x2 grid: estimasi vs harga asli, selisih
+      // 2x2 grid: estimasi vs sudah dibayar
       const g4 = div("grid grid-cols-2 gap-2 mb-2");
       [
         ["Estimasi Budget", totalE, "var(--pk)"],
-        ["Harga Asli", totalH, "var(--pm)"],
+        ["Sudah Dibayar", totalDibayar, "var(--green)"],
       ].forEach(([l, v, color]) => {
         const box = div("bg-pl rounded-[12px] p-[8px_6px] text-center");
         const lbl = div("text-[12px] text-pm mb-0.5 font-medium"); lbl.textContent = l;
@@ -2443,7 +2429,7 @@
 
       // Selisih pills
       const pillRow = div("grid grid-cols-2 gap-2 mb-2.5");
-      [["vs Estimasi", selisihE], ["vs Harga Asli", selisihH]].forEach(([label, val]) => {
+      [["vs Estimasi", selisihE], ["Sisa Dana", sisaDana]].forEach(([label, val]) => {
         const pill = div("");
         const isPlus = val >= 0;
         pill.className = `p-[8px_10px] rounded-[10px]`;
@@ -3440,16 +3426,16 @@
       const wb = XLSX.utils.book_new();
       const d = state.data;
 
-      const sumRows = [["RINGKASAN ANGGARAN PERNIKAHAN HARIS & ALYA", "", "", "", ""], [""], ["Kategori", "Estimasi (Rp)", "Harga Asli (Rp)", "Dibayar (Rp)", "Sisa (Rp)"]];
-      CATS.forEach(cat => { const e = catSum(cat, "estimasi"), h2 = catSum(cat, "harga"), db = catSum(cat, "dibayar"); sumRows.push([cat, e, h2, db, h2 - db]); });
-      sumRows.push([""], ["GRAND TOTAL", totalOf("estimasi"), totalOf("harga"), totalOf("dibayar"), totalOf("harga") - totalOf("dibayar")]);
-      const wsSummary = XLSX.utils.aoa_to_sheet(sumRows); wsSummary["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 16 }];
+      const sumRows = [["RINGKASAN ANGGARAN PERNIKAHAN HARIS & ALYA", "", "", ""], [""], ["Kategori", "Estimasi (Rp)", "Dibayar (Rp)", "Sisa (Rp)"]];
+      CATS.forEach(cat => { const e = catSum(cat, "estimasi"), db = catSum(cat, "dibayar"); sumRows.push([cat, e, db, Math.max(0, e - db)]); });
+      sumRows.push([""], ["GRAND TOTAL", totalOf("estimasi"), totalOf("dibayar"), Math.max(0, totalOf("estimasi") - totalOf("dibayar"))]);
+      const wsSummary = XLSX.utils.aoa_to_sheet(sumRows); wsSummary["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 16 }];
       XLSX.utils.book_append_sheet(wb, wsSummary, "Ringkasan Budget");
 
       CATS.forEach(cat => {
         const items = d.budget[cat] || [];
-        const rows = [["Sub-Kategori", "Item", "Estimasi (Rp)", "Harga Asli (Rp)", "Dibayar (Rp)", "Sisa (Rp)"], ...items.map(i => [i.subcat || "Umum", i.name, Number(i.estimasi) || 0, Number(i.harga) || 0, Number(i.dibayar) || 0, (Number(i.harga) || 0) - (Number(i.dibayar) || 0)]), [""], ["", "TOTAL", catSum(cat, "estimasi"), catSum(cat, "harga"), catSum(cat, "dibayar"), catSum(cat, "harga") - catSum(cat, "dibayar")]];
-        const ws = XLSX.utils.aoa_to_sheet(rows); ws["!cols"] = [{ wch: 18 }, { wch: 32 }, { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 16 }];
+        const rows = [["Sub-Kategori", "Item", "Estimasi (Rp)", "Dibayar (Rp)", "Sisa (Rp)"], ...items.map(i => { const e = Number(i.estimasi) || 0, db = Number(i.dibayar) || 0; return [i.subcat || "Umum", i.name, e, db, Math.max(0, e - db)]; }), [""], ["", "TOTAL", catSum(cat, "estimasi"), catSum(cat, "dibayar"), Math.max(0, catSum(cat, "estimasi") - catSum(cat, "dibayar"))]];
+        const ws = XLSX.utils.aoa_to_sheet(rows); ws["!cols"] = [{ wch: 18 }, { wch: 32 }, { wch: 18 }, { wch: 18 }, { wch: 16 }];
         XLSX.utils.book_append_sheet(wb, ws, cat);
       });
 
@@ -3473,7 +3459,7 @@
       const danaList = d.dana || [];
       const totalD = danaList.reduce((s, i) => s + (Number(i.jumlah) || 0), 0);
       const totalEst = totalOf("estimasi");
-      const totalHarga = totalOf("harga");
+      const totalDibayarXls = totalOf("dibayar");
       const danaRows = [
         ["RINGKASAN KEUANGAN HARIS & ALYA", "", ""], [""],
         ["Sumber Dana", "Jumlah (Rp)", "Keterangan"],
@@ -3482,10 +3468,10 @@
         ["TOTAL DANA TERSEDIA", totalD, ""],
         [""],
         ["Total Estimasi Budget", totalEst, ""],
-        ["Total Harga Asli", totalHarga, ""],
+        ["Total Dibayar", totalDibayarXls, ""],
         [""],
         ["Selisih Dana vs Estimasi", totalD - totalEst, totalD >= totalEst ? "✓ Cukup" : "⚠ Kurang"],
-        ["Selisih Dana vs Harga Asli", totalD - totalHarga, totalD >= totalHarga ? "✓ Cukup" : "⚠ Kurang"],
+        ["Sisa Dana Setelah Bayar", totalD - totalDibayarXls, totalD >= totalDibayarXls ? "✓ Cukup" : "⚠ Kurang"],
       ];
       const wsDana = XLSX.utils.aoa_to_sheet(danaRows); wsDana["!cols"] = [{ wch: 30 }, { wch: 20 }, { wch: 18 }];
       XLSX.utils.book_append_sheet(wb, wsDana, "Dana & Keuangan");
@@ -3520,7 +3506,6 @@
       const est = Number(item.estimasi) || 0;
       const prevHarga = Number(item.harga) || 0;
       const prevDibayar = Number(item.dibayar) || 0;
-      let curHarga = prevHarga > 0 ? prevHarga : est;
       let curDibayar = prevDibayar;
 
       const summary = div("p-3 rounded-[14px] border border-pb bg-pl/45 mb-3.5");
@@ -3533,16 +3518,6 @@
       sumSub.textContent = `Estimasi: ${est ? fmtRp(est) : "Belum diatur"}`;
       summary.append(sumTop, sumSub);
       body.appendChild(summary);
-
-      const grid2 = div("grid grid-cols-2 gap-2.5");
-      const hrgInp = h("input", {
-        type: "text",
-        inputmode: "numeric",
-        class: CLS_INP,
-        placeholder: "Harga asli...",
-        value: curHarga ? curHarga.toLocaleString("id-ID") : ""
-      });
-      hrgInp.style.textAlign = "right";
 
       const dbInp = h("input", {
         type: "text",
@@ -3568,37 +3543,25 @@
       bindThousandsInput(addInp, v => { addVal = v; });
 
       function updateLiveStatus() {
-        let txt = "Isi harga asli", col = "var(--pm)", bg = "var(--pl)";
-        if (curHarga > 0 && curDibayar >= curHarga) {
+        let txt = "Belum dibayar", col = "var(--pm)", bg = "var(--pl)";
+        if (curDibayar > 0 && (est === 0 || curDibayar >= est)) {
           txt = "✓ Lunas"; col = "var(--green)"; bg = "var(--green-bg)";
-        } else if (curHarga > 0 && curDibayar > 0) {
-          txt = `Sisa ${fmtRp(curHarga - curDibayar)}`; col = "var(--orange)"; bg = "var(--orange-bg)";
-        } else if (curHarga > 0) {
-          txt = "Belum dibayar"; col = "var(--orange)"; bg = "var(--orange-bg)";
+        } else if (curDibayar > 0 && curDibayar < est) {
+          txt = `Sisa ${fmtRp(est - curDibayar)}`; col = "var(--orange)"; bg = "var(--orange-bg)";
         }
         liveStatusEl.textContent = txt;
         liveStatusEl.style.color = col;
         liveStatusEl.style.background = bg;
-        addBox.style.display = (curDibayar > 0 && curHarga > curDibayar) ? "" : "none";
+        addBox.style.display = (curDibayar > 0 && est > curDibayar) ? "" : "none";
       }
 
       function syncInputs() {
-        hrgInp.value = curHarga ? curHarga.toLocaleString("id-ID") : "";
         dbInp.value = curDibayar ? curDibayar.toLocaleString("id-ID") : "";
         updateLiveStatus();
       }
 
-      bindThousandsInput(hrgInp, v => { curHarga = v; updateLiveStatus(); });
       bindThousandsInput(dbInp, v => { curDibayar = v; updateLiveStatus(); });
-
-      const hrgWrap = field("Harga Asli", hrgInp);
-      if (prevHarga === 0 && est > 0) {
-        const hint = div("text-[11px] text-pk font-medium -mt-2 mb-3");
-        hint.textContent = "Otomatis dari estimasi";
-        hrgWrap.appendChild(hint);
-      }
-      grid2.append(hrgWrap, field("Dibayar", dbInp));
-      body.appendChild(grid2);
+      body.appendChild(field("Dibayar", dbInp));
 
       // Quick-preset pills
       const presetRow = div("flex flex-wrap gap-1.5 mb-3.5");
@@ -3614,27 +3577,26 @@
       };
 
       if (est > 0) {
-        presetRow.appendChild(makePreset("= Estimasi", () => {
-          curHarga = est;
+        presetRow.appendChild(makePreset("DP 30%", () => {
+          curDibayar = Math.round(est * 0.3);
+          syncInputs();
+        }));
+        presetRow.appendChild(makePreset("DP 50%", () => {
+          curDibayar = Math.round(est * 0.5);
+          syncInputs();
+        }));
+        presetRow.appendChild(makePreset("✓ Lunas 100%", () => {
+          curDibayar = est;
+          syncInputs();
+        }, true));
+      }
+      if (curDibayar > 0) {
+        presetRow.appendChild(makePreset("Reset Rp 0", () => {
+          curDibayar = 0;
           syncInputs();
         }));
       }
-      presetRow.appendChild(makePreset("DP 30%", () => {
-        curHarga = curHarga || est;
-        curDibayar = Math.round(curHarga * 0.3);
-        syncInputs();
-      }));
-      presetRow.appendChild(makePreset("DP 50%", () => {
-        curHarga = curHarga || est;
-        curDibayar = Math.round(curHarga * 0.5);
-        syncInputs();
-      }));
-      presetRow.appendChild(makePreset("✓ Lunas 100%", () => {
-        curHarga = curHarga || est;
-        curDibayar = curHarga;
-        syncInputs();
-      }, true));
-      body.appendChild(presetRow);
+      if (presetRow.childNodes.length > 0) body.appendChild(presetRow);
 
       // "+ Tambah Bayar" top-up row for existing DP items
       const applyAdd = () => {
@@ -3659,7 +3621,7 @@
       const lunasSisaBtn = h("button", {
         type: "button",
         class: "px-3 min-h-[38px] rounded-xl bg-green-bg text-green text-[12px] font-semibold border-none cursor-pointer shrink-0",
-        onclick: () => { curDibayar = curHarga; syncInputs(); }
+        onclick: () => { curDibayar = est; syncInputs(); }
       }, ["Lunasi Sisa"]);
       addRow.append(addInp, addConfirmBtn, lunasSisaBtn);
       addBox.append(addLabel, addRow);
@@ -3668,13 +3630,13 @@
       updateLiveStatus();
 
       body.appendChild(btnRow("Simpan Pembayaran", () => {
-        item.harga = curHarga;
         item.dibayar = curDibayar;
+        item.harga = curDibayar;
         syncActiveOptionPayment(item);
         scheduleSave();
         closeModal();
         renderContent();
-        if (curHarga !== prevHarga || curDibayar !== prevDibayar) {
+        if (curDibayar !== prevDibayar || prevHarga !== curDibayar) {
           showUndoToast(`Pembayaran ${item.name} diperbarui`, () => {
             item.harga = prevHarga;
             item.dibayar = prevDibayar;
@@ -3789,7 +3751,7 @@
           nameInp.style.marginBottom = "8px";
           nameInp.addEventListener("input", e => { opt.name = e.target.value; });
 
-          const grid3 = div("grid grid-cols-3 gap-1.5");
+          const grid2 = div("grid grid-cols-2 gap-2");
 
           const makeFormattedInp = (placeholder, val, onUpdate) => {
             const inp = h("input", { type: "text", inputmode: "numeric", class: CLS_INP_SM, placeholder: placeholder, value: val ? Number(val).toLocaleString("id-ID") : "" });
@@ -3799,37 +3761,26 @@
           };
 
           const est = makeFormattedInp("Estimasi", opt.estimasi, v => { opt.estimasi = v; });
-          const hrg = makeFormattedInp("Harga", opt.harga, v => { opt.harga = v; });
-          const db = makeFormattedInp("Bayar", opt.dibayar, v => { opt.dibayar = v; });
+          const db = makeFormattedInp("Bayar", opt.dibayar, v => { opt.dibayar = v; opt.harga = v; });
 
-          grid3.append(
+          grid2.append(
             field("Estimasi", est),
-            field("Harga Asli", hrg),
             field("Dibayar", db)
           );
 
           const optQuickRow = div("flex flex-wrap items-center gap-1.5 -mt-1.5 mb-1");
-          const sameEstBtn = h("button", {
-            type: "button",
-            class: "text-[11px] font-medium px-2.5 py-1 min-h-[30px] rounded-full border border-pb bg-surface text-pm hover:text-pk cursor-pointer",
-            onclick: () => {
-              opt.harga = Number(opt.estimasi) || 0;
-              hrg.value = opt.harga ? opt.harga.toLocaleString("id-ID") : "";
-            }
-          }, ["Harga = Estimasi"]);
           const quickPayBtn = h("button", {
             type: "button",
             class: "text-[11px] font-semibold px-2.5 py-1 min-h-[30px] rounded-full border-none bg-green-bg text-green cursor-pointer hover:opacity-90",
             onclick: () => {
-              opt.harga = Number(opt.harga) || Number(opt.estimasi) || 0;
-              opt.dibayar = opt.harga;
-              hrg.value = opt.harga ? opt.harga.toLocaleString("id-ID") : "";
+              opt.dibayar = Number(opt.estimasi) || 0;
+              opt.harga = opt.dibayar;
               db.value = opt.dibayar ? opt.dibayar.toLocaleString("id-ID") : "";
             }
           }, ["✓ Lunasi"]);
-          optQuickRow.append(sameEstBtn, quickPayBtn);
+          optQuickRow.appendChild(quickPayBtn);
 
-          optRow.append(nameInp, grid3, optQuickRow);
+          optRow.append(nameInp, grid2, optQuickRow);
           listContainer.appendChild(optRow);
         });
       }
@@ -3867,8 +3818,8 @@
         const selectedOpt = options.find(o => o.id === activeOptionId);
         if (selectedOpt) {
           item.estimasi = selectedOpt.estimasi || 0;
-          item.harga = selectedOpt.harga || 0;
           item.dibayar = selectedOpt.dibayar || 0;
+          item.harga = item.dibayar;
         }
 
         scheduleSave();
@@ -4058,7 +4009,7 @@
             if (!state.selectedBudgetIds.includes(item.id)) return;
             const prevHarga = Number(item.harga) || 0;
             const prevDibayar = Number(item.dibayar) || 0;
-            const target = prevHarga || Number(item.estimasi) || 0;
+            const target = Number(item.estimasi) || 0;
             if (target > 0) {
               snapshots.push({ item, prevHarga, prevDibayar });
               item.harga = target;
@@ -4070,7 +4021,7 @@
             }
           });
           if (paidCount === 0) {
-            showUndoToast("Item terpilih belum punya estimasi/harga.", null, 3500);
+            showUndoToast("Item terpilih belum punya estimasi.", null, 3500);
             return;
           }
           state.selectedBudgetIds = [];
@@ -4078,7 +4029,7 @@
           renderContent();
           renderBulkActionBar();
           const msg = skippedCount > 0
-            ? `${paidCount} item dilunasi (${skippedCount} belum punya harga)`
+            ? `${paidCount} item dilunasi (${skippedCount} belum punya estimasi)`
             : `${paidCount} item ditandai lunas`;
           showUndoToast(msg, () => {
             snapshots.forEach(s => {
