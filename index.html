@@ -24,7 +24,7 @@
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="assets/tailwind.css?v=20261210-perf1" />
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261211-pay1" />
   
 </head>
 
@@ -168,6 +168,7 @@
       inspirasiView: "grid", // grid|table (aurora-pages-001: ubin galeri jadi tampilan utama, tabel tetap ada sebagai mode daftar)
       editingCheckId: null,
       editingKuaId: null,
+      editingBudgetNameId: null,
       modal: null, // null|setup|info|vendor|guest|tl|dana|inspirasi|image_preview|palette_color
       modalForm: {},
       data: {
@@ -268,6 +269,14 @@
     function subcatSum(cat, subcat, f) {
       return (state.data.budget[cat] || []).filter(i => (i.subcat || "Umum") === subcat).reduce((s, i) => s + (Number(i[f]) || 0), 0);
     }
+    function syncActiveOptionPayment(item) {
+      if (!item || !Array.isArray(item.options) || item.options.length === 0) return;
+      const opt = item.options.find(o => o.id === item.activeOptionId) || item.options[0];
+      if (opt) {
+        opt.harga = Number(item.harga) || 0;
+        opt.dibayar = Number(item.dibayar) || 0;
+      }
+    }
     function digitsOnly(v) { return String(v || "").replace(/\D/g, ""); }
     function bindThousandsInput(inp, onUpdate) {
       // Every money input in the app goes through this one helper: live
@@ -298,12 +307,18 @@
       }
       const t = div("toast");
       const msg = h("span", {}, [message]);
-      const btn = h("button", { type: "button" }, ["Urungkan"]);
       let done = false;
       const dismiss = () => { if (done) return; done = true; clearTimeout(timer); t.remove(); };
       const timer = setTimeout(dismiss, ms);
-      btn.addEventListener("click", () => { dismiss(); if (onUndo) onUndo(); });
-      t.append(msg, btn);
+      if (onUndo) {
+        const btn = h("button", { type: "button" }, ["Urungkan"]);
+        btn.addEventListener("click", () => { dismiss(); onUndo(); });
+        t.append(msg, btn);
+      } else {
+        t.style.paddingRight = "14px";
+        t.style.minHeight = "44px";
+        t.appendChild(msg);
+      }
       toastContainer.appendChild(t);
       return dismiss;
     }
@@ -1117,6 +1132,7 @@
     function navigate(page) {
       state.page = page;
       state.selectedBudgetIds = [];
+      state.editingBudgetNameId = null;
       render();
       window.scrollTo(0, 0);
     }
@@ -2068,13 +2084,51 @@
             const row = div("budget-item flex gap-1.5 py-3 border-b border-pb/50 items-start");
             const main = div("flex-1 min-w-0");
 
-            const nameRow = div("flex items-baseline gap-2 cursor-pointer", [], { role: "button", tabindex: "0", "aria-label": `Kelola item ${item.name}` });
-            nameRow.addEventListener("click", () => openModal("budget_options", { item, cat: state.activeCat }));
-            nameRow.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal("budget_options", { item, cat: state.activeCat }); } });
-            const name = div("flex-1 min-w-0 text-[14.5px] text-pd font-semibold break-words"); name.textContent = item.name;
-            const estFig = div(CLS_FIG + " text-[15px] font-bold whitespace-nowrap shrink-0");
-            estFig.textContent = Number(item.estimasi) ? fmtRp(Number(item.estimasi)) : "–";
-            nameRow.append(name, estFig);
+            const nameRow = div("flex items-baseline gap-2");
+            if (state.editingBudgetNameId === item.id) {
+              const nameInp = h("input", {
+                type: "text",
+                class: CLS_INP_SM + " flex-1 min-w-0",
+                value: item.name || "",
+                placeholder: "Nama barang...",
+                "aria-label": "Ubah nama item"
+              });
+              let committed = false;
+              const finishRename = (save) => {
+                if (committed) return;
+                committed = true;
+                const trimmed = nameInp.value.trim();
+                const changed = save && trimmed && trimmed !== item.name;
+                if (changed) item.name = trimmed;
+                state.editingBudgetNameId = null;
+                if (changed) scheduleSave();
+                renderContent();
+              };
+              nameInp.addEventListener("blur", () => finishRename(true));
+              nameInp.addEventListener("keydown", e => {
+                if (e.key === "Enter") { e.preventDefault(); finishRename(true); }
+                else if (e.key === "Escape") { e.preventDefault(); finishRename(false); }
+              });
+              nameRow.appendChild(nameInp);
+              setTimeout(() => { if (nameInp.isConnected) { nameInp.focus(); nameInp.select(); } }, 20);
+            } else {
+              const nameBtn = h("button", {
+                type: "button",
+                class: "text-left flex-1 min-w-0 text-[14.5px] text-pd font-semibold break-words bg-transparent border-none p-0 cursor-pointer hover:text-pk transition-colors",
+                title: "Klik untuk ubah nama",
+                "aria-label": `Ubah nama ${item.name}`,
+                onclick: () => { state.editingBudgetNameId = item.id; renderContent(); }
+              }, [item.name]);
+              nameRow.appendChild(nameBtn);
+            }
+            const estFig = h("button", {
+              type: "button",
+              class: CLS_FIG + " text-[15px] font-bold whitespace-nowrap shrink-0 bg-transparent border-none p-0 text-pd cursor-pointer hover:text-pk transition-colors",
+              title: "Kelola detail & opsi vendor",
+              "aria-label": `Kelola detail ${item.name}`,
+              onclick: () => openModal("budget_options", { item, cat: state.activeCat })
+            }, [Number(item.estimasi) ? fmtRp(Number(item.estimasi)) : "–"]);
+            nameRow.appendChild(estFig);
             if (item.link) {
               const lk = h("a", { href: item.link, target: "_blank", class: "inline-flex items-center text-pm no-underline shrink-0 self-center" });
               lk.appendChild(icon("shopping-cart", { fontSize: "14px" }));
@@ -2093,10 +2147,21 @@
 
             const metaRow = div("flex items-center gap-1.5 flex-wrap mt-1.5");
             const hg = Number(item.harga) || 0, db = Number(item.dibayar) || 0;
-            if (hg > 0 && db >= hg) metaRow.appendChild(statusPill("✓ Lunas", "var(--green)", "var(--green-bg)"));
-            else if (hg > 0 && db > 0) metaRow.appendChild(statusPill(`DP • Sisa ${fmtRp(hg - db)}`, "var(--orange)", "var(--orange-bg)"));
-            else if (hg > 0) metaRow.appendChild(statusPill("Belum dibayar", "var(--orange)", "var(--orange-bg)"));
-            else metaRow.appendChild(statusPill("Belum ada harga", "var(--pm)", "var(--pl)"));
+            let statusText = "Belum ada harga", statusColor = "var(--pm)", statusBg = "var(--pl)";
+            if (hg > 0 && db >= hg) { statusText = "✓ Lunas"; statusColor = "var(--green)"; statusBg = "var(--green-bg)"; }
+            else if (hg > 0 && db > 0) { statusText = `DP • Sisa ${fmtRp(hg - db)}`; statusColor = "var(--orange)"; statusBg = "var(--orange-bg)"; }
+            else if (hg > 0) { statusText = "Belum dibayar"; statusColor = "var(--orange)"; statusBg = "var(--orange-bg)"; }
+
+            const payPill = h("button", {
+              type: "button",
+              class: "inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-[4px] min-h-[28px] rounded-full whitespace-nowrap border-none cursor-pointer transition-opacity hover:opacity-85",
+              title: "Klik untuk atur pembayaran",
+              "aria-label": `Atur pembayaran ${item.name}`,
+              onclick: () => openModal("budget_pay", { item, cat: state.activeCat })
+            }, [statusText]);
+            payPill.style.color = statusColor;
+            payPill.style.background = statusBg;
+            metaRow.appendChild(payPill);
 
             if (hasMultipleOptions) {
               const sel = h("select");
@@ -2128,9 +2193,13 @@
               metaRow.appendChild(vLabel);
             }
 
-            const pairTxt = h("span", { class: "text-[11.5px] text-pm font-medium" });
-            pairTxt.textContent = `Harga ${hg ? fmtRp(hg) : "–"} • Dibayar ${db ? fmtRp(db) : "–"}`;
-            metaRow.appendChild(pairTxt);
+            const pairBtn = h("button", {
+              type: "button",
+              class: "text-[11.5px] text-pm font-medium bg-transparent border-none p-0 cursor-pointer hover:text-pd transition-colors text-left",
+              "aria-label": `Atur pembayaran ${item.name}`,
+              onclick: () => openModal("budget_pay", { item, cat: state.activeCat })
+            }, [`Harga ${hg ? fmtRp(hg) : "–"} • Dibayar ${db ? fmtRp(db) : "–"}`]);
+            metaRow.appendChild(pairBtn);
             main.appendChild(metaRow);
 
             const acts = div("flex gap-0.5 shrink-0 -mt-1");
@@ -2789,7 +2858,7 @@
       const handle = div("w-9 h-1.5 bg-pb rounded-full my-3 mx-auto md:hidden");
       sheet.appendChild(handle);
 
-      const titles = { info: "Edit Info Pernikahan", vendor: state.modalForm.id ? "Edit Vendor" : "Tambah Vendor", guest: state.modalForm.id ? "Edit Tamu" : "Tambah Tamu", tl: "Edit Milestone", dana: state.modalForm.id ? "Edit Sumber Dana" : "Tambah Sumber Dana", budget_options: "Kelola Opsi Vendor", lainnya_menu: "Menu Lainnya", fullscreen_guide: "Mode Layar Penuh di HP", inspirasi: state.modalForm.id ? "Edit Gambar Inspirasi" : "Tambah Gambar Inspirasi", image_preview: state.modalForm.title || "Preview Gambar", palette_color: state.modalForm.id ? "Edit Warna Palet" : "Tambah Warna Palet", text_prompt: state.modalForm.title || "Input", confirm_dialog: state.modalForm.title || "Konfirmasi" };
+      const titles = { info: "Edit Info Pernikahan", vendor: state.modalForm.id ? "Edit Vendor" : "Tambah Vendor", guest: state.modalForm.id ? "Edit Tamu" : "Tambah Tamu", tl: "Edit Milestone", dana: state.modalForm.id ? "Edit Sumber Dana" : "Tambah Sumber Dana", budget_pay: "Pembayaran Cepat", budget_options: "Kelola Opsi Vendor", lainnya_menu: "Menu Lainnya", fullscreen_guide: "Mode Layar Penuh di HP", inspirasi: state.modalForm.id ? "Edit Gambar Inspirasi" : "Tambah Gambar Inspirasi", image_preview: state.modalForm.title || "Preview Gambar", palette_color: state.modalForm.id ? "Edit Warna Palet" : "Tambah Warna Palet", text_prompt: state.modalForm.title || "Input", confirm_dialog: state.modalForm.title || "Konfirmasi" };
       const titleRow = div("flex items-center justify-between gap-3 p-[0_20px_14px] md:p-[18px_20px_14px] border-b border-pb mb-4");
       const title = div("font-['Plus_Jakarta_Sans',sans-serif] text-2xl text-pd font-medium"); title.id = "dialog-title";
       title.textContent = titles[state.modal] || "";
@@ -2804,6 +2873,7 @@
       else if (state.modal === "guest") renderGuestModal(body);
       else if (state.modal === "tl") renderTlModal(body);
       else if (state.modal === "dana") renderDanaModal(body);
+      else if (state.modal === "budget_pay") renderBudgetPayModal(body);
       else if (state.modal === "budget_options") renderBudgetOptionsModal(body);
       else if (state.modal === "lainnya_menu") renderLainnyaMenuModal(body);
       else if (state.modal === "fullscreen_guide") renderFullscreenGuideModal(body);
@@ -3331,6 +3401,186 @@
       XLSX.writeFile(wb, "Pernikahan_Haris_Alya.xlsx");
     }
 
+    function renderBudgetPayModal(body) {
+      const { item, cat } = state.modalForm;
+      if (!item) return;
+
+      const est = Number(item.estimasi) || 0;
+      const prevHarga = Number(item.harga) || 0;
+      const prevDibayar = Number(item.dibayar) || 0;
+      let curHarga = prevHarga > 0 ? prevHarga : est;
+      let curDibayar = prevDibayar;
+
+      const summary = div("p-3 rounded-[14px] border border-pb bg-pl/45 mb-3.5");
+      const sumTop = div("flex items-start justify-between gap-2");
+      const sumTitle = div("text-[15px] font-bold text-pd break-words flex-1 min-w-0");
+      sumTitle.textContent = item.name || "";
+      const liveStatusEl = h("span", { class: "inline-flex items-center text-[11px] font-semibold px-2.5 py-[3px] rounded-full whitespace-nowrap shrink-0" });
+      sumTop.append(sumTitle, liveStatusEl);
+      const sumSub = div("text-[12px] text-pm mt-1 font-medium");
+      sumSub.textContent = `Estimasi: ${est ? fmtRp(est) : "Belum diatur"}`;
+      summary.append(sumTop, sumSub);
+      body.appendChild(summary);
+
+      const grid2 = div("grid grid-cols-2 gap-2.5");
+      const hrgInp = h("input", {
+        type: "text",
+        inputmode: "numeric",
+        class: CLS_INP,
+        placeholder: "Harga asli...",
+        value: curHarga ? curHarga.toLocaleString("id-ID") : ""
+      });
+      hrgInp.style.textAlign = "right";
+
+      const dbInp = h("input", {
+        type: "text",
+        inputmode: "numeric",
+        class: CLS_INP,
+        placeholder: "Dibayar...",
+        value: curDibayar ? curDibayar.toLocaleString("id-ID") : ""
+      });
+      dbInp.style.textAlign = "right";
+
+      const addBox = div("p-3 rounded-[14px] border border-pb bg-pl/30 mb-3.5");
+      const addLabel = div("text-[11.5px] font-semibold text-pm mb-1.5");
+      addLabel.textContent = "+ Tambah Cicilan / Pelunasan";
+      const addRow = div("flex items-center gap-2");
+      let addVal = 0;
+      const addInp = h("input", {
+        type: "text",
+        inputmode: "numeric",
+        class: CLS_INP_SM + " flex-1 min-w-0",
+        placeholder: "Tambah nominal bayar..."
+      });
+      addInp.style.textAlign = "right";
+      bindThousandsInput(addInp, v => { addVal = v; });
+
+      function updateLiveStatus() {
+        let txt = "Isi harga asli", col = "var(--pm)", bg = "var(--pl)";
+        if (curHarga > 0 && curDibayar >= curHarga) {
+          txt = "✓ Lunas"; col = "var(--green)"; bg = "var(--green-bg)";
+        } else if (curHarga > 0 && curDibayar > 0) {
+          txt = `Sisa ${fmtRp(curHarga - curDibayar)}`; col = "var(--orange)"; bg = "var(--orange-bg)";
+        } else if (curHarga > 0) {
+          txt = "Belum dibayar"; col = "var(--orange)"; bg = "var(--orange-bg)";
+        }
+        liveStatusEl.textContent = txt;
+        liveStatusEl.style.color = col;
+        liveStatusEl.style.background = bg;
+        addBox.style.display = (curDibayar > 0 && curHarga > curDibayar) ? "" : "none";
+      }
+
+      function syncInputs() {
+        hrgInp.value = curHarga ? curHarga.toLocaleString("id-ID") : "";
+        dbInp.value = curDibayar ? curDibayar.toLocaleString("id-ID") : "";
+        updateLiveStatus();
+      }
+
+      bindThousandsInput(hrgInp, v => { curHarga = v; updateLiveStatus(); });
+      bindThousandsInput(dbInp, v => { curDibayar = v; updateLiveStatus(); });
+
+      const hrgWrap = field("Harga Asli", hrgInp);
+      if (prevHarga === 0 && est > 0) {
+        const hint = div("text-[11px] text-pk font-medium -mt-2 mb-3");
+        hint.textContent = "Otomatis dari estimasi";
+        hrgWrap.appendChild(hint);
+      }
+      grid2.append(hrgWrap, field("Dibayar", dbInp));
+      body.appendChild(grid2);
+
+      // Quick-preset pills
+      const presetRow = div("flex flex-wrap gap-1.5 mb-3.5");
+      const makePreset = (label, onClick, isLunas = false) => {
+        const b = h("button", {
+          type: "button",
+          class: isLunas
+            ? "inline-flex items-center gap-1 rounded-full px-3 py-1.5 min-h-[34px] text-[12px] font-semibold border-none bg-green-bg text-green cursor-pointer hover:opacity-90"
+            : "inline-flex items-center gap-1 rounded-full px-3 py-1.5 min-h-[34px] text-[12px] font-medium border border-pb bg-surface text-pm hover:text-pk cursor-pointer",
+          onclick: onClick
+        }, [label]);
+        return b;
+      };
+
+      if (est > 0) {
+        presetRow.appendChild(makePreset("= Estimasi", () => {
+          curHarga = est;
+          syncInputs();
+        }));
+      }
+      presetRow.appendChild(makePreset("DP 30%", () => {
+        curHarga = curHarga || est;
+        curDibayar = Math.round(curHarga * 0.3);
+        syncInputs();
+      }));
+      presetRow.appendChild(makePreset("DP 50%", () => {
+        curHarga = curHarga || est;
+        curDibayar = Math.round(curHarga * 0.5);
+        syncInputs();
+      }));
+      presetRow.appendChild(makePreset("✓ Lunas 100%", () => {
+        curHarga = curHarga || est;
+        curDibayar = curHarga;
+        syncInputs();
+      }, true));
+      body.appendChild(presetRow);
+
+      // "+ Tambah Bayar" top-up row for existing DP items
+      const applyAdd = () => {
+        if (!addVal) return;
+        curDibayar += addVal;
+        addVal = 0;
+        addInp.value = "";
+        syncInputs();
+      };
+      addInp.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.stopPropagation();
+          e.preventDefault();
+          applyAdd();
+        }
+      });
+      const addConfirmBtn = h("button", {
+        type: "button",
+        class: "px-3 min-h-[38px] rounded-xl bg-pk text-on-accent text-[12px] font-semibold border-none cursor-pointer shrink-0",
+        onclick: applyAdd
+      }, ["+ Tambah"]);
+      const lunasSisaBtn = h("button", {
+        type: "button",
+        class: "px-3 min-h-[38px] rounded-xl bg-green-bg text-green text-[12px] font-semibold border-none cursor-pointer shrink-0",
+        onclick: () => { curDibayar = curHarga; syncInputs(); }
+      }, ["Lunasi Sisa"]);
+      addRow.append(addInp, addConfirmBtn, lunasSisaBtn);
+      addBox.append(addLabel, addRow);
+      body.appendChild(addBox);
+
+      updateLiveStatus();
+
+      body.appendChild(btnRow("Simpan Pembayaran", () => {
+        item.harga = curHarga;
+        item.dibayar = curDibayar;
+        syncActiveOptionPayment(item);
+        scheduleSave();
+        closeModal();
+        renderContent();
+        if (curHarga !== prevHarga || curDibayar !== prevDibayar) {
+          showUndoToast(`Pembayaran ${item.name} diperbarui`, () => {
+            item.harga = prevHarga;
+            item.dibayar = prevDibayar;
+            syncActiveOptionPayment(item);
+            scheduleSave();
+            renderContent();
+          });
+        }
+      }));
+
+      const fullLink = h("button", {
+        type: "button",
+        class: "w-full mt-2.5 text-center text-[12.5px] font-medium text-pm hover:text-pk bg-transparent border-none cursor-pointer py-2",
+        onclick: () => openModal("budget_options", { item, cat })
+      }, ["Edit detail, link & opsi vendor lengkap"]);
+      body.appendChild(fullLink);
+    }
+
     function renderBudgetOptionsModal(body) {
       const { item, cat } = state.modalForm;
       if (!item) return;
@@ -3446,7 +3696,28 @@
             field("Dibayar", db)
           );
 
-          optRow.append(nameInp, grid3);
+          const optQuickRow = div("flex flex-wrap items-center gap-1.5 -mt-1.5 mb-1");
+          const sameEstBtn = h("button", {
+            type: "button",
+            class: "text-[11px] font-medium px-2.5 py-1 min-h-[30px] rounded-full border border-pb bg-surface text-pm hover:text-pk cursor-pointer",
+            onclick: () => {
+              opt.harga = Number(opt.estimasi) || 0;
+              hrg.value = opt.harga ? opt.harga.toLocaleString("id-ID") : "";
+            }
+          }, ["Harga = Estimasi"]);
+          const quickPayBtn = h("button", {
+            type: "button",
+            class: "text-[11px] font-semibold px-2.5 py-1 min-h-[30px] rounded-full border-none bg-green-bg text-green cursor-pointer hover:opacity-90",
+            onclick: () => {
+              opt.harga = Number(opt.harga) || Number(opt.estimasi) || 0;
+              opt.dibayar = opt.harga;
+              hrg.value = opt.harga ? opt.harga.toLocaleString("id-ID") : "";
+              db.value = opt.dibayar ? opt.dibayar.toLocaleString("id-ID") : "";
+            }
+          }, ["✓ Lunasi"]);
+          optQuickRow.append(sameEstBtn, quickPayBtn);
+
+          optRow.append(nameInp, grid3, optQuickRow);
           listContainer.appendChild(optRow);
         });
       }
@@ -3663,7 +3934,53 @@
       });
       cancelBtn.appendChild(icon("x", { fontSize: "18px" }));
 
-      right.append(select, cancelBtn);
+      const bulkLunasBtn = h("button", {
+        type: "button",
+        class: "inline-flex items-center gap-1 bg-green-bg text-green border-none rounded-lg px-3 min-h-[36px] text-xs font-semibold cursor-pointer hover:opacity-90",
+        onclick: () => {
+          const allItems = state.data.budget[state.activeCat] || [];
+          const snapshots = [];
+          let paidCount = 0;
+          let skippedCount = 0;
+          allItems.forEach(item => {
+            if (!state.selectedBudgetIds.includes(item.id)) return;
+            const prevHarga = Number(item.harga) || 0;
+            const prevDibayar = Number(item.dibayar) || 0;
+            const target = prevHarga || Number(item.estimasi) || 0;
+            if (target > 0) {
+              snapshots.push({ item, prevHarga, prevDibayar });
+              item.harga = target;
+              item.dibayar = target;
+              syncActiveOptionPayment(item);
+              paidCount++;
+            } else {
+              skippedCount++;
+            }
+          });
+          if (paidCount === 0) {
+            showUndoToast("Item terpilih belum punya estimasi/harga.", null, 3500);
+            return;
+          }
+          state.selectedBudgetIds = [];
+          scheduleSave();
+          renderContent();
+          renderBulkActionBar();
+          const msg = skippedCount > 0
+            ? `${paidCount} item dilunasi (${skippedCount} belum punya harga)`
+            : `${paidCount} item ditandai lunas`;
+          showUndoToast(msg, () => {
+            snapshots.forEach(s => {
+              s.item.harga = s.prevHarga;
+              s.item.dibayar = s.prevDibayar;
+              syncActiveOptionPayment(s.item);
+            });
+            scheduleSave();
+            renderContent();
+          });
+        }
+      }, [icon("check", { fontSize: "14px" }), document.createTextNode("Lunas")]);
+
+      right.append(bulkLunasBtn, select, cancelBtn);
       bar.append(left, right);
       document.getElementById("app").appendChild(bar);
     }
