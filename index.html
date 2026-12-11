@@ -24,7 +24,7 @@
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="assets/tailwind.css?v=20261211-compact2" />
+  <link rel="stylesheet" href="assets/tailwind.css?v=20261211-compact3" />
   
 </head>
 
@@ -1024,15 +1024,13 @@
         ["vendor", "building-store", "Vendor"],
         ["dana", "wallet", "Dana"],
         ["inspirasi", "photo", "Inspirasi"],
-        ["palette", "palette", "Palette"],
-        ["more", "dots", "Lainnya"]
+        ["palette", "palette", "Palette"]
       ].forEach(([page, glyph, label]) => {
         const pill = h("button", {
           class: "topbar-pill",
-          "aria-label": page === "more" ? "Menu lainnya" : label,
-          onclick: () => page === "more" ? openModal("lainnya_menu") : navigate(page)
+          "aria-label": label,
+          onclick: () => navigate(page)
         }, [icon(glyph), h("span", {}, [label])]);
-        if (page === "more") pill.setAttribute("aria-haspopup", "dialog");
         if (state.page === page) pill.setAttribute("aria-current", "page");
         menu.appendChild(pill);
       });
@@ -1042,6 +1040,14 @@
       actions.appendChild(h("span", { id: "sync-badge", class: "inline-flex items-center gap-1.5 p-[4px_12px] rounded-full text-[11px] font-medium" }));
       if (!isStandaloneMode()) actions.appendChild(fullscreenBtn());
       actions.appendChild(themeToggleBtn());
+      const moreBtn = h("button", {
+        class: CLS_ICON_BTN + " hidden lg:inline-flex",
+        "aria-label": "Menu lainnya",
+        title: "Menu lainnya",
+        "aria-haspopup": "dialog",
+        onclick: () => openModal("lainnya_menu")
+      }, [icon("dots", { fontSize: "18px", color: "var(--pm)" })]);
+      actions.appendChild(moreBtn);
       bar.appendChild(actions);
 
       updateSyncBadge();
@@ -1283,9 +1289,19 @@
       const fundPct = totalEst > 0 ? Math.round(totalDanaVal / totalEst * 100) : 0;
       const fundPctCapped = Math.max(0, Math.min(100, fundPct));
 
-      const edSection = div("grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start");
+      const edSection = div("grid grid-cols-1 lg:grid-cols-2 gap-3.5 mb-3.5");
 
-      const finCard = div(CLS_CARD);
+      const ledgerCatRow = (label, valueText, lowerLabel = false) => {
+        const row = div("flex items-baseline gap-3 py-1.5");
+        const l = h("span", { class: "text-[13.5px] text-pd font-medium whitespace-nowrap" }); l.textContent = label;
+        if (lowerLabel) l.style.textTransform = "lowercase";
+        const dots = div("flex-1 border-b border-dotted border-pb/70");
+        const v = h("span", { class: CLS_FIG + " text-[13.5px] text-right" }); v.textContent = valueText;
+        row.append(l, dots, v);
+        return row;
+      };
+
+      const finCard = div(CLS_CARD + " !mb-0 flex flex-col");
       const finTitleRow = div("flex items-center justify-between gap-3 mb-2");
       const finTitle = div(CLS_CARD_TITLE); finTitle.style.marginBottom = "0";
       finTitle.append(icon("wallet"), document.createTextNode("Ringkasan keuangan"));
@@ -1331,22 +1347,31 @@
         finNote.textContent = "Estimasi biaya belum diatur.";
       }
       finCard.appendChild(finNote);
+
+      const sdWrap = div("mt-3 pt-3 border-t border-pb/40");
+      const sdHdr = div("flex items-center justify-between gap-2 mb-1");
+      const sdTitle = div(CLS_CARD_TITLE); sdTitle.style.marginBottom = "0";
+      sdTitle.append(icon("coins"), document.createTextNode("Sumber dana"));
+      const sdLink = h("button", { class: "text-[11.5px] font-medium text-pk hover:underline cursor-pointer bg-transparent border-none px-1.5 min-h-[28px]", onclick: () => navigate("dana") }, ["Dana →"]);
+      sdHdr.append(sdTitle, sdLink);
+      sdWrap.appendChild(sdHdr);
+      if (d.dana && d.dana.length > 0) {
+        d.dana.forEach(src => sdWrap.appendChild(ledgerCatRow(src.nama, fmtRp(src.jumlah))));
+      } else {
+        const e = div("text-[12.5px] text-pm py-1.5");
+        e.textContent = "Belum ada data dana yang dimasukkan.";
+        sdWrap.appendChild(e);
+      }
+      finCard.appendChild(sdWrap);
       edSection.appendChild(finCard);
 
-      const ledgerCatRow = (label, valueText, lowerLabel = false) => {
-        const row = div("flex items-baseline gap-3 py-1.5");
-        const l = h("span", { class: "text-[13.5px] text-pd font-medium whitespace-nowrap" }); l.textContent = label;
-        if (lowerLabel) l.style.textTransform = "lowercase";
-        const dots = div("flex-1 border-b border-dotted border-pb/70");
-        const v = h("span", { class: CLS_FIG + " text-[13.5px] text-right" }); v.textContent = valueText;
-        row.append(l, dots, v);
-        return row;
-      };
-
-      const led = div(CLS_CARD);
-      const ledTitle = div(CLS_CARD_TITLE);
+      const led = div(CLS_CARD + " !mb-0 flex flex-col");
+      const ledHdr = div("flex items-center justify-between gap-2 mb-2");
+      const ledTitle = div(CLS_CARD_TITLE); ledTitle.style.marginBottom = "0";
       ledTitle.append(icon("chart-bar"), document.createTextNode("Rincian anggaran"));
-      led.appendChild(ledTitle);
+      const ledLink = h("button", { class: "text-[11.5px] font-medium text-pk hover:underline cursor-pointer bg-transparent border-none px-1.5 min-h-[28px]", onclick: () => navigate("budget") }, ["Budget →"]);
+      ledHdr.append(ledTitle, ledLink);
+      led.appendChild(ledHdr);
       const catRows = CATS.map(cat => [cat, catSum(cat, "estimasi")]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
       if (catRows.length) {
         catRows.forEach(([cat, v]) => led.appendChild(ledgerCatRow(cat, fmtRp(v), true)));
@@ -1355,22 +1380,18 @@
         e.textContent = "Belum ada rincian anggaran.";
         led.appendChild(e);
       }
-
-      const sdTitle = div(CLS_CARD_TITLE);
-      sdTitle.style.marginTop = "14px";
-      sdTitle.append(icon("coins"), document.createTextNode("Sumber dana"));
-      led.appendChild(sdTitle);
-      if (d.dana && d.dana.length > 0) {
-        d.dana.forEach(src => led.appendChild(ledgerCatRow(src.nama, fmtRp(src.jumlah))));
-      } else {
-        const e = div("text-[12.5px] text-pm py-1.5");
-        e.textContent = "Belum ada data dana yang dimasukkan.";
-        led.appendChild(e);
+      if (totalEst > 0) {
+        const ledFoot = div("mt-auto pt-2.5 border-t border-pb/40 flex items-baseline justify-between gap-3");
+        ledFoot.append(
+          h("span", { class: "text-[12.5px] font-semibold text-pm" }, ["Total estimasi"]),
+          h("span", { class: CLS_FIG + " text-[14.5px] font-bold text-pd" }, [fmtRp(totalEst)])
+        );
+        led.appendChild(ledFoot);
       }
       edSection.appendChild(led);
 
       // 2. Vendors List Card (capped preview to 4 items on Dashboard)
-      const vc = div(CLS_CARD);
+      const vc = div(CLS_CARD + " !mb-0 flex flex-col");
       const vt = div("flex justify-between items-center mb-2");
       const vtl = div(CLS_CARD_TITLE); vtl.style.marginBottom = "0"; vtl.append(icon("building-store"), document.createTextNode("Vendors"));
       const vActs = div("flex items-center gap-1");
@@ -1401,7 +1422,7 @@
       }
 
       // 4. Color Palette Preview Card
-      const palCard = div(CLS_CARD);
+      const palCard = div(CLS_CARD + " !mb-0 flex flex-col");
       const palHdr = div("flex justify-between items-center mb-2");
       const palTtl = div(CLS_CARD_TITLE); palTtl.style.marginBottom = "0";
       palTtl.append(icon("palette"), document.createTextNode("Color Palette"));
@@ -1440,12 +1461,8 @@
       }
 
       // 2-column desktop grid (Vendors & Color Palette)
-      const desktopGrid = div("grid grid-cols-1 lg:grid-cols-2 gap-3.5");
-      const leftCol = div("min-w-0");
-      leftCol.append(vc);
-      const rightCol = div("min-w-0");
-      rightCol.append(palCard);
-      desktopGrid.append(leftCol, rightCol);
+      const desktopGrid = div("grid grid-cols-1 lg:grid-cols-2 gap-3.5 mb-3.5");
+      desktopGrid.append(vc, palCard);
 
       c.appendChild(edSection);
       c.appendChild(desktopGrid);
